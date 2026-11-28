@@ -1,8 +1,7 @@
 "use client";
-// PHONES ONLY: a "Run simulation" bar at the bottom of the screen, within thumb reach.
-// It appears once the hero's URL box has scrolled out of view and hides again while the final URL
-// box (bottom of the page) is visible, so there's never two of them on screen. Tapping it glides back
-// to the hero box and puts the cursor in it (the phone keyboard opens), one tap from typing a URL.
+// PHONES ONLY: a "Start free" bar at the bottom of the screen, within thumb reach.
+// It appears once the hero's Start button has scrolled out of view and hides again while the final
+// Start button (bottom of the page) is visible, so there's never two of them on screen.
 // It is rendered straight into <body> (a "portal"): inside <main>, the page's entrance animation
 // would trap position:fixed and the bar would never reach the bottom of the screen.
 import { useEffect, useState } from "react";
@@ -14,8 +13,8 @@ export default function StickyRun() {
 
   useEffect(() => {
     setReady(true);
-    const hero = document.getElementById("hero-url");
-    const final = document.getElementById("final-url");
+    const hero = document.getElementById("hero-start");
+    const final = document.getElementById("final-start");
     if (!hero) return;
     let heroGone = false;
     let finalHere = false;
@@ -32,20 +31,12 @@ export default function StickyRun() {
     return () => io.disconnect();
   }, []);
 
-  function go() {
-    const input = document.getElementById("hero-url") as HTMLInputElement | null;
-    if (!input) return;
-    input.scrollIntoView({ behavior: "smooth", block: "center" });
-    // focus after the glide starts (focusing first would jump the page on iOS)
-    window.setTimeout(() => input.focus({ preventScroll: true }), 350);
-  }
-
   if (!ready) return null;
   return createPortal(
     <div className="sticky-run md:hidden" data-show={show ? "1" : undefined} aria-hidden={!show}>
-      <button type="button" onClick={go} tabIndex={show ? 0 : -1} className="btn btn-primary h-14 w-full text-base">
-        Run simulation · free
-      </button>
+      <a href="/signup" tabIndex={show ? 0 : -1} className="btn btn-primary h-14 w-full text-base">
+        Start free
+      </a>
     </div>,
     document.body,
   );

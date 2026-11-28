@@ -31,11 +31,11 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
     );
   }
 
-  // New accounts go through the 3-question onboarding first (it then continues to `next`).
-  // ...unless they already gave us their URL (they came from onboarding, so skip it).
-  const hasUrl = new URL(next, "http://x").searchParams.has("url");
-  const toOnboarding = next === "/onboarding" || next.startsWith("/onboarding?");
-  const after = mode === "signup" && !hasUrl && !toOnboarding ? `/onboarding?next=${encodeURIComponent(next)}` : next;
+  // New accounts get the short WELCOME questions first (src/app/welcome), which then open the
+  // dashboard, or `next` if they were on their way somewhere (e.g. buying a plan).
+  // (2026-11-28, founder: landing -> Start -> onboarding -> dashboard -> GitHub + simulations.)
+  const toWelcome = next === "/welcome" || next.startsWith("/welcome?");
+  const after = mode === "signup" && !toWelcome ? (next === "/dashboard" || next === "/" ? "/welcome" : `/welcome?next=${encodeURIComponent(next)}`) : next;
   const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(after)}`;
 
   async function submit(e: React.FormEvent) {

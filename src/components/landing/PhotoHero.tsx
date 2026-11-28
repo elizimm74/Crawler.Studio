@@ -9,7 +9,6 @@
 // (scenes: hills, ridge, valley, grass). Change DEFAULT_SCENE to switch the live one.
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import HeroForm from "@/components/landing/home/HeroForm";
 import LaunchBanner from "@/components/landing/LaunchBanner";
 import type { LaunchState } from "@/lib/launch";
 
@@ -50,16 +49,21 @@ export default function PhotoHero({ launch, starter, proof }: { launch: LaunchSt
           <span className="ph-sub">Your website, tested by simulated customers before you launch.</span>
         </h1>
 
-        <div className="ph-form rise d2">
-          <HeroForm cta="Run simulation" sample />
+        {/* ONE start button (2026-11-28, founder: "the landing page just has a start button, then onboarding,
+            then the dashboard"). Signed-in visitors are sent to their dashboard by the middleware. */}
+        <div id="hero-start" className="ph-actions rise d2">
+          <Link href="/signup" className="btn btn-primary h-14 px-10 text-base">
+            Start free
+          </Link>
+          <Link href="/example" className="btn btn-secondary h-14 px-7 text-base">
+            See a sample report
+          </Link>
         </div>
         <p className="ph-small rise d3">
           Free · {starter} simulated customers · no card · results in a few minutes
           {proof ? ` · ${proof.tests.toLocaleString("en-US")} simulations run` : ""}
         </p>
-        <Link href="/onboarding" className="ph-link rise d3">
-          Testing an app, an ad or just an idea? Start here →
-        </Link>
+        <p className="ph-link rise d3">Websites, mobile apps, ads and ideas · connect GitHub to test your repos</p>
       </div>
 
       {/* one example simulated customer (made up, and labelled so) */}

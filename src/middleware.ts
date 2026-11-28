@@ -11,7 +11,7 @@ import { safePath } from "@/lib/safePath";
 
 // /onboarding is private too (2026-11-28, founder: "sign in before analyzing"): visitors make an
 // account first, then answer the questions and run the test without stopping again.
-const PRIVATE_PAGES = ["/onboarding", "/app", "/run", "/tests", "/dashboard", "/admin", "/settings"];
+const PRIVATE_PAGES = ["/welcome", "/onboarding", "/app", "/run", "/tests", "/dashboard", "/admin", "/settings"];
 const PRIVATE_APIS = ["/api/crawls", "/api/tests", "/api/files", "/api/account", "/api/billing", "/api/github/install", "/api/github/disconnect"];
 
 export async function middleware(request: NextRequest) {

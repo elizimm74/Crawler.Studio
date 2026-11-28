@@ -1,6 +1,7 @@
 // /dashboard: the signed-in home. Recent analyses (with trends), your next best moves, your saved
 // customer minds, what's working for apps and high conversion, and your invite progress.
 // This file only LOADS the data (as you: Row Level Security keeps it yours); DashboardView shows it.
+import { redirect } from "next/navigation";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
 import { SITE_URL } from "@/lib/config";
@@ -25,6 +26,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     );
   }
   const user = await currentUser();
+  // Brand-new accounts answer the short welcome questions once (they can skip), then land here.
+  if (user && !user.user_metadata?.onboarded) redirect("/welcome");
   const supabase = await supabaseServer();
 
   const [testsRes, mindsRes, planRes, trendsRes] = await Promise.all([

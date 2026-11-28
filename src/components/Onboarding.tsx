@@ -462,7 +462,7 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
 }
 
 // One single-choice question as tap-to-pick chips (tap again to unpick).
-function Choice({ legend, options, value, onPick }: { legend: string; options: Record<string, string>; value?: string; onPick: (v: string) => void }) {
+export function Choice({ legend, options, value, onPick }: { legend: string; options: Record<string, string>; value?: string; onPick: (v: string) => void }) {
   return (
     <fieldset className="mt-8">
       <legend className="text-sm font-medium">{legend}</legend>

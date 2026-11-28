@@ -73,7 +73,7 @@ export default function PricingPlans({ signedIn, payments, current, offerPercent
               {/* the button */}
               <div className="plan-cta mt-5">
                 {free ? (
-                  <Link href={signedIn ? "/onboarding" : "/#hero-url"} className="btn btn-secondary w-full rounded-full">
+                  <Link href={signedIn ? "/onboarding" : "/signup"} className="btn btn-secondary w-full rounded-full">
                     Run simulation
                   </Link>
                 ) : !payments ? (

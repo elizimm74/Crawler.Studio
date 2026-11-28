@@ -92,7 +92,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     <button className="btn btn-text text-sm">Sign out</button>
                   </form>
                   <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-5 text-sm">
-                    New test
+                    New simulation
                   </Link>
                 </>
               ) : AUTH_ENABLED ? (
@@ -106,9 +106,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <NavLink href="/signin" className="hidden sm:inline-flex">
                     Sign in
                   </NavLink>
-                  {/* the ONE call to action: jump to the URL box on the home page */}
-                  <Link href="/#hero-url" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
-                    Run simulation
+                  {/* the ONE call to action: make an account (then the welcome questions, then the dashboard) */}
+                  <Link href="/signup" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
+                    Start free
                   </Link>
                 </>
               ) : (
@@ -119,8 +119,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <NavLink href="/pricing" className="hidden sm:inline-flex">
                     Pricing
                   </NavLink>
-                  <Link href="/#hero-url" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
-                    Run simulation
+                  <Link href="/signup" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
+                    Start free
                   </Link>
                 </>
               )}

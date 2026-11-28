@@ -14,7 +14,6 @@
 // The long science section, personas, "what you can analyze" bento, illustrative case scenarios
 // and the second animation were removed from here; the science lives on /science.
 import Link from "next/link";
-import HeroForm from "@/components/landing/home/HeroForm";
 import PhotoHero from "@/components/landing/PhotoHero";
 import ReportLab from "@/components/landing/home/ReportLab";
 import LabSequence, { type LabStage } from "@/components/landing/lab/LabSequence";
@@ -156,8 +155,8 @@ export default async function Home() {
             <p className="mt-3 text-[15px]">
               One simulation with {STARTER_CUSTOMERS} customers on your website, store or app. No card. See your score and the top reasons people said no.
             </p>
-            <Link href="#hero-url" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
-              Run simulation
+            <Link href="/signup" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
+              Start free
             </Link>
           </div>
           <ul className="price27-paid">
@@ -251,14 +250,16 @@ export default async function Home() {
           <h2 id="final-title" className="h2-14 relative mx-auto max-w-3xl">
             Stop guessing. <span className="hl14">Start validating.</span>
           </h2>
-          <p className="relative mx-auto mt-5 max-w-lg text-muted">Paste your website. Your first simulation is free, with {STARTER_CUSTOMERS} customers and no card.</p>
-          <div className="url14 relative mx-auto mt-8 max-w-2xl text-left">
-            <HeroForm cta="Run simulation" id="final-url" />
+          <p className="relative mx-auto mt-5 max-w-lg text-muted">Make a free account. Your first simulation has {STARTER_CUSTOMERS} customers and needs no card.</p>
+          <div id="final-start" className="relative mx-auto mt-8 flex flex-wrap justify-center gap-3">
+            <Link href="/signup" className="btn btn-primary h-14 px-10 text-base">
+              Start free
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* phones: a "Run simulation" bar within thumb reach once the hero box is off screen */}
+      {/* phones: a "Start free" bar within thumb reach once the hero button is off screen */}
       <StickyRun />
     </div>
   );

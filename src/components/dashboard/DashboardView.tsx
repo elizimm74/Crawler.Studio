@@ -21,6 +21,7 @@
 // reduced motion / "Calmer motion".
 // Every number is counted from your own tests (src/lib/dashboard.ts). Empty states say so.
 // Press "N" anywhere (outside a text box) to start a new test.
+import GitHubPanel from "./GitHubPanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -468,8 +469,8 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                     </Link>
                   </div>
                 </section>
-                <section aria-label="Start a test" className="fl-panel p-5 sm:p-6">
-                  <p className="fl-label">Start a test</p>
+                <section aria-label="New simulation" className="fl-panel p-5 sm:p-6">
+                  <p className="fl-label">New simulation</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {QUICK.map((q) => (
                       <Link key={q.href} href={q.href} className={`dash-quickstart ${q.label === "Video or ad" ? "col-span-2" : ""}`}>
@@ -484,6 +485,9 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   )}
                 </section>
               </div>
+
+              {/* connect GitHub, then send the crawlers to a repo's live site / preview in one click */}
+              <GitHubPanel admin={Boolean(plan.unlimited)} />
 
               {/* tests still running */}
               {running.length > 0 && (

@@ -9,9 +9,22 @@ type State = { enabled: boolean; signedIn?: boolean; connected?: boolean; repos?
 
 // onPick gets the address to test, the repo's name and what the repo says it is (README / description),
 // which pre-fills "what is it" for the simulated customers.
-export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick: (url: string, repo: string, about: string) => void; next?: string }) {
+// inline (the DASHBOARD's GitHub panel): always shows the list and explains each state, including
+// "not set up yet" (admins get the one-click setup link). Otherwise it's a small button (onboarding).
+export default function GitHubImport({
+  onPick,
+  next = "/onboarding",
+  inline = false,
+  admin = false,
+}: {
+  onPick: (url: string, repo: string, about: string) => void;
+  next?: string;
+  inline?: boolean;
+  admin?: boolean;
+}) {
   const [state, setState] = useState<State | null>(null);
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useState(false);
+  const open = inline || openState;
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -22,9 +35,32 @@ export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick:
   }, []);
 
   if (error) return <p className="text-sm text-muted">Couldn&apos;t reach GitHub right now. Paste your website instead.</p>;
-  if (!state?.enabled || state.signedIn === false) return null;
+  if (inline && !state) return <p className="text-sm text-faint">Checking GitHub…</p>;
+  if (!state?.enabled || state.signedIn === false) {
+    if (!inline) return null;
+    return admin ? (
+      <div>
+        <p className="text-sm text-muted">GitHub isn&apos;t set up for Crawler yet. As an admin you can do it once, in one click: it creates the Crawler GitHub App (read-only).</p>
+        <a href="/admin/github" className="btn btn-primary mt-4 h-11 px-5 text-sm">
+          <GitHubMark /> Set up GitHub (one time)
+        </a>
+      </div>
+    ) : (
+      <p className="text-sm text-muted">Connecting GitHub is coming very soon. Until then, start a simulation with your website&apos;s address.</p>
+    );
+  }
   if (!state.connected)
-    return (
+    return inline ? (
+      <div>
+        <p className="text-sm text-muted">
+          Pick which repos Crawler may see (read-only: names, live and preview addresses, README). Then test any of them in one click: the live site, a
+          branch preview, or the README as an idea.
+        </p>
+        <a href={`/api/github/install?next=${encodeURIComponent(next)}`} className="btn btn-primary mt-4 h-11 px-5 text-sm">
+          <GitHubMark /> Connect GitHub
+        </a>
+      </div>
+    ) : (
       <a href={`/api/github/install?next=${encodeURIComponent(next)}`} className="btn btn-ghost h-11 px-4 text-sm">
         <GitHubMark /> Import from GitHub
       </a>
@@ -33,9 +69,20 @@ export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick:
   const repos = state.repos ?? [];
   return (
     <div className="w-full">
-      <button type="button" onClick={() => setOpen(!open)} className="btn btn-ghost h-11 px-4 text-sm" aria-expanded={open}>
-        <GitHubMark /> {open ? "Hide your repos" : `Pick from GitHub (${repos.length})`}
-      </button>
+      {inline ? (
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm text-muted">
+            Connected{state.accounts?.length ? ` as ${state.accounts.join(", ")}` : ""} · {repos.length} repo{repos.length === 1 ? "" : "s"}
+          </p>
+          <a href={`/api/github/install?next=${encodeURIComponent(next)}`} className="btn btn-text h-9 px-2 text-xs">
+            Add or remove repos
+          </a>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setOpen(!open)} className="btn btn-ghost h-11 px-4 text-sm" aria-expanded={open}>
+          <GitHubMark /> {open ? "Hide your repos" : `Pick from GitHub (${repos.length})`}
+        </button>
+      )}
       {open && (
         <ul className="mt-3 max-h-80 divide-y divide-line overflow-y-auto rounded-xl border border-line">
           {repos.length === 0 && <li className="p-4 text-sm text-muted">No repos shared with Crawler yet. Add some in the GitHub app settings.</li>}

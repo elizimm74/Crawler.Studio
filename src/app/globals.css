@@ -3836,3 +3836,11 @@ html[data-calm] .lab-snap { display: none; }
 @media (prefers-reduced-motion: reduce) { .is-steps .lab-track { height: auto; } .lab-sticky { position: relative; height: auto; padding: 0; } .lab-snap { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lab-step, .lab-glass { transition: none; } .lab-step-hint::after { animation: none; } }
 @media print { .is-steps .lab-track { height: auto; } .lab-sticky { position: relative; height: auto; } .lab-steps { display: none; } }
+
+/* v32: the hero is ONE start button (+ a sample report link) instead of the URL box */
+.ph-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+.ph-actions .btn-primary { background: #ffffff !important; color: #000000 !important; border-color: #ffffff !important; box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.55) !important; }
+.ph-actions .btn-primary:hover { background: #eef0ee !important; }
+.ph-actions .btn-secondary { background: rgb(255 255 255 / 0.1) !important; color: #ffffff !important; border: 1px solid rgb(255 255 255 / 0.28) !important; box-shadow: none !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.ph-actions .btn-secondary:hover { background: rgb(255 255 255 / 0.18) !important; }
+@media (max-width: 639px) { .ph-actions .btn { flex: 1 1 100%; } }

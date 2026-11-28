@@ -9,7 +9,7 @@ export default function ResumeNext() {
   const router = useRouter();
   useEffect(() => {
     const next = takePendingNext();
-    if (next && !next.startsWith("/dashboard")) router.replace(next);
+    if (next && !next.startsWith("/dashboard") && !next.startsWith("/welcome")) router.replace(next);
   }, [router]);
   return null;
 }
