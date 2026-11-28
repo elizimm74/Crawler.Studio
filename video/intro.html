@@ -1,7 +1,7 @@
 <!doctype html>
 <!--
   5-second "photo shutter" intro (same pacing as the founder's reference video, our own photos).
-  Photos: video/media/intro/ (all CC0 / public domain, see CREDITS.md there).
+  Photos: video/media/intro/ (all CC0 / public domain, see CREDITS.md there), graded to one look by intro_grade.py.
   Record:  PAGE=intro.html FPS=30 AUDIO=intro-audio.wav OUT=out/intro.mp4 node render.cjs
   Preview: PAGE=intro.html node render.cjs --preview
   Like launch.html, the picture is a pure function of time: window.seek(t) draws second t.
@@ -28,7 +28,8 @@
              font: 500 44px "Geist", sans-serif; letter-spacing: -0.01em; color: #fff; word-spacing: 0.18em; }
   #caption span { opacity: 0; }
   /* faint film grain over everything, like the reference */
-  #grain { position: absolute; inset: -50%; opacity: 0.08; pointer-events: none; mix-blend-mode: overlay;
+  #vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgb(0 0 0 / 0.55) 100%); }
+  #grain { position: absolute; inset: -50%; opacity: 0.12; pointer-events: none; mix-blend-mode: overlay;
            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
 </style>
 </head>
@@ -37,17 +38,18 @@
   <div id="layers"></div>
   <div id="flash"></div>
   <div id="caption"></div>
+  <div id="vignette"></div>
   <div id="grain"></div>
 </div>
 <script>
 // ---- What to show (edit these) ----
 const CAPTION = ["we've", "been", "launching", "blind"];
 const DIR = "media/intro/";
-const CUTS = ["01-cut", "02-cut", "03-cut", "04-cut", "05-cut", "06-cut", "07-cut", "08-cut", "09-cut", "10-cut"];
-const COLLAGE_BG = "17-collage";
-const COLLAGE = ["11-collage", "12-collage", "13-collage", "14-collage", "15-collage", "16-collage", "18-collage", "19-collage", "20-collage", "05-cut"];
-const TIMELINE = ["21-timeline", "22-timeline", "23-timeline", "24-timeline", "25-timeline", "26-timeline", "27-timeline", "28-timeline", "29-timeline", "30-timeline"];
-const END = "31-end";
+const CUTS = ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10"];
+const COLLAGE_BG = "bg";
+const COLLAGE = ["k01", "k02", "k03", "k04", "k05", "k06", "k07", "k08", "k09", "k10"];
+const TIMELINE = ["t01", "t02", "t03", "t04", "t05", "t06", "t07", "t08", "t09", "t10"];
+const END = "end";
 
 // ---- Timing (seconds) ----
 const CUT_LEN = 0.1, CUTS_START = 0;
@@ -103,7 +105,7 @@ window.seek = function (t) {
   } else if (t < TL_START) {
     // 2) COLLAGE: a dark photo slowly zooms, photos pop in on top (overshoot then settle) and stay.
     const p = (t - COLLAGE_START) / (TL_START - COLLAGE_START);
-    const bg = imgs["f" + COLLAGE_BG]; show(bg, 1.05 + 0.08 * p); bg.style.filter = "brightness(0.55) saturate(1.2)";
+    const bg = imgs["f" + COLLAGE_BG]; show(bg, 1.05 + 0.08 * p); bg.style.filter = "brightness(0.8)";
     chips.forEach((el, i) => {
       const s = t - (COLLAGE_START + 0.05 + i * COLLAGE_STEP);
       if (s < 0) return;

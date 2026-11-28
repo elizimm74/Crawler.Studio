@@ -1,36 +1,38 @@
-# Photo credits
-All CC0 or Public Domain Mark (found via Openverse). Free to use in ads; credit not required but listed here.
+# Photo credits (intro.html)
+All CC0, Public Domain Mark (found via Openverse) or NASA public domain, except the two the founder supplied (noted). Graded by `intro_grade.py`.
+Not used on purpose: movie/TV stills and photos whose maker is unknown.
 
-| # | Use | Title | Creator | License | Source |
-|---|---|---|---|---|---|
-| 01 | cut | michel-ange-la-creation-d-adam | thomas_munier | PDM | https://www.flickr.com/photos/124567165@N02/32520016141 |
-| 02 | cut | Leonardo da Vinci inspired Vitruvian | unknown | CC0 | https://www.rawpixel.com/image/6261324/vector-vintage-public-domain-art |
-| 03 | cut | 216036 | Biblioteca Rector Machado y Nuñez | PDM | https://www.flickr.com/photos/37667416@N04/3968090665 |
-| 04 | cut | Clock on bell-tower 11th century of the Cathedral of San Ruf | Carlo Raso | PDM | https://www.flickr.com/photos/70125105@N06/26364392259 |
-| 05 | cut | Project 365 #74: 150309 The Eyes Have It | comedy_nose | PDM | https://www.flickr.com/photos/23408922@N07/3356357188 |
-| 06 | cut | An empty stroller in a crowded Old Town square | freestocks.org | CC0 | https://www.flickr.com/photos/135396164@N05/42124261850 |
-| 07 | cut | Sunset Purple | Igor Kasalovic | CC0 | https://stocksnap.io/photo/sunset-purple-8W8VY9PQS7 |
-| 08 | cut | Child of Vision - Baby eye in Black and White IMG_1115-002 | iezalel7williams | CC0 | https://www.flickr.com/photos/181765699@N08/49514913443 |
-| 09 | cut | Hypnotic spiral background | unknown | CC0 | https://www.rawpixel.com/image/5922104/photo-image-background-public-domain-shape |
-| 10 | cut | zodiac man | The Public Domain Review | PDM | https://www.flickr.com/photos/76635305@N03/14326278891 |
-| 11 | collage | Two figures human head profile: | unknown | CC0 | https://www.rawpixel.com/image/13970612/image-face-person-art |
-| 12 | collage | Anatomy: seventeen figures, including dissections | unknown | CC0 | https://www.rawpixel.com/image/13956663/image-cartoon-face-person |
-| 13 | collage | ISS Transit Of Full Moon | Moonboy. | CC0 | https://www.flickr.com/photos/151036289@N02/41779879742 |
-| 14 | collage | The Eye Of Providence | Publicdomainvectors | CC0 | https://commons.wikimedia.org/w/index.php?curid=105873015 |
-| 15 | collage | 13-1014-013 | NavyMedicine | PDM | https://www.flickr.com/photos/61270229@N05/52150876681 |
-| 16 | collage | 105049 | Biblioteca Rector Machado y Nuñez | PDM | https://www.flickr.com/photos/37667416@N04/4052587044 |
-| 17 | collage | Pillar and Jet in the Carina Nebula | HubbleColor {Zolt} | PDM | https://www.flickr.com/photos/8572247@N03/3911679143 |
-| 18 | collage | Computer Room Oak Ridge 1960s | usdoe | CC0 | https://www.rawpixel.com/image/8736409/computer-room-oak-ridge-1960s |
-| 19 | collage | Infrared Horsehead Nebula | HubbleColor {Zolt} | PDM | https://www.flickr.com/photos/8572247@N03/8663449812 |
-| 20 | collage | Team Meeting | Startup Stock Photos | CC0 | https://stocksnap.io/photo/team-meeting-JBW2PXDOL6 |
-| 21 | timeline | Chumash Cave Painting | eveharms | CC0 | https://www.flickr.com/photos/195567181@N06/52053099609 |
-| 22 | timeline | Egyptian Tomb Paintings | Gary Lee Todd, Ph.D. | CC0 | https://www.flickr.com/photos/101561334@N08/35255109993 |
-| 23 | timeline | Egyptian Tomb Paintings | Gary Lee Todd, Ph.D. | CC0 | https://www.flickr.com/photos/101561334@N08/36023442366 |
-| 24 | timeline | Roman Relief of Quadriga Racing | Gary Lee Todd, Ph.D. | CC0 | https://www.flickr.com/photos/101561334@N08/35785502714 |
-| 25 | timeline | No Known Restrictions: The Spinner by Lewis W. Hine, 1908 (L | pingnews.com | PDM | https://www.flickr.com/photos/39735679@N00/491323591 |
-| 26 | timeline | Ivey Mill. Little one, 3 | U.S. National Archives | CC0 | https://www.rawpixel.com/image/8765586/photo-image-vintage-public-domain-kid |
-| 27 | timeline | Nero Wolfe 1 | saudekjan | PDM | https://www.flickr.com/photos/156515782@N02/51779019299 |
-| 28 | timeline | NLM 1960s Computer Lab | Bisk Content | PDM | https://www.flickr.com/photos/155904094@N03/30057763128 |
-| 29 | timeline | Mercury Mission Control | aeroman3 | PDM | https://www.flickr.com/photos/47430793@N08/37591968481 |
-| 30 | timeline | Working Typing | Bench Accounting | CC0 | https://stocksnap.io/photo/working-typing-0E0M5W9O3V |
-| 31 | end | Westerlund 2 star cluster (Hubble 25th anniversary) | NASA, ESA, Hubble Heritage Team | Public domain (NASA) | https://images.nasa.gov/details/GSFC_20171208_Archive_e000743 |
+| File | Title | Creator | License | Source |
+|---|---|---|---|---|
+| c01 | michel-ange-la-creation-d-adam | thomas_munier | PDM | https://www.flickr.com/photos/124567165@N02/32520016141 |
+| c02 | Nikola Tesla in front of the spiral coil of his transmitter (1896) | unknown photographer (founder's copy) | Public domain (published before 1929) | supplied by the founder |
+| c03 | Child of Vision - Baby eye in Black and White IMG_1115-002 | iezalel7williams | CC0 | https://www.flickr.com/photos/181765699@N08/49514913443 |
+| c04 | Flammarion engraving (1888) | Peter K. Levy | PDM | https://www.flickr.com/photos/28698046@N08/27095440636 |
+| c05 | Leonardo da Vinci inspired Vitruvian | unknown | CC0 | https://www.rawpixel.com/image/6261324/vector-vintage-public-domain-art |
+| c06 | galloping horse rider. Collotype Eadweard | unknown | CC0 | https://www.rawpixel.com/image/13951754/galloping-horse-and-rider-collotype-after-eadweard-muybridge-1887 |
+| c07 | Clock on bell-tower 11th century of the Cathedral of San Ruf | Carlo Raso | PDM | https://www.flickr.com/photos/70125105@N06/26364392259 |
+| c08 | Earthrise, Apollo 8 (AS08-14-2383) | NASA | Public domain (NASA) | https://images.nasa.gov/details/as08-14-2383 |
+| c09 | Hypnotic spiral background | unknown | CC0 | https://www.rawpixel.com/image/5922104/photo-image-background-public-domain-shape |
+| c10 | Identifier: anatomydescripti1897gray (find matches)Title: An | unknown | CC0 | https://www.rawpixel.com/image/9976059/image-face-plant-person |
+| bg | Vintage anatomy chart, head and brain | unknown (founder's copy) | Vintage chart; founder supplied. Replace if the exact print's source turns out to be a modern design | supplied by the founder |
+| k01 | The Blue Marble, Apollo 17 (AS17-148-22727) | NASA | Public domain (NASA) | https://images.nasa.gov/details/as17-148-22727 |
+| k02 | Horse in Motion | www.brevestoriadelcinema.org | PDM | https://www.flickr.com/photos/116153022@N02/12296763056 |
+| k03 | BE034639 | Sabatu | PDM | https://www.flickr.com/photos/97453745@N02/9082625395 |
+| k04 | The Eye Of Providence | Publicdomainvectors | CC0 | https://commons.wikimedia.org/w/index.php?curid=105873015 |
+| k05 | Two figures human head profile: | unknown | CC0 | https://www.rawpixel.com/image/13970612/image-face-person-art |
+| k06 | ISS Transit Of Full Moon | Moonboy. | CC0 | https://www.flickr.com/photos/151036289@N02/41779879742 |
+| k07 | 20111110-OC-AMW-0140 | USDAgov | PDM | https://www.flickr.com/photos/41284017@N08/6594625775 |
+| k08 | 105049 | Biblioteca Rector Machado y Nuñez | PDM | https://www.flickr.com/photos/37667416@N04/4052587044 |
+| k09 | John Young on the Moon, Apollo 16 (AS16-113-18339) | NASA | Public domain (NASA) | https://images.nasa.gov/details/as16-113-18339 |
+| k10 | Anatomy: seventeen figures, including dissections | unknown | CC0 | https://www.rawpixel.com/image/13956663/image-cartoon-face-person |
+| t01 | Chumash Cave Painting | eveharms | CC0 | https://www.flickr.com/photos/195567181@N06/52053099609 |
+| t02 | Egyptian Tomb Paintings | Gary Lee Todd, Ph.D. | CC0 | https://www.flickr.com/photos/101561334@N08/35255109993 |
+| t03 | Roman Relief of Quadriga Racing | Gary Lee Todd, Ph.D. | CC0 | https://www.flickr.com/photos/101561334@N08/35785502714 |
+| t04 | No Known Restrictions: The Spinner by Lewis W. Hine, 1908 (L | pingnews.com | PDM | https://www.flickr.com/photos/39735679@N00/491323591 |
+| t05 | 20120105-OC-AMW-0094 | USDAgov | PDM | https://www.flickr.com/photos/41284017@N08/6691289009 |
+| t06 | Nero Wolfe 1 | saudekjan | PDM | https://www.flickr.com/photos/156515782@N02/51779019299 |
+| t07 | Eniac_1949 | Dennis S. Hurd | CC0 | https://www.flickr.com/photos/43296902@N00/6931939010 |
+| t08 | Moon Bound - Apollo 11 | aeroman3 | PDM | https://www.flickr.com/photos/47430793@N08/37602265521 |
+| t09 | Saturn V launch (6900556) | NASA | Public domain (NASA) | https://images.nasa.gov/details/6900556 |
+| t10 | Working Typing | Bench Accounting | CC0 | https://stocksnap.io/photo/working-typing-0E0M5W9O3V |
+| end | Westerlund 2 star cluster (Hubble 25th anniversary) | NASA, ESA, Hubble Heritage Team | Public domain (NASA) | https://images.nasa.gov/details/GSFC_20171208_Archive_e000743 |
