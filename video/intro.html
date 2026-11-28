@@ -1,0 +1,147 @@
+<!doctype html>
+<!--
+  5-second "photo shutter" intro (same pacing as the founder's reference video, our own photos).
+  Photos: video/media/intro/ (all CC0 / public domain, see CREDITS.md there).
+  Record:  PAGE=intro.html FPS=30 AUDIO=intro-audio.wav OUT=out/intro.mp4 node render.cjs
+  Preview: PAGE=intro.html node render.cjs --preview
+  Like launch.html, the picture is a pure function of time: window.seek(t) draws second t.
+
+  The 4 parts:
+    0.0-1.0s  RAPID CUTS   a new full-screen photo every 0.1s, each pushing in a little
+    1.0-2.0s  COLLAGE      photos pop in one by one on top of a dark photo until the screen is full
+    2.0-3.2s  TIMELINE     the history of work, cave painting -> laptop, 0.12s each, with a punch-in
+    3.2-5.0s  CALM         space drifts, fades to black, the caption appears one word at a time
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: "Geist"; font-weight: 500; src: url("fonts/geist-500.ttf"); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+  #layers { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; transform-origin: 50% 50%; }
+  .chip { position: absolute; object-fit: cover; display: none; box-shadow: 0 18px 50px rgb(0 0 0 / 0.55); }
+  #flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+  #caption { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center;
+             font: 500 44px "Geist", sans-serif; letter-spacing: -0.01em; color: #fff; word-spacing: 0.18em; }
+  #caption span { opacity: 0; }
+  /* faint film grain over everything, like the reference */
+  #grain { position: absolute; inset: -50%; opacity: 0.08; pointer-events: none; mix-blend-mode: overlay;
+           background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>"); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="layers"></div>
+  <div id="flash"></div>
+  <div id="caption"></div>
+  <div id="grain"></div>
+</div>
+<script>
+// ---- What to show (edit these) ----
+const CAPTION = ["we've", "been", "launching", "blind"];
+const DIR = "media/intro/";
+const CUTS = ["01-cut", "02-cut", "03-cut", "04-cut", "05-cut", "06-cut", "07-cut", "08-cut", "09-cut", "10-cut"];
+const COLLAGE_BG = "17-collage";
+const COLLAGE = ["11-collage", "12-collage", "13-collage", "14-collage", "15-collage", "16-collage", "18-collage", "19-collage", "20-collage", "05-cut"];
+const TIMELINE = ["21-timeline", "22-timeline", "23-timeline", "24-timeline", "25-timeline", "26-timeline", "27-timeline", "28-timeline", "29-timeline", "30-timeline"];
+const END = "31-end";
+
+// ---- Timing (seconds) ----
+const CUT_LEN = 0.1, CUTS_START = 0;
+const COLLAGE_START = 1.0, COLLAGE_STEP = 0.095;
+const TL_START = 2.0, TL_LEN = 0.12;
+const END_START = 3.2, BLACK_AT = 3.95, WORDS_AT = 4.05, WORD_STEP = 0.2;
+window.DURATION = 5.0;
+
+// ---- Build the picture elements once ----
+const layers = document.getElementById("layers");
+const imgs = {};
+function full(name) {
+  if (imgs["f" + name]) return imgs["f" + name];
+  const el = document.createElement("img"); el.src = DIR + name + ".jpg"; el.className = "full";
+  layers.appendChild(el); return (imgs["f" + name] = el);
+}
+[...CUTS, COLLAGE_BG, ...TIMELINE, END].forEach(full);
+
+// Collage spots: fixed positions/sizes/tilts (a seeded "random", so every render is identical).
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const SPOTS = [[0.04,0.06],[0.62,0.05],[0.33,0.30],[0.70,0.46],[0.05,0.55],[0.42,0.62],[0.22,0.08],[0.78,0.15],[0.55,0.30],[0.15,0.36]];
+const chips = COLLAGE.map((name, i) => {
+  const el = document.createElement("img"); el.src = DIR + name + ".jpg"; el.className = "chip";
+  const w = 360 + rnd() * 260, h = w * (0.62 + rnd() * 0.3);
+  const [x, y] = SPOTS[i];
+  Object.assign(el.style, { left: x * 1920 + "px", top: y * 1080 + "px", width: w + "px", height: h + "px" });
+  el.dataset.rot = ((rnd() - 0.5) * 8).toFixed(2);
+  layers.appendChild(el); return el;
+});
+
+const caption = document.getElementById("caption");
+const words = CAPTION.map((w) => { const s = document.createElement("span"); s.textContent = w; caption.appendChild(s); caption.append(" "); return s; });
+const flash = document.getElementById("flash");
+const grain = document.getElementById("grain");
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+function show(el, scale, extra = "") { el.style.display = "block"; el.style.transform = `scale(${scale}) ${extra}`; }
+
+window.seek = function (t) {
+  Object.values(imgs).forEach((el) => { el.style.display = "none"; el.style.opacity = 1; el.style.filter = ""; });
+  chips.forEach((el) => (el.style.display = "none"));
+  flash.style.opacity = 0;
+  words.forEach((w) => (w.style.opacity = 0));
+  grain.style.transform = `translate(${(Math.floor(t * 24) * 37) % 120 - 60}px, ${(Math.floor(t * 24) * 53) % 120 - 60}px)`;
+
+  if (t < COLLAGE_START) {
+    // 1) RAPID CUTS: each photo pushes in from 1.14 to 1.04 during its 0.1s; a white flash on the very first frame.
+    const i = Math.min(CUTS.length - 1, Math.floor((t - CUTS_START) / CUT_LEN));
+    const p = ((t - CUTS_START) % CUT_LEN) / CUT_LEN;
+    show(imgs["f" + CUTS[i]], 1.14 - 0.1 * ease(p));
+    if (t < 0.07) flash.style.opacity = 1 - t / 0.07;
+  } else if (t < TL_START) {
+    // 2) COLLAGE: a dark photo slowly zooms, photos pop in on top (overshoot then settle) and stay.
+    const p = (t - COLLAGE_START) / (TL_START - COLLAGE_START);
+    const bg = imgs["f" + COLLAGE_BG]; show(bg, 1.05 + 0.08 * p); bg.style.filter = "brightness(0.55) saturate(1.2)";
+    chips.forEach((el, i) => {
+      const s = t - (COLLAGE_START + 0.05 + i * COLLAGE_STEP);
+      if (s < 0) return;
+      const k = clamp(s / 0.09);
+      const pop = k < 1 ? 1.35 - 0.35 * ease(k) : 1;
+      el.style.display = "block";
+      el.style.transform = `rotate(${el.dataset.rot}deg) scale(${pop})`;
+    });
+    // the whole collage slowly pushes in too
+    layers.style.transform = `scale(${1 + 0.06 * p})`;
+  } else if (t < END_START) {
+    // 3) TIMELINE: history of work, each photo punches in from 1.22 with a split-second blur.
+    layers.style.transform = "";
+    const i = Math.min(TIMELINE.length - 1, Math.floor((t - TL_START) / TL_LEN));
+    const p = ((t - TL_START) % TL_LEN) / TL_LEN;
+    const el = imgs["f" + TIMELINE[i]];
+    show(el, 1.22 - 0.16 * ease(clamp(p * 2.2)));
+    el.style.filter = p < 0.12 ? "blur(6px) brightness(1.25)" : "";
+  } else {
+    // 4) CALM: space drifts and turns slowly, fades to black, then the caption, word by word (grey -> white).
+    layers.style.transform = "";
+    const p = (t - END_START) / (window.DURATION - END_START);
+    const el = imgs["f" + END];
+    show(el, 1.12 + 0.1 * p, `rotate(${-2 + 4 * p}deg)`);
+    el.style.opacity = t < END_START + 0.12 ? (t - END_START) / 0.12 : 1 - clamp((t - BLACK_AT) / 0.15);
+    words.forEach((w, i) => {
+      const s = t - (WORDS_AT + i * WORD_STEP);
+      if (s < 0) return;
+      const k = clamp(s / 0.25);
+      w.style.opacity = 0.35 + 0.65 * k; // appears grey, brightens to white
+    });
+  }
+};
+
+// The recorder waits for every photo to be decoded before the first frame.
+const all = [...document.images];
+window.whenReady = () => Promise.all(all.map((im) => (im.complete ? im.decode().catch(() => {}) : new Promise((r) => { im.onload = im.onerror = r; }))));
+window.whenReady().then(() => { window.seek(0); window.ready = true; });
+</script>
+</body>
+</html>
