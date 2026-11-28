@@ -87,7 +87,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const [idea, setIdea] = useState<IdeaInput>({
-    name: "",
+    name: (params.get("name") ?? "").slice(0, IDEA_LIMITS.name), // e.g. a GitHub repo's name
     pitch: (params.get("what") ?? "").slice(0, IDEA_LIMITS.pitch),
     who: (params.get("for") ?? "").slice(0, IDEA_LIMITS.who),
     price: "",

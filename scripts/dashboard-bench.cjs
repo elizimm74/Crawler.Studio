@@ -480,6 +480,20 @@ test("plan switch: upgrade charges the difference now and fails on a bad card; d
     const r = [G.pickLiveUrl("mealmate.app", []).url, G.pickLiveUrl(null, ["https://x.vercel.app"]).source, G.pickLiveUrl("https://github.com", []).url, G.pickLiveUrl("javascript:alert(1)", []).url, G.pickLiveUrl("", []).url];
     return JSON.stringify(r) === '["https://mealmate.app/","deployment",null,null,null]' ? null : JSON.stringify(r);
   });
+  test("github: README -> first real paragraph (skips badges, headings, code, install steps)", () => {
+    const md = "# MealMate\n\n[![build](x.svg)](y) ![logo](l.png)\n\n<p align=center><img src=a.png></p>\n\n```bash\nnpm i\n```\n\nMealMate plans a **week of dinners** from what's in your fridge, so [busy parents](https://x.y) stop deciding every night.\n\n## Install\nnpm install";
+    const a = G.briefFromReadme(md);
+    const b = G.briefFromReadme("# Title\n\nnpm install my-thing and then run it locally please\n\n## Usage");
+    const c = G.briefFromReadme("x".repeat(10) + "\n\n" + "word ".repeat(200));
+    return a === "MealMate plans a week of dinners from what's in your fridge, so busy parents stop deciding every night." && b === "" && c.length <= 401 && c.endsWith("…") ? null : JSON.stringify({ a, b, c: c.length });
+  });
+  test("github: one-click app = read-only (metadata, deployments, contents), no webhook, returns to our own site", () => {
+    const m = G.appManifest("https://crawler.studio", "Crawler Studio");
+    const perms = JSON.stringify(m.default_permissions);
+    return perms === '{"metadata":"read","deployments":"read","contents":"read"}' && m.hook_attributes.active === false && m.redirect_url === "https://crawler.studio/api/github/manifest" && m.request_oauth_on_install === true && m.callback_urls[0] === "https://crawler.studio/api/github/setup"
+      ? null
+      : perms;
+  });
   test("github: previews = newest successful https preview per branch, never production, max 3", () => {
     const p = G.pickPreviews([
       { env: "Preview", branch: "new-pricing", url: "https://a-old.vercel.app", at: "2026-11-01" },

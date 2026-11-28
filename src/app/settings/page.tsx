@@ -8,7 +8,7 @@ import { AUTH_ENABLED } from "@/lib/supabase/config";
 import { planName } from "@/lib/plans";
 import { subscriptionLine, type PlanData } from "@/lib/dashboard";
 import ManageBilling from "@/components/ManageBilling";
-import { githubEnabled } from "@/lib/github";
+import { loadGithub } from "@/lib/github";
 import GitHubSettings from "@/components/settings/GitHubSettings";
 import { DeleteAccount, PasswordForm, SignOutEverywhere } from "@/components/settings/SettingsForms";
 
@@ -67,11 +67,18 @@ export default async function Settings() {
         </div>
       </Section>
 
-      {githubEnabled() && (
+      {(await loadGithub()) ? (
         <Section title="GitHub">
           <GitHubSettings />
         </Section>
-      )}
+      ) : plan?.unlimited ? (
+        <Section title="GitHub">
+          <p className="text-sm text-muted">GitHub isn&apos;t connected yet. As an admin you can set it up in one click.</p>
+          <Link href="/admin/github" className="btn btn-secondary mt-3 h-11 px-4 text-sm">
+            Set up GitHub (admin)
+          </Link>
+        </Section>
+      ) : null}
 
       <Section title="Notifications">
         <p className="text-sm text-muted">

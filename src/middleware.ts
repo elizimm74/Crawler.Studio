@@ -9,7 +9,9 @@ import { createServerClient } from "@supabase/ssr";
 import { AUTH_ENABLED, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/config";
 import { safePath } from "@/lib/safePath";
 
-const PRIVATE_PAGES = ["/app", "/run", "/tests", "/dashboard", "/admin", "/settings"];
+// /onboarding is private too (2026-11-28, founder: "sign in before analyzing"): visitors make an
+// account first, then answer the questions and run the test without stopping again.
+const PRIVATE_PAGES = ["/onboarding", "/app", "/run", "/tests", "/dashboard", "/admin", "/settings"];
 const PRIVATE_APIS = ["/api/crawls", "/api/tests", "/api/files", "/api/account", "/api/billing", "/api/github/install", "/api/github/disconnect"];
 
 export async function middleware(request: NextRequest) {
@@ -56,7 +58,7 @@ export async function middleware(request: NextRequest) {
     const url = request.nextUrl.clone();
     // Coming from the landing page's URL box (/app?url=...)? They're probably
     // new, so show sign UP. Either way, keep where they were going (+ the URL).
-    const fromLanding = path === "/app" && request.nextUrl.searchParams.has("url");
+    const fromLanding = (path === "/app" && request.nextUrl.searchParams.has("url")) || path === "/onboarding";
     url.pathname = fromLanding ? "/signup" : "/signin";
     url.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return redirect(url);

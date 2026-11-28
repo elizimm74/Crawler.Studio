@@ -2,9 +2,10 @@
 // Only installations saved for THIS person (RLS), only the repos they gave the app.
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/supabase/api";
-import { githubEnabled, listRepos, type RepoInfo } from "@/lib/github";
+import { githubEnabled, listRepos, loadGithub, type RepoInfo } from "@/lib/github";
 
 export async function GET() {
+  await loadGithub();
   if (!githubEnabled()) return NextResponse.json({ enabled: false });
   const auth = await requireUser();
   if (auth.error) return NextResponse.json({ enabled: true, signedIn: false });

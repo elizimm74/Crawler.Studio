@@ -17,7 +17,7 @@ const CSP = [
   "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
-  "form-action 'self'",
+  "form-action 'self' https://github.com", // /admin/github posts the app manifest to GitHub
   ...(dev ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 

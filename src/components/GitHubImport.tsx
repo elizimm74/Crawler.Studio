@@ -4,10 +4,12 @@
 // Hidden when the GitHub app isn't set up, or for signed-out visitors (they just paste a URL).
 import { useEffect, useState } from "react";
 
-type Repo = { id: number; fullName: string; private: boolean; liveUrl: string | null; source: string | null; account: string; previews?: { branch: string; url: string; at: string }[] };
+type Repo = { id: number; fullName: string; private: boolean; liveUrl: string | null; source: string | null; account: string; previews?: { branch: string; url: string; at: string }[]; about?: string };
 type State = { enabled: boolean; signedIn?: boolean; connected?: boolean; repos?: Repo[]; accounts?: string[] };
 
-export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick: (url: string, repo: string) => void; next?: string }) {
+// onPick gets the address to test, the repo's name and what the repo says it is (README / description),
+// which pre-fills "what is it" for the simulated customers.
+export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick: (url: string, repo: string, about: string) => void; next?: string }) {
   const [state, setState] = useState<State | null>(null);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState(false);
@@ -44,18 +46,29 @@ export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick:
                   <p className="truncate text-sm font-medium">
                     {r.fullName} {r.private && <span className="text-xs text-faint">· private</span>}
                   </p>
-                  <p className="truncate text-xs text-faint">{r.liveUrl ? `${r.liveUrl.replace(/^https?:\/\//, "")} · from the ${r.source}` : "No live website found (add one in the repo's About → Website)"}</p>
+                  <p className="truncate text-xs text-faint">{r.liveUrl ? `${r.liveUrl.replace(/^https?:\/\//, "")} · from the ${r.source}` : "No live website yet"}</p>
+                  {r.about && <p className="mt-1 line-clamp-2 text-xs text-muted">{r.about}</p>}
                 </div>
-                <button type="button" disabled={!r.liveUrl} onClick={() => r.liveUrl && (onPick(r.liveUrl, r.fullName), setOpen(false))} className="btn btn-secondary h-10 shrink-0 px-3 text-sm">
-                  Use live
-                </button>
+                {r.liveUrl ? (
+                  <button type="button" onClick={() => (onPick(r.liveUrl!, r.fullName, r.about ?? ""), setOpen(false))} className="btn btn-secondary h-10 shrink-0 px-3 text-sm">
+                    Test live site
+                  </button>
+                ) : (
+                  <a
+                    href={`/app?kind=idea&name=${encodeURIComponent(r.fullName.split("/")[1] ?? r.fullName)}&what=${encodeURIComponent(r.about ?? "")}`}
+                    className="btn btn-secondary h-10 shrink-0 px-3 text-sm"
+                    title="No website yet: test what the README describes"
+                  >
+                    Test as an idea
+                  </a>
+                )}
               </div>
               {(r.previews ?? []).map((p) => (
                 <div key={p.branch} className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-subtle px-3 py-2">
                   <p className="min-w-0 truncate text-xs">
                     <span className="font-medium">Preview</span> · branch <span className="font-mono">{p.branch}</span>
                   </p>
-                  <button type="button" onClick={() => (onPick(p.url, r.fullName), setOpen(false))} className="btn btn-text h-9 shrink-0 px-2 text-xs">
+                  <button type="button" onClick={() => (onPick(p.url, r.fullName, r.about ?? ""), setOpen(false))} className="btn btn-text h-9 shrink-0 px-2 text-xs">
                     Test this preview
                   </button>
                 </div>
@@ -66,7 +79,7 @@ export default function GitHubImport({ onPick, next = "/onboarding" }: { onPick:
       )}
       <p className="mt-2 text-xs text-faint">
         Previews on Vercel are private by default: turn off Vercel Authentication for previews (Project → Settings → Deployment Protection), or test your
-        localhost instead. Crawler only sees repo names and deployment addresses, never your code. Manage access in{" "}
+        localhost instead. Crawler only reads repo names, deployment addresses and README files (read-only), never your code. Manage access in{" "}
         <a href="/settings" className="underline underline-offset-2">
           Settings
         </a>

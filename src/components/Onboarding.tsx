@@ -242,7 +242,8 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
                     Only on your computer (localhost)?
                   </button>
                   <GitHubImport
-                    onPick={(live) => {
+                    onPick={(live, _repo, about) => {
+                      if (about && !what) setWhat(about.slice(0, 200)); // the README's own words pre-fill "what is it"
                       const v = live.replace(/^https?:\/\//, "").replace(/\/$/, "");
                       setUrl(v);
                       void runCheck(v);

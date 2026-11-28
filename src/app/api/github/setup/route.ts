@@ -5,7 +5,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { requireUser } from "@/lib/supabase/api";
 import { supabaseAdmin } from "@/lib/supabase/admin";
-import { confirmInstallation, githubEnabled, verifyState } from "@/lib/github";
+import { confirmInstallation, githubEnabled, loadGithub, verifyState } from "@/lib/github";
 import { safePath } from "@/lib/safePath";
 import { SITE_URL } from "@/lib/config";
 
@@ -20,6 +20,7 @@ export async function GET(req: Request) {
     res.cookies.delete("crawler-gh-next");
     return res;
   };
+  await loadGithub();
   if (!githubEnabled()) return back("off");
   const auth = await requireUser();
   if (auth.error) return back("signin");

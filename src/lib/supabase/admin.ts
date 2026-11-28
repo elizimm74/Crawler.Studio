@@ -1,7 +1,8 @@
 // A Supabase connection with the SECRET key, which skips Row Level Security.
-// Used by the WORKER, and by exactly ONE web route: the Stripe webhook
-// (src/app/api/stripe/webhook), which must add purchased tests. Never import it
-// anywhere else in the web app (pages, components, other API routes).
+// Used by the WORKER and, in the web app, ONLY by: the Stripe webhook (adds purchased tests), the
+// GitHub routes that save an installation / the one-click app setup (api/github/setup, api/github/manifest),
+// loadGithub() in src/lib/github.ts (reads the encrypted app settings) and account deletion.
+// Never import it anywhere else (pages, components, other API routes).
 import { createClient } from "@supabase/supabase-js";
 import { SUPABASE_URL } from "./config";
 

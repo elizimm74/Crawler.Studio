@@ -1,7 +1,8 @@
 // SERVER ONLY. "Import from GitHub": the Crawler GitHub App.
 // People install the app on the repos THEY choose; Crawler can then list those repos and find each
 // one's live website (the repo's "website" field, or its latest successful deployment, e.g. Vercel).
-// Permissions the app needs (read-only): Metadata, Deployments. It never reads or changes code.
+// Permissions the app needs (read-only): Metadata, Deployments, Contents. Contents is only used to
+// read the README (what the product is). It never changes anything, and never sends code to the AI.
 //
 // Env (all optional: without them the feature is hidden):
 //   GITHUB_APP_SLUG          e.g. "crawler-studio"  (github.com/apps/<slug>)
@@ -12,7 +13,39 @@
 import crypto from "crypto";
 
 const API = "https://api.github.com";
-const env = (k: string) => process.env[k]?.trim() || "";
+
+// The app's settings come from Vercel env vars OR, when those aren't set, from the database row
+// written by the one-click setup on /admin/github (secrets stored encrypted). Routes call
+// `await loadGithub()` first; after that the plain (sync) helpers below can read the values.
+type Key = "GITHUB_APP_SLUG" | "GITHUB_APP_ID" | "GITHUB_APP_PRIVATE_KEY" | "GITHUB_APP_CLIENT_ID" | "GITHUB_APP_CLIENT_SECRET";
+let dbCfg: Partial<Record<Key, string>> | null = null;
+let loadedAt = 0;
+const env = (k: Key | string) => process.env[k]?.trim() || dbCfg?.[k as Key] || "";
+
+export async function loadGithub(force = false): Promise<boolean> {
+  const fromEnv = ["GITHUB_APP_SLUG", "GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY", "GITHUB_APP_CLIENT_ID", "GITHUB_APP_CLIENT_SECRET"].every((k) => process.env[k]?.trim());
+  if (fromEnv) return true;
+  if (!force && Date.now() - loadedAt < 60_000) return githubEnabled();
+  loadedAt = Date.now();
+  try {
+    if (!process.env.SUPABASE_SECRET_KEY || !process.env.CREDENTIALS_KEY) return githubEnabled();
+    const { supabaseAdmin } = await import("./supabase/admin");
+    const { decryptJson } = await import("./crypto");
+    const { data } = await supabaseAdmin().from("github_app_config").select("app_id, slug, client_id, client_secret_enc, private_key_enc").eq("id", 1).maybeSingle();
+    dbCfg = data
+      ? {
+          GITHUB_APP_SLUG: data.slug,
+          GITHUB_APP_ID: String(data.app_id),
+          GITHUB_APP_CLIENT_ID: data.client_id,
+          GITHUB_APP_CLIENT_SECRET: decryptJson<string>(data.client_secret_enc),
+          GITHUB_APP_PRIVATE_KEY: decryptJson<string>(data.private_key_enc),
+        }
+      : null;
+  } catch (err) {
+    console.error("[github] couldn't load the app settings", (err as Error).message);
+  }
+  return githubEnabled();
+}
 
 export const githubEnabled = () =>
   Boolean(env("GITHUB_APP_SLUG") && env("GITHUB_APP_ID") && env("GITHUB_APP_PRIVATE_KEY") && env("GITHUB_APP_CLIENT_ID") && env("GITHUB_APP_CLIENT_SECRET"));
@@ -89,10 +122,13 @@ export type RepoInfo = {
   // NOT-YET-LIVE versions: the latest successful PREVIEW deployment per branch (Vercel, Netlify...),
   // so a change can be tested before it's merged. Newest first, max 3.
   previews: Preview[];
+  // What the repo says the product is: its description, else the README's first paragraph.
+  // Used to pre-fill "what is it" (the founder can change it). Empty if there's nothing readable.
+  about: string;
 };
 export type Preview = { branch: string; url: string; at: string };
 
-type GhRepo = { id: number; full_name: string; private: boolean; homepage: string | null; updated_at: string };
+type GhRepo = { id: number; full_name: string; private: boolean; homepage: string | null; updated_at: string; description: string | null };
 type GhDeployment = { id: number; environment: string; statuses_url: string; ref: string; created_at: string };
 type GhStatus = { state: string; environment_url?: string; target_url?: string };
 
@@ -135,8 +171,12 @@ export async function listRepos(installationId: number): Promise<RepoInfo[]> {
         }
       }
       const live = pickLiveUrl(r.homepage, deployUrls);
-      const previews = i < PREVIEW_REPOS ? await listPreviews(r.full_name, token).catch(() => []) : [];
-      return { id: r.id, fullName: r.full_name, private: r.private, homepage: r.homepage, liveUrl: live.url, source: live.source, updatedAt: r.updated_at, previews };
+      const [previews, readme] =
+        i < PREVIEW_REPOS
+          ? await Promise.all([listPreviews(r.full_name, token).catch(() => []), readReadme(r.full_name, token).catch(() => "")])
+          : [[], ""];
+      const about = (r.description ?? "").trim() || briefFromReadme(readme);
+      return { id: r.id, fullName: r.full_name, private: r.private, homepage: r.homepage, liveUrl: live.url, source: live.source, updatedAt: r.updated_at, previews, about: about.slice(0, 400) };
     }),
   );
 }
@@ -174,4 +214,72 @@ async function listPreviews(fullName: string, token: string): Promise<Preview[]>
     }),
   );
   return pickPreviews(items);
+}
+
+// ---------- reading the README (Contents: read-only) ----------
+// Only the README file, at most 30 KB, as plain text. Nothing is changed and no code files are read.
+async function readReadme(fullName: string, token: string): Promise<string> {
+  const res = await fetch(`${API}/repos/${fullName}/readme`, {
+    headers: { Accept: "application/vnd.github.raw+json", "X-GitHub-Api-Version": "2022-11-28", Authorization: `Bearer ${token}`, "User-Agent": "crawler-studio" },
+    signal: AbortSignal.timeout(8_000),
+  });
+  if (!res.ok) return "";
+  return (await res.text()).slice(0, 30_000);
+}
+
+// The first real paragraph of a README, as plain text: skips headings, badges, images, HTML, code
+// blocks, tables and lists of links ("Getting started", "Installation" sections are never reached).
+// Pure, benched.
+export function briefFromReadme(md: string): string {
+  const text = md.replace(/\r/g, "").replace(/```[\s\S]*?```/g, "\n").replace(/<!--[\s\S]*?-->/g, "");
+  for (const block of text.split(/\n\s*\n/)) {
+    const lines = block
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => l && !/^(#|>|\||!\[|\[!\[|<|[-*+] \[|---|===)/.test(l));
+    const para = lines
+      .join(" ")
+      .replace(/<[^>]+>/g, "")
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/[*_`]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (para.length >= 30 && /[a-z]/i.test(para) && !/^(npm|yarn|pnpm|git|cd|npx) /.test(para)) {
+      const cut = para.slice(0, 400);
+      return cut.length < para.length ? cut.replace(/\s+\S*$/, "") + "…" : cut;
+    }
+  }
+  return "";
+}
+
+// ---------- one-click setup (GitHub "app manifest" flow), used by /admin/github ----------
+// The manifest describes the app; GitHub creates it under the founder's account in one click and
+// sends back a one-time code, which /api/github/manifest swaps for the app's settings.
+export function appManifest(origin: string, name: string) {
+  return {
+    name: name.slice(0, 34),
+    url: origin,
+    description: "Crawler reads which of your repos are live (and their preview deployments) so simulated customers can test them. Read-only.",
+    hook_attributes: { url: `${origin}/api/github/webhook`, active: false },
+    redirect_url: `${origin}/api/github/manifest`,
+    callback_urls: [`${origin}/api/github/setup`],
+    public: true,
+    request_oauth_on_install: true,
+    setup_on_update: true,
+    default_permissions: { metadata: "read", deployments: "read", contents: "read" },
+    default_events: [],
+  };
+}
+
+// Swap the one-time code for the new app's id, slug, client id/secret and private key.
+export async function convertManifest(code: string): Promise<{ id: number; slug: string; client_id: string; client_secret: string; pem: string; html_url: string }> {
+  if (!/^[A-Za-z0-9_-]{8,80}$/.test(code)) throw new Error("bad code");
+  const res = await fetch(`${API}/app-manifests/${code}/conversions`, {
+    method: "POST",
+    headers: { Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "crawler-studio" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`GitHub ${res.status} on the app manifest`);
+  return (await res.json()) as { id: number; slug: string; client_id: string; client_secret: string; pem: string; html_url: string };
 }

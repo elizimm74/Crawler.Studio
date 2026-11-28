@@ -13,7 +13,16 @@ Two separate things. Sign-in never touches anyone's code; the import app only se
    nobody hits "provider is not enabled"). Redeploy.
 5. Test: crawler.studio/signin → Continue with GitHub.
 
-## 2. "Import from GitHub" (the Crawler GitHub App)
+## 2. "Import from GitHub" (the Crawler GitHub App): ONE CLICK (2026-11-28)
+Signed in as an admin on the live site (crawler.studio): Settings → GitHub → **Set up GitHub (admin)**, or go to
+`/admin/github` → **Create on GitHub** → approve on GitHub. GitHub creates the app (read-only: Metadata,
+Deployments, Contents = README) and hands its settings back to `/api/github/manifest`, which stores them ENCRYPTED in
+the database (`github_app_config`, migration 0030). Nothing to paste into Vercel. Needs `SUPABASE_SECRET_KEY` and
+`CREDENTIALS_KEY` on Vercel (the page says so if one is missing). Then **Install on my repos**.
+After that, every connected repo shows "Test live site", "Test this preview" (per branch) or, with no website yet,
+"Test as an idea" (pre-filled from the README). The README's first paragraph pre-fills "what is it".
+
+### The old manual way (still works; env vars win over the database row)
 1. github.com → Settings → Developer settings → **GitHub Apps** → New GitHub App.
    - GitHub App name: `Crawler Studio` (the URL slug it shows, e.g. `crawler-studio`, is GITHUB_APP_SLUG)
    - Homepage URL: `https://crawler.studio`
