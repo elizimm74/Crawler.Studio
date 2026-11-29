@@ -348,7 +348,12 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   </>
                 )}
                 {subLine && <p className={`mt-3 text-xs ${subLine.warn ? "text-fg" : "text-faint"}`}>{subLine.text}</p>}
-                {plan.billing && <ManageBilling className="mt-2 text-xs text-faint underline underline-offset-2 transition-colors hover:text-fg" />}
+                {plan.billing && <ManageBilling className="mt-2 text-xs text-faint underline underline-offset-2 transition-colors hover:text-fg" label="Card and invoices" />}
+                {plan.monthly && !plan.subscription?.cancelling && (
+                  <Link href="/settings#plan" className="mt-1 block text-xs text-faint underline underline-offset-2 transition-colors hover:text-fg">
+                    Cancel plan
+                  </Link>
+                )}
                 {!plan.unlimited && plan.plan === "free" && !plan.billing && (
                   <button type="button" onClick={() => pick("fixes")} className="mt-3 text-xs text-faint transition-colors hover:text-fg">
                     Invite {plan.referrals.needed} friends: {plan.referrals.count}/{plan.referrals.needed} →

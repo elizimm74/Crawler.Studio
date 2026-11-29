@@ -523,6 +523,14 @@ test("plan switch: upgrade charges the difference now and fails on a bad card; d
       evil === "/dashboard?paid=starter";
     return ok ? null : JSON.stringify([f.get("success_url"), f.get("cancel_url"), p.get("success_url"), d.get("success_url"), evil]);
   });
+  test("cancel: stops renewal at the end of the paid month (never right away), sends the reason; undo turns it back on", () => {
+    const S = require(path.join(lib, "stripe.js"));
+    const c = S.cancelForm(true, "too_expensive", "a bit much");
+    const u = S.cancelForm(false);
+    const ok = c.get("cancel_at_period_end") === "true" && c.get("cancellation_details[feedback]") === "too_expensive" && c.get("cancellation_details[comment]") === "a bit much"
+      && u.get("cancel_at_period_end") === "false" && !u.has("cancellation_details[feedback]") && S.isCancelReason("one_launch") && !S.isCancelReason("hacked");
+    return ok ? null : c.toString() + " | " + u.toString();
+  });
 }
 
 console.log(`\nDashboard bench: ${pass}/${total}`);

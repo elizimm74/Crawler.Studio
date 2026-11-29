@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
 import { DIM_LABELS, advice, pct, type Row } from "@/lib/insights";
+import { CANCEL_REASONS, type CancelReason } from "@/lib/cancel";
+import { planName } from "@/lib/plans";
 
 export const metadata = { title: "Insights", robots: { index: false } };
 
@@ -23,6 +25,11 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
   // "Need more Crawlers?" requests from the pricing page (migration 0023; admins only, newest first)
   const { data: reqs } = await (await supabaseServer()).rpc("admin_sales_requests");
   const requests = (reqs ?? []) as { id: number; name: string; email: string; company: string | null; volume: string | null; message: string | null; created_at: string }[];
+
+  // why people cancel (migration 0031; admins only)
+  const { data: cr } = await (await supabaseServer()).rpc("admin_cancel_reasons", { p_days: days });
+  const cancels = (cr ?? { counts: {}, recent: [] }) as { counts: Record<string, number>; recent: { reason: string; plan: string | null; detail: string | null; at: string }[] };
+  const cancelTotal = Object.values(cancels.counts).reduce((a, b) => a + b, 0);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -77,6 +84,43 @@ export default async function InsightsPage({ searchParams }: { searchParams: Pro
           <Table key={k} title={DIM_LABELS[k]?.title ?? k} labels={DIM_LABELS[k]?.labels} rows={d.groups[k]} />
         ))}
       </div>
+
+      <section className="card mt-6 p-6" aria-labelledby="cancels">
+        <h2 id="cancels" className="t-h3">Why people cancel</h2>
+        <p className="mt-1 text-sm text-muted">From the cancel box in Settings, last {days} days. {cancelTotal} cancellation{cancelTotal === 1 ? "" : "s"}.</p>
+        {cancelTotal === 0 ? (
+          <p className="mt-4 text-sm text-faint">No cancellations yet.</p>
+        ) : (
+          <>
+            <ul className="mt-4 space-y-2 text-sm">
+              {Object.entries(cancels.counts)
+                .sort((a, b) => b[1] - a[1])
+                .map(([r, n]) => (
+                  <li key={r} className="flex items-center gap-3">
+                    <span className="w-56 shrink-0">{CANCEL_REASONS[r as CancelReason] ?? r}</span>
+                    <span className="h-2 rounded-full bg-accent" style={{ width: `${Math.max(4, (n / cancelTotal) * 60)}%` }} aria-hidden />
+                    <span className="text-muted">
+                      {n} · {Math.round((n / cancelTotal) * 100)}%
+                    </span>
+                  </li>
+                ))}
+            </ul>
+            <ul className="mt-5 divide-y divide-line text-sm">
+              {cancels.recent
+                .filter((c) => c.detail)
+                .map((c, i) => (
+                  <li key={i} className="py-3">
+                    <p className="text-muted">
+                      {CANCEL_REASONS[c.reason as CancelReason] ?? c.reason}
+                      {c.plan && ` · ${planName(c.plan)}`} · {new Date(c.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                    </p>
+                    <p className="mt-1">&ldquo;{c.detail}&rdquo;</p>
+                  </li>
+                ))}
+            </ul>
+          </>
+        )}
+      </section>
 
       <section className="card mt-6 p-6" aria-labelledby="sales">
         <h2 id="sales" className="t-h3">Custom volume requests</h2>

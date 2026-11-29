@@ -8,6 +8,7 @@ import { AUTH_ENABLED } from "@/lib/supabase/config";
 import { planName } from "@/lib/plans";
 import { subscriptionLine, type PlanData } from "@/lib/dashboard";
 import ManageBilling from "@/components/ManageBilling";
+import CancelPlan from "@/components/CancelPlan";
 import { loadGithub } from "@/lib/github";
 import GitHubSettings from "@/components/settings/GitHubSettings";
 import { DeleteAccount, PasswordForm, SignOutEverywhere } from "@/components/settings/SettingsForms";
@@ -29,6 +30,8 @@ export default async function Settings() {
   const plan = (data as PlanData | null) ?? null;
   const providers = [...new Set((user.identities ?? []).map((i) => i.provider))];
   const subLine = subscriptionLine(plan?.subscription ?? null);
+  // a plan that can still be cancelled (or un-cancelled): live, or payment failing
+  const liveSub = plan?.subscription && ["active", "trialing", "past_due"].includes(plan.subscription.status) && (plan.monthly || plan.subscription.status === "past_due") ? plan.subscription : null;
   const n = (x: number) => x.toLocaleString("en-US");
 
   return (
@@ -44,8 +47,8 @@ export default async function Settings() {
         <Row k="Member since" v={new Date(user.created_at).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })} />
       </Section>
 
-      <Section title="Plan and usage">
-        <Row k="Plan" v={plan?.unlimited ? "Admin (no limits)" : planName(plan?.subscription?.plan ?? plan?.plan ?? "free")} />
+      <Section title="Plan and usage" id="plan">
+        <Row k="Plan" v={plan?.unlimited ? "Admin (no limits)" : plan?.monthly ? planName(plan.plan) : plan?.plan === "pack" ? "No monthly plan (pay per analysis)" : "Free"} />
         {subLine && <Row k="Billing" v={subLine.text} warn={subLine.warn} />}
         {plan?.monthly ? (
           <>
@@ -58,12 +61,14 @@ export default async function Settings() {
             <Row k="Customers per test" v={`${plan.customers}${plan.customers < 100 ? ` (100 after ${plan.referrals.needed} verified invites: ${plan.referrals.count} so far)` : ""}`} />
           </>
         ) : null}
+        {(plan?.packs ?? 0) > 0 && <Row k="Extra Crawlers (paid once, never expire)" v={n(plan!.packs!)} />}
         <Row k="Video and ad tests" v={plan?.ads || plan?.unlimited ? "Included" : "Not on this plan (Growth and up)"} />
         <div className="flex flex-wrap gap-2 pt-2">
           <Link href="/pricing" className="btn btn-secondary h-11 px-4 text-sm">
             {plan?.monthly ? "Change plan" : "See plans"}
           </Link>
-          {plan?.billing && <ManageBilling className="btn btn-ghost h-11 px-4 text-sm" label="Manage billing (card, invoices, cancel)" />}
+          {plan?.billing && <ManageBilling className="btn btn-ghost h-11 px-4 text-sm" label="Card and invoices" />}
+          {liveSub && <CancelPlan planName={planName(liveSub.plan)} cancelling={liveSub.cancelling} endsOn={liveSub.renews} />}
         </div>
       </Section>
 
@@ -101,9 +106,9 @@ export default async function Settings() {
   );
 }
 
-function Section({ title, children, danger = false }: { title: string; children: React.ReactNode; danger?: boolean }) {
+function Section({ title, children, danger = false, id }: { title: string; children: React.ReactNode; danger?: boolean; id?: string }) {
   return (
-    <section className={`card p-6 sm:p-8 ${danger ? "border-line-strong" : ""}`} aria-labelledby={`s-${title}`}>
+    <section id={id} className={`card scroll-mt-28 p-6 sm:p-8 ${danger ? "border-line-strong" : ""}`} aria-labelledby={`s-${title}`}>
       <h2 id={`s-${title}`} className="text-lg font-medium">
         {title}
       </h2>

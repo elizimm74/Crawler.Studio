@@ -12,6 +12,8 @@
 // Keys live only in environment variables (.env.local / Vercel): STRIPE_SECRET_KEY,
 // STRIPE_WEBHOOK_SECRET. They never go to the browser and never into git.
 import { safePath } from "./safePath";
+import { type CancelReason } from "./cancel";
+export { CANCEL_REASONS, isCancelReason, type CancelReason } from "./cancel";
 import { createHmac, timingSafeEqual } from "crypto";
 import { PLANS, PROMO_MONTHS, type Interval, type Pack, type PaidPlanId, type Plan } from "./plans";
 
@@ -362,4 +364,44 @@ export async function switchPlan(subId: string, plan: PaidPlan, userId: string):
     `product-${subId}-${plan.id}`,
   );
   await stripe(`subscriptions/${encodeURIComponent(subId)}`, switchForm(plan, from, userId, item, product.id), "POST", `switch-${subId}-${plan.id}-${Math.floor(Date.now() / 60_000)}`);
+}
+
+// ---------- CANCEL / UNDO (2026-11-29, founder: "easy cancellation, and ask why") ----------
+// Cancelling is done in Crawler (no hunting through menus): the plan stays until the end of the month
+// they already paid for, then Stripe ends it and the webhook removes access. The database ALSO stops
+// access by itself once the paid month (+3 days) is over, in case a webhook is ever lost (0031).
+// The reason goes to Stripe (its own feedback list) and to our cancel_reasons table.
+// Our reasons -> Stripe's fixed feedback list.
+const STRIPE_FEEDBACK: Record<CancelReason, string> = {
+  too_expensive: "too_expensive",
+  not_using: "unused",
+  not_accurate: "low_quality",
+  missing_feature: "missing_features",
+  switching: "switched_service",
+  one_launch: "unused",
+  other: "other",
+};
+
+// The form for "cancel at the end of the paid month" (or undo it). Pure, so the bench can check it.
+export function cancelForm(cancel: boolean, reason?: CancelReason, detail?: string): URLSearchParams {
+  const f = new URLSearchParams();
+  f.set("cancel_at_period_end", cancel ? "true" : "false");
+  if (cancel && reason) {
+    f.set("cancellation_details[feedback]", STRIPE_FEEDBACK[reason]);
+    if (detail) f.set("cancellation_details[comment]", detail.slice(0, 500));
+  }
+  return f;
+}
+
+type CancelSub = StripeSub & { cancel_at?: number | null; current_period_end?: number; items?: { data?: { id: string; current_period_end?: number }[] } };
+
+// Returns when access ends (ISO date), or null after an undo.
+export async function setCancel(subId: string, userId: string, cancel: boolean, reason?: CancelReason, detail?: string): Promise<string | null> {
+  const sub = await stripe<CancelSub>(`subscriptions/${encodeURIComponent(subId)}`, undefined, "GET");
+  if (sub.metadata?.user_id !== userId) throw new Error("subscription does not belong to this user"); // never touch someone else's
+  if (!["active", "trialing", "past_due"].includes(sub.status)) throw new Error(`subscription is ${sub.status}`);
+  const done = await stripe<CancelSub>(`subscriptions/${encodeURIComponent(subId)}`, cancelForm(cancel, reason, detail), "POST");
+  if (!cancel) return null;
+  const end = done.cancel_at ?? done.current_period_end ?? done.items?.data?.[0]?.current_period_end;
+  return end ? new Date(end * 1000).toISOString() : null;
 }

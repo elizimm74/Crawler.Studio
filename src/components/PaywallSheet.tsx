@@ -11,7 +11,7 @@ import Link from "next/link";
 import BuyButton from "@/components/BuyButton";
 import SwitchPlanButton from "@/components/SwitchPlanButton";
 import ManageBilling from "@/components/ManageBilling";
-import { PACKS, PLANS, type Plan, type PaidPlanId } from "@/lib/plans";
+import { PACKS, PLANS, type PackId, type Plan, type PaidPlanId } from "@/lib/plans";
 import { PAYWALL_COPY, PAYWALL_EVENT, type PaywallReason } from "@/lib/paywall";
 import type { PlanData } from "@/lib/dashboard";
 
@@ -34,6 +34,7 @@ export default function PaywallSheet({ payments }: { payments: boolean }) {
   const [me, setMe] = useState<PlanData | null>(null);
   const [view, setView] = useState<"plans" | "credits">("plans");
   const [big, setBig] = useState<"pro" | "agency">("pro");
+  const [once, setOnce] = useState<PackId>("test100"); // the one-time analysis picked in the panel
   const [back, setBack] = useState("/dashboard");
 
   useEffect(() => {
@@ -63,6 +64,7 @@ export default function PaywallSheet({ payments }: { payments: boolean }) {
   const sub = me?.subscription && ["active", "trialing", "past_due"].includes(me.subscription.status) ? me.subscription : null;
   const current = PLANS.find((p) => p.id === sub?.plan && p.priceUsd > 0) ?? null;
   const bigPlan = plan(big);
+  const onceP = PACKS.find((p) => p.id === once) ?? PACKS[0];
   const cards: Plan[] = [plan("free"), plan("starter"), plan("growth"), bigPlan];
 
   // the button at the bottom of each card
@@ -178,13 +180,43 @@ export default function PaywallSheet({ payments }: { payments: boolean }) {
                 })}
               </div>
 
-              {/* step 2: more Crawlers without a bigger plan */}
-              <button type="button" onClick={() => setView("credits")} className="ps-more mt-3">
-                <span>
-                  <b>Need more Crawlers?</b> Pay once for one analysis, from ${PACKS[0].priceUsd}. No subscription.
-                </span>
-                <span aria-hidden>→</span>
-              </button>
+              {/* ONE-TIME: just pay for one analysis (founder: "emphasize the one-time fees too") */}
+              {reason !== "no_ads" && (
+                <section className="ps-once mt-3" aria-labelledby="ps-once-title">
+                  <div className="min-w-0">
+                    <p className="ps-once-tag">No subscription</p>
+                    <h3 id="ps-once-title" className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
+                      Just need one analysis? Pay once.
+                    </h3>
+                    <p className="ps-sub mt-1 text-sm">
+                      One test, one payment. The Crawlers never expire{reason === "locked" ? ", and it unlocks this report too" : ""}. Doesn&apos;t include ad tests or monthly Crawlers.
+                    </p>
+                    <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="How many simulated customers">
+                      {PACKS.map((pk) => (
+                        <button key={pk.id} type="button" className="chip h-11 px-4" aria-pressed={once === pk.id} onClick={() => setOnce(pk.id)}>
+                          {n(pk.crawlers)} customers · <b className="ml-1">${pk.priceUsd}</b>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="ps-once-buy">
+                    <p className="text-4xl font-bold tracking-tight">
+                      ${onceP.priceUsd}
+                      <span className="ps-sub ml-1 text-base font-medium">one time</span>
+                    </p>
+                    <div className="mt-3">
+                      {payments ? (
+                        <BuyButton packId={onceP.id} label={`Pay $${onceP.priceUsd} once`} primary back={back} />
+                      ) : (
+                        <span className="btn btn-secondary h-12 w-full cursor-default rounded-full opacity-70">Coming soon</span>
+                      )}
+                    </div>
+                    <button type="button" onClick={() => setView("credits")} className="mt-2 text-xs underline underline-offset-2">
+                      Compare one-time options
+                    </button>
+                  </div>
+                </section>
+              )}
             </>
           ) : (
             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

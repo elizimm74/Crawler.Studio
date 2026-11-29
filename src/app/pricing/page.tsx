@@ -72,6 +72,12 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         <strong className="font-semibold text-fg">Growth</strong> tests your website and your ads.{" "}
         <strong className="font-semibold text-fg">Pro and Agency</strong> test your whole marketing.
       </p>
+      {/* one-time payments are just as visible as the plans (founder: "emphasize the one-time fees too") */}
+      <p className="mt-5 text-center">
+        <a href="#pay-per-analysis" className="ps-once-tag !normal-case !tracking-normal px-4 py-2 text-sm">
+          No subscription? Pay once for one analysis, from ${PACKS[0].priceUsd} ↓
+        </a>
+      </p>
 
       {/* the launch offer (a free 1,000-customer test for the first 100 signups), straight from the database */}
       <div className="mt-8 flex justify-center">
