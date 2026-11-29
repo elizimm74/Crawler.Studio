@@ -1,5 +1,5 @@
 "use client";
-// PHONES ONLY: a "Start free" bar at the bottom of the screen, within thumb reach.
+// PHONES ONLY: a "Start" bar at the bottom of the screen, within thumb reach.
 // It appears once the hero's Start button has scrolled out of view and hides again while the final
 // Start button (bottom of the page) is visible, so there's never two of them on screen.
 // It is rendered straight into <body> (a "portal"): inside <main>, the page's entrance animation
@@ -34,8 +34,8 @@ export default function StickyRun() {
   if (!ready) return null;
   return createPortal(
     <div className="sticky-run md:hidden" data-show={show ? "1" : undefined} aria-hidden={!show}>
-      <a href="/signup" tabIndex={show ? 0 : -1} className="btn btn-primary h-14 w-full text-base">
-        Start free
+      <a href="/onboarding" tabIndex={show ? 0 : -1} className="btn btn-primary h-14 w-full text-base">
+        Start
       </a>
     </div>,
     document.body,

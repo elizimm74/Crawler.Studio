@@ -35,7 +35,8 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   // dashboard, or `next` if they were on their way somewhere (e.g. buying a plan).
   // (2026-11-28, founder: landing -> Start -> onboarding -> dashboard -> GitHub + simulations.)
   const toWelcome = next === "/welcome" || next.startsWith("/welcome?");
-  const after = mode === "signup" && !toWelcome ? (next === "/dashboard" || next === "/" ? "/welcome" : `/welcome?next=${encodeURIComponent(next)}`) : next;
+  const toOnboarding = next === "/onboarding" || next.startsWith("/onboarding?");
+  const after = mode === "signup" && !toWelcome && !toOnboarding ? (next === "/dashboard" || next === "/" ? "/welcome" : `/welcome?next=${encodeURIComponent(next)}`) : next;
   const callback = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(after)}`;
 
   async function submit(e: React.FormEvent) {

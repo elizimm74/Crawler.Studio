@@ -155,8 +155,8 @@ export default async function Home() {
             <p className="mt-3 text-[15px]">
               One simulation with {STARTER_CUSTOMERS} customers on your website, store or app. No card. See your score and the top reasons people said no.
             </p>
-            <Link href="/signup" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
-              Start free
+            <Link href="/onboarding" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
+              Start
             </Link>
           </div>
           <ul className="price27-paid">
@@ -252,14 +252,14 @@ export default async function Home() {
           </h2>
           <p className="relative mx-auto mt-5 max-w-lg text-muted">Make a free account. Your first simulation has {STARTER_CUSTOMERS} customers and needs no card.</p>
           <div id="final-start" className="relative mx-auto mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className="btn btn-primary h-14 px-10 text-base">
-              Start free
+            <Link href="/onboarding" className="btn btn-primary h-14 px-10 text-base">
+              Start
             </Link>
           </div>
         </div>
       </section>
 
-      {/* phones: a "Start free" bar within thumb reach once the hero button is off screen */}
+      {/* phones: a "Start" bar within thumb reach once the hero button is off screen */}
       <StickyRun />
     </div>
   );

@@ -110,10 +110,10 @@ const record = (r) => {
       record({ type: "flow", check: name, ok: false, detail: e.message.split("\n")[0].slice(0, 200) });
     }
   };
-  await flow("hero: ONE 'Start free' button (-> sign up) + 'See a sample report'; no URL box", async () => {
+  await flow("hero: ONE 'Start' button (-> onboarding) + 'See a sample report'; no URL box", async () => {
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
     const start = p.locator("#hero-start a.btn-primary");
-    if ((await start.innerText()).trim() !== "Start free" || (await start.getAttribute("href")) !== "/signup") throw new Error("hero start button");
+    if ((await start.innerText()).trim() !== "Start" || (await start.getAttribute("href")) !== "/onboarding") throw new Error("hero start button");
     if (!(await p.locator('#hero-start a[href="/example"]').count())) throw new Error("no sample report button");
     if (await p.locator("main input").count()) throw new Error("the landing page still has a text box");
   });
@@ -193,17 +193,17 @@ const record = (r) => {
     const order = await p.evaluate(() => ["#report", "#pricing"].map((q) => { const el = document.querySelector(q); return el ? el.getBoundingClientRect().top + window.scrollY : -1; }));
     if (!(order[0] > 0 && order[1] > order[0])) throw new Error(`pricing should come right after the sample report: ${order}`);
   });
-  await flow("home: one call to action ('Start free'); the page is short", async () => {
+  await flow("home: one call to action ('Start'); the page is short", async () => {
     const ctas = await p.locator("main .btn-primary, header .btn-primary").allInnerTexts();
-    const other = ctas.map((t) => t.replace(/[^A-Za-z ]/g, "").trim()).filter((t) => t && !/^Start free/.test(t));
+    const other = ctas.map((t) => t.replace(/[^A-Za-z ]/g, "").trim()).filter((t) => t && !/^Start$/.test(t));
     if (other.length) throw new Error(`other primary buttons: ${other.join(" / ")}`);
     const screens = await p.evaluate(() => document.documentElement.scrollHeight / innerHeight);
     if (screens > 14) throw new Error(`page is ${screens.toFixed(1)} screens long`);
-    return `${ctas.length} primary buttons, all "Start free"; ${screens.toFixed(1)} screens`;
+    return `${ctas.length} primary buttons, all "Start"; ${screens.toFixed(1)} screens`;
   });
   await flow("home: the full-report link and the final Start button are there", async () => {
     await p.locator('a[href="/example"]').first().waitFor();
-    await p.locator('#final-start a[href="/signup"]').waitFor();
+    await p.locator('#final-start a[href="/onboarding"]').waitFor();
   });
   await flow("home: FAQ shows 4 questions, the rest fold; answers open", async () => {
     await p.getByText("What do I get for free?").click();
@@ -216,14 +216,14 @@ const record = (r) => {
     if (n < 2) throw new Error(`only ${n} demo labels`);
     return `${n} labels`;
   });
-  await flow("home (phone): the 'Start free' bar appears after the hero and goes to sign up", async () => {
+  await flow("home (phone): the 'Start' bar appears after the hero and goes to onboarding", async () => {
     const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {
       await ph.goto(BASE + "/", { waitUntil: "networkidle" });
       if (await ph.locator(".sticky-run[data-show]").count()) throw new Error("bar shows before scrolling");
       await ph.evaluate(() => window.scrollTo(0, 2200));
       await ph.locator(".sticky-run[data-show]").waitFor({ timeout: 4000 });
-      if ((await ph.locator(".sticky-run a").getAttribute("href")) !== "/signup") throw new Error("bar doesn't go to sign up");
+      if ((await ph.locator(".sticky-run a").getAttribute("href")) !== "/onboarding") throw new Error("bar doesn't go to onboarding");
     } finally {
       await ph.close();
     }

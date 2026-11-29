@@ -52,8 +52,8 @@ export default function PhotoHero({ launch, starter, proof }: { launch: LaunchSt
         {/* ONE start button (2026-11-28, founder: "the landing page just has a start button, then onboarding,
             then the dashboard"). Signed-in visitors are sent to their dashboard by the middleware. */}
         <div id="hero-start" className="ph-actions rise d2">
-          <Link href="/signup" className="btn btn-primary h-14 px-10 text-base">
-            Start free
+          <Link href="/onboarding" className="btn btn-primary h-14 px-10 text-base">
+            Start
           </Link>
           <Link href="/example" className="btn btn-secondary h-14 px-7 text-base">
             See a sample report

@@ -109,8 +109,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                     Sign in
                   </NavLink>
                   {/* the ONE call to action: make an account (then the welcome questions, then the dashboard) */}
-                  <Link href="/signup" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
-                    Start free
+                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
+                    Start
                   </Link>
                 </>
               ) : (
@@ -121,8 +121,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <NavLink href="/pricing" className="hidden sm:inline-flex">
                     Pricing
                   </NavLink>
-                  <Link href="/signup" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
-                    Start free
+                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
+                    Start
                   </Link>
                 </>
               )}
