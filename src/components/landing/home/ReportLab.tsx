@@ -94,7 +94,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                   <li key={k} className="rl-cell">
                     <span className={`rl-dot is-${k}`} aria-hidden />
                     <p className="mt-2 text-2xl font-semibold tabular-nums">{n}</p>
-                    <p className="text-xs text-[#56554f]">
+                    <p className="text-xs text-muted">
                       {VERDICT[k]} · {pct(n, data.total)}%
                     </p>
                   </li>
@@ -112,14 +112,14 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                   <p className="font-medium capitalize">
                     {o.category}
                   </p>
-                  <p className="text-sm tabular-nums text-[#45443f]">
+                  <p className="text-sm tabular-nums text-muted">
                     {o.count} customers · {o.pct}% of non-buyers
                   </p>
                 </div>
                 <div className="rl-bar mt-2" aria-hidden>
                   <i style={{ width: `${o.pct}%` }} />
                 </div>
-                {o.example && <p className="mt-2 text-sm italic text-[#45443f]">&ldquo;{o.example}&rdquo;</p>}
+                {o.example && <p className="mt-2 text-sm italic text-muted">&ldquo;{o.example}&rdquo;</p>}
               </li>
             ))}
           </ul>
@@ -134,7 +134,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                     <p className="font-medium">
                       <span className="rl-n">Step {i + 1}</span> {r.label}
                     </p>
-                    <p className="text-sm tabular-nums text-[#45443f]">{r.lost} left here</p>
+                    <p className="text-sm tabular-nums text-muted">{r.lost} left here</p>
                   </div>
                   <div className="rl-bar mt-2" aria-hidden>
                     <i style={{ width: `${pct(r.lost, lostTotal)}%` }} />
@@ -146,7 +146,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
               <div className="rl-callout">
                 <p className="rl-kicker">Biggest drop</p>
                 <p className="mt-2 text-xl font-semibold tracking-tight">{worst.label}</p>
-                <p className="mt-2 text-sm text-[#45443f]">
+                <p className="mt-2 text-sm text-muted">
                   {worst.lost} of the {lostTotal} customers who didn&apos;t buy stopped here. Fix this step first.
                 </p>
               </div>
@@ -171,14 +171,14 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                     <span className={`rl-chip is-${p.verdict}`}>{VERDICT[p.verdict]}</span>
                   </div>
                   <p className="mt-3 text-[15px] leading-snug">&ldquo;{p.quote}&rdquo;</p>
-                  <dl className="mt-3 space-y-1 text-xs text-[#56554f]">
+                  <dl className="mt-3 space-y-1 text-xs text-muted">
                     <div>
-                      <dt className="inline font-medium text-[#0b0b0a]">Why they came: </dt>
+                      <dt className="inline font-medium text-fg">Why they came: </dt>
                       <dd className="inline">{p.motive}</dd>
                     </div>
                     {p.verdict !== "buy" && (
                       <div>
-                        <dt className="inline font-medium text-[#0b0b0a]">What stopped them: </dt>
+                        <dt className="inline font-medium text-fg">What stopped them: </dt>
                         <dd className="inline">{p.reason}</dd>
                       </div>
                     )}
@@ -201,11 +201,11 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                       <span className="rl-bar" aria-hidden>
                         <i style={{ width: `${Math.round(r.buyRate * 100)}%` }} />
                       </span>
-                      <span className="text-right tabular-nums text-[#45443f]">{Math.round(r.buyRate * 100)}%</span>
+                      <span className="text-right tabular-nums text-muted">{Math.round(r.buyRate * 100)}%</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-xs text-[#56554f]">Groups of 3 or more customers only.</p>
+                <p className="mt-3 text-xs text-muted">Groups of 3 or more customers only.</p>
               </div>
             ))}
           </div>
@@ -223,7 +223,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                     <p className="font-semibold tracking-tight">{f.title}</p>
                     <span className="rl-chip">{f.priority}</span>
                   </div>
-                  <p className="mt-1 text-sm text-[#45443f]">{f.problem}</p>
+                  <p className="mt-1 text-sm text-muted">{f.problem}</p>
                   <p className="mt-2 text-sm">
                     <span className="font-medium">Do this: </span>
                     {f.change}

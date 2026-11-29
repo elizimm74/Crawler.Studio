@@ -49,7 +49,7 @@ export default function TestingStatus() {
           : "New tests will start again in a few minutes. Nothing is taken from your plan."}
       </p>
       {d && (
-        <div className="mt-3 rounded-xl bg-white/70 p-3 text-xs leading-relaxed text-fg">
+        <div className="mt-3 rounded-xl bg-raised p-3 text-xs leading-relaxed text-fg">
           <p className="font-semibold">Admin only: how to fix this</p>
           {s.state === "paused" ? (
             <>

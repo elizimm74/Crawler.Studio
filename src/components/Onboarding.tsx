@@ -173,7 +173,7 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
                     setKind(t.kind);
                     setStep(1);
                   }}
-                  className="ob-tile group flex min-h-24 items-start gap-4 rounded-2xl border border-line bg-[#f2f1ec] p-5 text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lg"
+                  className="ob-tile group flex min-h-24 items-start gap-4 rounded-2xl border border-line bg-transparent p-5 text-left transition-[transform,border-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lg"
                 >
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b0b0a] text-white transition-colors group-hover:bg-[#000000] group-hover:text-white" aria-hidden>
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -181,8 +181,8 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
                     </svg>
                   </span>
                   <span>
-                    <span className="block text-lg font-semibold text-[#0b0b0a]">{t.title}</span>
-                    <span className="mt-1 block text-sm text-[#45443f]">{t.line}</span>
+                    <span className="block text-lg font-semibold text-fg">{t.title}</span>
+                    <span className="mt-1 block text-sm text-muted">{t.line}</span>
                   </span>
                 </button>
               ))}

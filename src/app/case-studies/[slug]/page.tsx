@@ -168,14 +168,14 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </div>
 
         <aside className="cs-glance lg:sticky lg:top-28 lg:self-start" aria-label="At a glance">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#56554f]">At a glance</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">At a glance</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={c.icon} alt="" aria-hidden className="mt-4 h-14 w-14 rounded-2xl" />
           <dl className="mt-4 divide-y divide-[rgb(0_0_0/0.08)] text-sm">
             {c.glance.map((g) => (
               <div key={g.label} className="py-2.5">
-                <dt className="text-xs text-[#56554f]">{g.label}</dt>
-                <dd className="mt-0.5 font-medium text-[#0b0b0a]">{g.value}</dd>
+                <dt className="text-xs text-muted">{g.label}</dt>
+                <dd className="mt-0.5 font-medium text-fg">{g.value}</dd>
               </div>
             ))}
           </dl>

@@ -104,7 +104,7 @@ function Delta({ n, suffix = " pts" }: { n: number | null; suffix?: string }) {
   if (n === null) return <span className="text-xs text-faint">first test</span>;
   if (n === 0) return <span className="text-xs text-faint">no change</span>;
   return (
-    <span className={`text-xs font-medium ${n > 0 ? "text-[#0b0b0a]" : "text-[#f87171]"}`}>
+    <span className={`text-xs font-medium ${n > 0 ? "text-fg" : "text-[#f87171]"}`}>
       {n > 0 ? "↑" : "↓"} {Math.abs(n)}
       {suffix}
     </span>
@@ -572,7 +572,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                         <Thumb a={latest} size="h-24 w-24" />
                       </span>
                       <div className="min-w-0">
-                        <p className="fl-num text-5xl" style={{ color: "#0b0b0a" }}>
+                        <p className="fl-num text-5xl text-fg">
                           {latest.score ?? "–"}
                           <span className="text-2xl text-faint">/{latest.total ?? 100}</span>
                         </p>

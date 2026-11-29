@@ -16,6 +16,7 @@ import { stripeEnabled } from "@/lib/stripe";
 import "./globals.css";
 import "./study.css";
 import "./orbital.css";
+import "./charcoal.css";
 import { APP_NAME, SITE_URL } from "@/lib/config";
 import { currentUser } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
@@ -28,6 +29,8 @@ import Mark from "@/components/Mark";
 // 2026-11-23 overhaul: the claw intro is OFF (it held the hero back ~2.8s; the brief asks for no
 // unnecessary animation). Intro.tsx is kept, so it can come back by restoring the old condition here.
 const INTRO_SCRIPT = `try{var d=document.documentElement,c=localStorage.getItem("crawler-calm")==="1";if(c)d.dataset.calm="1";d.dataset.intro="skip"}catch(e){document.documentElement.dataset.intro="skip"}`;
+
+export const viewport = { themeColor: "#101113" };
 
 // Build every page fresh for each visitor, so the header always shows
 // whether THIS person is signed in.
