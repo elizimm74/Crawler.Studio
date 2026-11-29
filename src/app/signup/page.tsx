@@ -1,21 +1,16 @@
 // /signup
+import AuthLayout from "@/components/design/AuthLayout";
 import { Suspense } from "react";
 import AuthForm from "@/components/AuthForm";
 
 export const metadata = { title: "Start free", description: "Create a free Crawler account: 1 test with 25 simulated customers, no card needed.", alternates: { canonical: "/signup" } };
 
 export default function Page() {
-  // The form sits on a sheet of torn paper (.paper in globals.css).
   return (
-    <div className="paper mx-auto max-w-md space-y-8 px-6 py-12 sm:px-10">
-      <div>
-        <h1 className="t-h1">Start free</h1>
-        <p className="t-lead mt-4">Your first test is free. No card needed, no marketing emails, results in a few minutes.</p>
-      </div>
-      {/* Suspense: the form reads the ?next= part of the address. */}
+    <AuthLayout title="Start free" description="Run your first simulation free. No card needed.">
       <Suspense>
         <AuthForm mode="signup" />
       </Suspense>
-    </div>
+    </AuthLayout>
   );
 }

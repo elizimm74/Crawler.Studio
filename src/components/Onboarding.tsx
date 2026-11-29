@@ -150,7 +150,7 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
   const nextLabel = kind === "video" ? "Next: add the video" : kind === "app" ? "Next: add screenshots" : kind === "idea" ? "Next: describe your idea" : "Continue to the test";
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="study-setup mx-auto max-w-2xl">
       <div className="mx-auto flex max-w-xs gap-2" aria-label={`Step ${shown} of ${steps}`}>
         {Array.from({ length: steps }, (_, i) => i + 1).map((i) => (
           <span key={i} className={`h-1 flex-1 rounded-full transition-colors duration-300 ${i <= shown ? "bg-accent" : "bg-line"}`} />
@@ -164,7 +164,7 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
             What do you want to test?
           </h1>
           <p className="mt-3 text-muted">Pick one. You don&apos;t need a live website: test a site on your computer, app screenshots, a video, or just an idea.</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2" role="group" aria-label="What you want to test">
+          <div className="study-setup-choices mt-8 grid gap-0" role="group" aria-label="What you want to test">
             {TILES.map((t) => (
               <button
                 key={t.kind}

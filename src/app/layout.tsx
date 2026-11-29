@@ -14,6 +14,7 @@ import PaywallSheet from "@/components/PaywallSheet";
 import TestingStatus from "@/components/TestingStatus";
 import { stripeEnabled } from "@/lib/stripe";
 import "./globals.css";
+import "./study.css";
 import { APP_NAME, SITE_URL } from "@/lib/config";
 import { currentUser } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";

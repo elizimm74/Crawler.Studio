@@ -145,7 +145,7 @@ export default function AppWizard() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-12">
+    <div className="study-setup mx-auto max-w-3xl space-y-12">
       <Stepper step={step} canGoTo={(i) => i === 0 || Boolean(crawlId)} onGo={setStep} />
 
       {/* ---------- 1. Screens ---------- */}
