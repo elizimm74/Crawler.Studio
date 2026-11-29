@@ -7,7 +7,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
-type Details = { ai?: string; detail?: string; checkedAt?: string; seenAt?: string; version?: string | null; key?: { present: boolean; length: number; last4: string; looksLikeKey: boolean } };
+type Details = { ai?: string; detail?: string; checkedAt?: string; seenAt?: string; version?: string | null; key?: { present: boolean; length: number; last4: string; looksLikeKey: boolean; kind?: string; hiddenChars?: boolean } };
 type Status = { state: "ok" | "paused" | "offline" | "unknown"; details?: Details };
 
 const PAGES = ["/dashboard", "/onboarding", "/app", "/run"];
@@ -58,8 +58,11 @@ export default function TestingStatus() {
                 {d.key?.present && (
                   <>
                     {" "}
-                    The worker&apos;s key ends in <b>…{d.key.last4}</b> and is {d.key.length} characters long
-                    {d.key.looksLikeKey ? "" : " (it does NOT start with sk-ant-, so it's probably the wrong value)"}.
+                    The worker&apos;s key ends in <b>…{d.key.last4}</b> and is {d.key.length} characters long.
+                    {d.key.kind && d.key.kind !== "api"
+                      ? ` It's ${d.key.kind === "admin" ? "an ADMIN key" : d.key.kind === "oauth" ? "a Claude subscription token" : "not a normal API key"}: make a normal API key (sk-ant-api…) instead.`
+                      : ""}
+                    {d.key.hiddenChars ? " It was pasted with extra spaces or quotes (we strip them, but check the value)." : ""}
                   </>
                 )}{" "}
                 Last check {ago(d.checkedAt)}.
