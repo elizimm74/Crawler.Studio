@@ -371,7 +371,7 @@ function PhoneHook({ src, hook }: { src: string; hook: Range }) {
           <div className="flex items-center gap-3">
             <svg viewBox="0 0 72 72" className="h-14 w-14 -rotate-90" aria-hidden>
               <circle cx="36" cy="36" r={r} fill="none" stroke="rgb(255 255 255 / 0.15)" strokeWidth="6" />
-              <circle cx="36" cy="36" r={r} fill="none" stroke="#7aa7ff" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${hook.mid * c} ${c}`} className="ring-draw" />
+              <circle cx="36" cy="36" r={r} fill="none" stroke="#bcbcbc" strokeWidth="6" strokeLinecap="round" strokeDasharray={`${hook.mid * c} ${c}`} className="ring-draw" />
             </svg>
             <div>
               <p className="text-2xl font-semibold tabular-nums">{pct(hook.mid)}</p>
@@ -409,8 +409,8 @@ function WatchCurve({ run, img }: { run: VideoRun; img: (f: string) => string })
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Still watching: ${stats.curve.map((c) => `${c.t.toFixed(1)}s ${pct(c.watching)}`).join(", ")}`}>
         <defs>
           <linearGradient id="watch-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#7aa7ff" stopOpacity="0.45" />
-            <stop offset="1" stopColor="#7aa7ff" stopOpacity="0" />
+            <stop offset="0" stopColor="#bcbcbc" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#bcbcbc" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75].map((f) => (
@@ -422,11 +422,11 @@ function WatchCurve({ run, img }: { run: VideoRun; img: (f: string) => string })
           </g>
         ))}
         <path d={area} fill="url(#watch-fill)" />
-        <path d={line} fill="none" stroke="#7aa7ff" strokeWidth="2.5" strokeLinejoin="round" className="trend-line" pathLength={1} />
+        <path d={line} fill="none" stroke="#bcbcbc" strokeWidth="2.5" strokeLinejoin="round" className="trend-line" pathLength={1} />
         {drop && (
           <g>
             <line x1={x(drop.t)} x2={x(drop.t)} y1={P} y2={H - P} stroke="#fff" strokeOpacity="0.3" strokeDasharray="3 4" />
-            <rect x={Math.min(x(drop.t) + 6, W - 170)} y={P} width="160" height="24" rx="12" fill="#f5f6f8" />
+            <rect x={Math.min(x(drop.t) + 6, W - 170)} y={P} width="160" height="24" rx="12" fill="#f6f6f6" />
             <text x={Math.min(x(drop.t) + 6, W - 170) + 80} y={P + 16} textAnchor="middle" fill="var(--bg)" fontSize="12" fontWeight="600">
               {pct(drop.left / Math.max(1, stats.total))} swiped at {drop.t.toFixed(1)}s
             </text>
@@ -453,7 +453,7 @@ function RangeBar({ low, likely, high, usual }: { low: number; likely: number; h
     <div className="relative mt-6 h-10" aria-hidden>
       <div className="absolute inset-x-0 top-4 h-1.5 rounded-full bg-subtle" />
       <div className="absolute top-4 h-1.5 rounded-full bg-accent/60" style={{ left: at(low), width: `calc(${at(high)} - ${at(low)})` }} />
-      <span className="absolute top-2.5 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-[#08090d] bg-white" style={{ left: at(likely) }} />
+      <span className="absolute top-2.5 h-4 w-4 -translate-x-1/2 rounded-full border-2 border-[#0a0a0a] bg-white" style={{ left: at(likely) }} />
       <span className="absolute top-0 h-9 w-px bg-faint" style={{ left: at(usual) }} />
       <span className="absolute top-8 -translate-x-1/2 font-mono text-[10px] text-faint" style={{ left: at(usual) }}>
         usual

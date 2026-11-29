@@ -46,7 +46,7 @@ export default function ScanPage({ kind = "page", locked }: { kind?: "page" | "p
             <g key={i} className="scan-block" style={{ opacity: on ? 1 : 0.55 }}>
               <rect x={x} y={y} width={w} height={h} rx="4" fill={on ? "rgb(121 121 121 / 0.28)" : "rgb(255 255 255 / 0.07)"} />
               {on && (
-                <g stroke="#f5f6f8" strokeWidth="1.5" fill="none" className="scan-lock">
+                <g stroke="#f6f6f6" strokeWidth="1.5" fill="none" className="scan-lock">
                   <path d={`M${x - 4} ${y + 6}V${y - 4}H${x + 6}`} />
                   <path d={`M${x + w - 6} ${y - 4}H${x + w + 4}V${y + 6}`} />
                   <path d={`M${x - 4} ${y + h - 6}V${y + h + 4}H${x + 6}`} />

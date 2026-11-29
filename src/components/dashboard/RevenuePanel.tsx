@@ -147,7 +147,7 @@ export default function RevenuePanel({ latest, rev }: { latest: Analysis | undef
               step={1}
               value={Math.round(inputs.share * 100)}
               onChange={(e) => set({ share: Number(e.target.value) / 100 })}
-              className="mt-2 w-full accent-[#7aa7ff]"
+              className="mt-2 w-full accent-[#bcbcbc]"
             />
           </div>
         </div>
@@ -186,8 +186,8 @@ function RevenueChart({ p }: { p: RevenueProjection }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Projected revenue over 12 months: ${money(p.yearAsIs)} as is, ${money(p.yearFixed)} with the fixes`}>
         <defs>
           <linearGradient id="rev-fill" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0" stopColor="#7aa7ff" stopOpacity="0.5" />
-            <stop offset="1" stopColor="#7aa7ff" stopOpacity="0" />
+            <stop offset="0" stopColor="#bcbcbc" stopOpacity="0.5" />
+            <stop offset="1" stopColor="#bcbcbc" stopOpacity="0" />
           </linearGradient>
         </defs>
         {[0.25, 0.5, 0.75].map((f) => (
@@ -199,7 +199,7 @@ function RevenueChart({ p }: { p: RevenueProjection }) {
         <text x={x(FIX_MONTH) + 6} y={T + 10} fill="currentColor" fillOpacity="0.55" fontSize="11" fontFamily="var(--font-mono)">
           fixes ship
         </text>
-        <path d={line(p.fixed)} fill="none" stroke="#7aa7ff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="trend-line" pathLength={1} />
+        <path d={line(p.fixed)} fill="none" stroke="#bcbcbc" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="trend-line" pathLength={1} />
         <circle cx={x(MONTHS)} cy={y(p.yearFixed)} r="5" fill="currentColor" className="fade-in" />
         {[0, 3, 6, 9, 12].map((m) => (
           <text key={m} x={x(m)} y={H - 6} textAnchor={m === 0 ? "start" : m === MONTHS ? "end" : "middle"} fill="currentColor" fillOpacity="0.4" fontSize="11" fontFamily="var(--font-mono)">

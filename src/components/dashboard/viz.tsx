@@ -124,12 +124,12 @@ export function Spark({ values, id }: { values: number[]; id: string }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="h-12 w-full" preserveAspectRatio="none" aria-hidden>
       <defs>
         <linearGradient id={`sp-${id}`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="#7aa7ff" stopOpacity="0.45" />
-          <stop offset="1" stopColor="#7aa7ff" stopOpacity="0" />
+          <stop offset="0" stopColor="#bcbcbc" stopOpacity="0.45" />
+          <stop offset="1" stopColor="#bcbcbc" stopOpacity="0" />
         </linearGradient>
       </defs>
       {values.length >= 2 && <path d={`${line} L${W},${H} L0,${H} Z`} fill={`url(#sp-${id})`} />}
-      <path d={line} fill="none" stroke="#7aa7ff" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeOpacity={values.length >= 2 ? 1 : 0.3} />
+      <path d={line} fill="none" stroke="#bcbcbc" strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeOpacity={values.length >= 2 ? 1 : 0.3} />
     </svg>
   );
 }
@@ -144,8 +144,8 @@ export function Ring({ pct, label }: { pct: number; label: string }) {
         <circle cx="60" cy="60" r={r} fill="none" stroke="url(#ring-g)" strokeWidth="9" strokeLinecap="round" strokeDasharray={`${(p / 100) * c} ${c}`} className="ring-draw" />
         <defs>
           <linearGradient id="ring-g" x1="0" x2="1">
-            <stop offset="0" stopColor="#7aa7ff" />
-            <stop offset="1" stopColor="#7aa7ff" />
+            <stop offset="0" stopColor="#bcbcbc" />
+            <stop offset="1" stopColor="#bcbcbc" />
           </linearGradient>
         </defs>
       </svg>

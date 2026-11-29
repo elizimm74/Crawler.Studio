@@ -2,7 +2,7 @@
 // (01 Customer simulation, 03 Behavioral patterns). Plain <canvas> 2D drawing, no library.
 // Colours: black and white only (founder, 2026-11-25: "gray with black and white lettering, no blue
 // or yellow"). The old names stay so the scenes didn't need rewriting: COBALT = mid gray,
-// LIME = bright green #3e4a6e (v22), GREY = dark gray.
+// LIME = bright green #565656 (v22), GREY = dark gray.
 
 export const INK = "#111a10"; // deep moss (v30: from the hero photo) behind both animations
 export const WHITE = "#f4f6fb";
