@@ -1,13 +1,11 @@
 import Link from "next/link";
-import PhotoHero from "@/components/landing/PhotoHero";
+import OrbitalHero from "@/components/landing/OrbitalHero";
 import ReportLab from "@/components/landing/home/ReportLab";
-import LabSequence, { type LabStage } from "@/components/landing/lab/LabSequence";
-import Reveal from "@/components/Reveal";
 import Faq from "@/components/landing/Faq";
 import StickyRun from "@/components/landing/StickyRun";
 import { homeDemo } from "@/lib/homeDemo";
 import { PACKS, PLANS, STARTER_CUSTOMERS, money } from "@/lib/plans";
-import { launchState, proofStats } from "@/lib/launch";
+import { launchState } from "@/lib/launch";
 import { publishedCaseStudies } from "@/lib/caseStudies";
 
 export const metadata = {
@@ -16,14 +14,6 @@ export const metadata = {
     "Would your customers actually buy? Paste your website and run a free simulation: see who would buy, what stops the rest, and what to fix first. 25 simulated customers free, no card.",
   alternates: { canonical: "/" },
 };
-
-// The four stages of the compact simulation (each one sentence).
-const STAGES: LabStage[] = [
-  { code: "01", title: "Your crowd", text: "Up to 1,000 simulated customers per test, each with their own budget, patience and reason to visit." },
-  { code: "02", title: "Different minds", text: "Every customer weighs price, trust and effort differently, the way real visitors do." },
-  { code: "03", title: "The visit", text: "They land on your page, look for the price and the signup, and decide whether to keep going." },
-  { code: "04", title: "The decision", text: "Buy, hesitate or leave, with the reason in their own words." },
-];
 
 // How it works: three steps, in full sentences.
 const STEPS = [
@@ -57,46 +47,42 @@ const HONEST_MORE: [string, string][] = [
 export default async function Home() {
   const demo = homeDemo();
   const s = demo.sample;
-  const mix = { buy: s.buy / s.total, maybe: s.maybe / s.total, no: s.no / s.total };
   const real = publishedCaseStudies();
-  const [launch, proof] = await Promise.all([launchState(), proofStats()]);
+  const launch = await launchState();
   const paid = PLANS.filter((pl) => pl.priceUsd > 0);
   const cheapestTest = PACKS[0];
 
   return (
-    <div className="v14 home27 bleed-full">
-      {/* ================= 1. HERO: full-screen nature photo + glass (PhotoHero.tsx) ================= */}
-      <PhotoHero launch={launch} starter={STARTER_CUSTOMERS} proof={proof} />
+    <div className="home27 orbital-home bleed-full">
+      <OrbitalHero launch={launch} starter={STARTER_CUSTOMERS} />
 
-      {/* ================= 2. ONE COMPACT SIMULATION ================= */}
-      <section className="night18 lab lab27" aria-label="A simulation, illustrated">
-        <LabSequence
-          steps
-          id="simulation"
-          index="Live"
-          name="How a simulation runs"
-          heading="See how your customer base decides."
-          hint=""
-          note="Illustration. Group sizes follow Crawler's demo run, not real customers."
-          scene="simulation"
-          stages={STAGES}
-          mix={mix}
-        />
+      <section id="report" className="orbital-report scroll-mt-24" aria-labelledby="report-title">
+        <div className="orbital-wrap">
+          <div className="orbital-report-intro">
+            <div>
+              <p className="orbital-label">Sample report</p>
+              <h2 id="report-title">Find the moment<br />you lose them.</h2>
+            </div>
+            <p>Explore a simulation of a fictional meal-planning site. See where customers hesitate and which fixes could win them back.</p>
+          </div>
+          <ReportLab data={s} funnel={demo.funnel} />
+          <Link href="/example" className="orbital-secondary mt-6">Open the full report <span aria-hidden="true">→</span></Link>
+        </div>
       </section>
 
       {/* ================= 3. HOW IT WORKS (3 columns) ================= */}
-      <section id="how" className="home-wide scroll-mt-24 py-16 sm:py-24" aria-labelledby="how-title">
+      <section id="how" className="orbital-wrap orbital-method scroll-mt-24" aria-labelledby="how-title">
         <div className="max-w-2xl">
-          <p className="t-label">How it works</p>
-          <h2 id="how-title" className="t-h1 mt-3">
-            From your URL to ranked fixes in a few minutes.
+          <p className="orbital-label">How it works</p>
+          <h2 id="how-title" className="orbital-heading mt-4">
+            A new set of eyes, on demand.
           </h2>
         </div>
-        <ol className="steps27 mt-10">
+        <ol className="orbital-steps mt-10">
           {STEPS.map((st, k) => (
-            <li key={st.title} className="step27">
-              <span className="step27-n" aria-hidden>
-                {k + 1}
+            <li key={st.title} className="orbital-step">
+              <span className="orbital-label" aria-hidden>
+                {String(k + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-5 text-xl font-semibold tracking-tight">{st.title}</h3>
               <p className="mt-2 text-[15px] leading-relaxed text-muted">{st.text}</p>
@@ -116,27 +102,8 @@ export default async function Home() {
         <p className="mt-5 text-sm text-muted">You can also test mobile app screens, ads, business ideas, and connected GitHub repositories.</p>
       </section>
 
-      {/* ================= 4. SAMPLE REPORT (the strongest trust asset) ================= */}
-      <section id="report" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="report-title">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="t-label">Sample report</p>
-            <h2 id="report-title" className="t-h1 mt-3">
-              See what stops customers from buying.
-            </h2>
-
-          </div>
-          <Link href="/example" className="btn btn-secondary h-12 px-6">
-            See the full sample report
-          </Link>
-        </div>
-        <Reveal className="mt-10">
-          <ReportLab data={s} funnel={demo.funnel} />
-        </Reveal>
-      </section>
-
       {/* ================= 5. PRICING (free test first) ================= */}
-      <section id="pricing" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="price-title">
+      <section id="pricing" className="orbital-wrap orbital-pricing scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="price-title">
         <div className="max-w-2xl">
           <p className="t-label">Pricing</p>
           <h2 id="price-title" className="t-h1 mt-3">
@@ -152,7 +119,7 @@ export default async function Home() {
               One simulation with {STARTER_CUSTOMERS} customers on your website, store or app. No card. See your score and the top reasons people said no.
             </p>
             <Link href="/onboarding" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
-              Start
+              Start free
             </Link>
           </div>
           <ul className="price27-paid">
@@ -242,15 +209,15 @@ export default async function Home() {
       </section>
 
       {/* ================= 9. FINAL CTA ================= */}
-      <section className="home-wide pb-4" aria-labelledby="final-title">
-        <div className="final14 relative overflow-hidden">
-          <h2 id="final-title" className="h2-14 relative mx-auto max-w-3xl">
-            Stop guessing. <span className="hl14">Start validating.</span>
+      <section className="orbital-wrap orbital-final" aria-labelledby="final-title">
+        <div className="orbital-final-inner">
+          <h2 id="final-title" className="orbital-heading mx-auto max-w-3xl">
+            See what your visitors see.
           </h2>
-          <p className="relative mx-auto mt-5 max-w-lg text-muted">Make a free account. Your first simulation has {STARTER_CUSTOMERS} customers and needs no card.</p>
+          <p className="mx-auto mt-5 max-w-lg">Make a free account. Your first simulation has {STARTER_CUSTOMERS} customers and needs no card.</p>
           <div id="final-start" className="relative mx-auto mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/onboarding" className="btn btn-primary h-14 px-10 text-base">
-              Start
+            <Link href="/onboarding" className="orbital-primary">
+              Start free
             </Link>
           </div>
         </div>

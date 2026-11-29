@@ -127,7 +127,7 @@ export default function SmoothScroll() {
     };
 
     const onWheel = (e: WheelEvent) => {
-      if (root.dataset.calm) return; // "Calmer motion" switch in the footer: use normal scrolling
+      if (root.dataset.calm || document.querySelector(".orbital-home")) return; // "Calmer motion" switch in the footer: use normal scrolling
       if (e.ctrlKey || e.defaultPrevented || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       if (canScrollInside(e.target, e.deltaY)) return;
       e.preventDefault();
@@ -151,6 +151,7 @@ export default function SmoothScroll() {
       if (!moving && Math.abs(window.scrollY - current) > 1) target = current = window.scrollY;
     };
     const onClick = (e: MouseEvent) => {
+      if (document.querySelector(".orbital-home")) return;
       const a = (e.target as HTMLElement | null)?.closest?.("a[href^='#']") as HTMLAnchorElement | null;
       if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
       const id = a.getAttribute("href")!.slice(1);
@@ -184,7 +185,7 @@ export default function SmoothScroll() {
       const t = e.target as HTMLElement | null;
       const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || (t.tagName === "BUTTON" && e.key === " "));
       // inside a stepped block, the keyboard steps too (Space / Page Down / arrows)
-      if (!typing && !root.dataset.calm && !e.altKey && !e.metaKey && !e.ctrlKey) {
+      if (!typing && !root.dataset.calm && !document.querySelector(".orbital-home") && !e.altKey && !e.metaKey && !e.ctrlKey) {
         const down = DOWN_KEYS.includes(e.key) && !(e.key === " " && e.shiftKey);
         const up = UP_KEYS.includes(e.key) || (e.key === " " && e.shiftKey);
         if (down || up) {
