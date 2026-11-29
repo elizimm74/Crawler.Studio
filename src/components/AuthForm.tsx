@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
+import { STARTER_CUSTOMERS } from "@/lib/plans";
 import { safePath } from "@/lib/safePath";
 import { savePendingNext } from "@/lib/pendingNext";
 
@@ -113,6 +114,9 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
 
   return (
     <div className="space-y-4">
+      {mode === "signup" && (
+        <p className="text-sm text-muted">The free starter test includes {STARTER_CUSTOMERS} simulated customers.</p>
+      )}
       {/* GitHub first: most indie hackers and developers already have it open. */}
       {GITHUB_LOGIN && (
         <button onClick={() => oauth("github")} type="button" className="btn btn-secondary w-full">

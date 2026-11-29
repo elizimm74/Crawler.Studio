@@ -1,0 +1,258 @@
+/* Shared screen palette. The previous themes remain available to print layouts. */
+@media screen {
+  :root {
+    --charcoal-bg: #101113;
+    --charcoal-panel: #191b1e;
+    --charcoal-raised: #222528;
+    --charcoal-control: #292c30;
+    --charcoal-text: #f0f0eb;
+    --charcoal-muted: #bec2c4;
+    --charcoal-faint: #a4aab0;
+    --charcoal-line: #33383d;
+    --charcoal-line-strong: #545b62;
+    color-scheme: dark;
+  }
+
+  /* Legacy cards reset their own palette, so establish the same tokens throughout the app. */
+  html, body, body * {
+    --bg: var(--charcoal-bg) !important;
+    --surface: var(--charcoal-panel) !important;
+    --bg-subtle: var(--charcoal-raised) !important;
+    --bg-raised: var(--charcoal-control) !important;
+    --subtle: var(--charcoal-raised) !important;
+    --raised: var(--charcoal-control) !important;
+    --fg: var(--charcoal-text) !important;
+    --fg-muted: var(--charcoal-muted) !important;
+    --fg-faint: var(--charcoal-faint) !important;
+    --line: var(--charcoal-line) !important;
+    --line-strong: var(--charcoal-line-strong) !important;
+    --glass-bg: var(--charcoal-panel) !important;
+    --glass-shadow: none !important;
+    --glass-line: var(--charcoal-line) !important;
+    --accent: #474e54 !important;
+    --accent-hover: #555e66 !important;
+    --accent-fg: #fff !important;
+    --accent-ink: #d7e2e7 !important;
+    --study-rule: var(--charcoal-line) !important;
+    --leaf: #c5d1d6 !important;
+    --moss: #30383f !important;
+    --blossom: #adb7c0 !important;
+  }
+  html:root, html body, html body:not(:has(.home27)) {
+    background: radial-gradient(ellipse 70% 38rem at 76% 0%, #20252a, transparent 78%) var(--charcoal-bg) !important;
+    color: var(--charcoal-text);
+  }
+  html body::before, html body:not(:has(.home27))::before {
+    background: radial-gradient(ellipse 70% 45% at 75% 0%, #292c31, transparent 72%) !important;
+  }
+  html body main, html body .dash-app, html body .dash-app > .grid {
+    background: transparent !important;
+    color: var(--charcoal-text);
+  }
+  html body ::selection, html body:not(:has(.home27)) ::selection { background: #cbd3d8; color: #15171a; }
+  html body :focus-visible, html body:not(:has(.home27)) :focus-visible { outline-color: #d0e3f0 !important; }
+
+  html body :is(h1,h2,h3,.t-display,.t-h1,.t-h2,.t-h3,.study-title) {
+    color: var(--charcoal-text) !important;
+    font-weight: 630 !important;
+  }
+  html body :is(h4,h5,h6,strong,b,th,dt,.font-medium,.font-semibold) { font-weight: 620 !important; }
+  html body :is(.t-label,.fl-label,.eyebrow,.eyebrow14,.rl-kicker,.study-annotation) {
+    color: var(--charcoal-muted) !important;
+    font-weight: 600 !important;
+  }
+  html body main :is(p,li,dd) a:not(.btn,.ps-once-tag),
+  html body:not(:has(.home27)) main :is(p,li,dd) a:not(.btn,.ps-once-tag) {
+    color: #d2dde5;
+    text-decoration-color: #788794;
+  }
+
+  html body :is(.card,.card-raised,.paper,.glass,.gpanel,.dpanel,.fl-panel,.fl-tile,.plan-card,.pack-card,.ps-card,
+    .offer-note,.launch-pill,.dash-quickstart,.dash-check,.paysheet,.paysheet-card,.status-banner) {
+    background: var(--charcoal-panel) !important;
+    border-color: var(--charcoal-line) !important;
+    color: var(--charcoal-text) !important;
+    box-shadow: none !important;
+  }
+  html body .report :is(.card,.card-raised,.gpanel),
+  html body .dash-app :is(.card,.fl-panel,.fl-tile,.gpanel),
+  html body .dash-app .fl-rail .fl-panel {
+    background: var(--charcoal-panel) !important;
+    border-color: var(--charcoal-line) !important;
+  }
+  html body :is(.card,.card-raised,.paper,.gpanel,.fl-panel,.fl-tile,.plan-card,.pack-card,.ps-card) {
+    border-width: 1px !important;
+  }
+  html body :is(.border-line,table tr,hr,.rule) { border-color: var(--charcoal-line) !important; }
+  html body .border-line-strong { border-color: var(--charcoal-line-strong) !important; }
+
+  html body :is(.field,input:not([type="checkbox"],[type="radio"],[type="range"]),select,textarea) {
+    color: var(--charcoal-text) !important;
+    background: var(--charcoal-raised) !important;
+    border-color: var(--charcoal-line-strong) !important;
+    border-width: 1px !important;
+    font-weight: 500;
+  }
+  html body :is(.field,input,textarea)::placeholder { color: var(--charcoal-faint) !important; }
+  html body :is(input[type="checkbox"],input[type="radio"],input[type="range"]) { accent-color: #8294a1; }
+
+  html body .btn { font-weight: 620 !important; border-width: 1px !important; }
+  html body .btn-primary, html body .dash-app .btn-primary, html body .nav-pill .btn-primary, html body .ps-hot .btn {
+    background: #e5e8e8 !important;
+    border-color: #e5e8e8 !important;
+    color: #17191b !important;
+    box-shadow: none !important;
+  }
+  html body .btn-primary:hover:not(:disabled) { background: #fff !important; }
+  html body .btn-secondary, html body:not(:has(.home27)) main .btn-secondary,
+  html body .dash-app .dash-banner .btn-secondary {
+    background: var(--charcoal-control) !important;
+    color: var(--charcoal-text) !important;
+    border-color: var(--charcoal-line-strong) !important;
+    box-shadow: none !important;
+  }
+  html body :is(.btn-secondary,.btn-text,.btn-ghost):hover:not(:disabled) { background: #373c41 !important; }
+  html body :is(.btn-text,.btn-ghost) { color: var(--charcoal-text) !important; }
+  html body :is(.chip,.pill,.prio,.ps-more,.ps-once-tag) {
+    background: var(--charcoal-raised) !important;
+    color: var(--charcoal-text) !important;
+    border: 1px solid var(--charcoal-line-strong) !important;
+    box-shadow: none !important;
+  }
+  html body :is(.chip,.seg button)[aria-pressed="true"],
+  html body :is(.seg button,.rl-tab)[aria-selected="true"],
+  html body .ps-seg button[aria-checked="true"],
+  html body .rnav a[aria-current] {
+    background: #dce2e5 !important;
+    border-color: #dce2e5 !important;
+    color: #181a1d !important;
+  }
+  html body .pill-buy { background: #263d35 !important; color: #cee8dc !important; border-color: #46675a !important; }
+  html body .pill-maybe { background: #3e3629 !important; color: #f1dfbb !important; border-color: #6d5d42 !important; }
+  html body .pill-no { background: #392d32 !important; color: #f0d4de !important; border-color: #6d4c59 !important; }
+
+  html body .nav-pill, html[data-scrolled] body .nav-pill {
+    background: rgb(24 26 29 / 0.91) !important;
+    border: 1px solid var(--charcoal-line) !important;
+    box-shadow: none !important;
+    backdrop-filter: blur(16px) !important;
+  }
+  html body .nav-pill :is(.nav-link,.logo-word,.btn-text) { color: var(--charcoal-text) !important; }
+  html body .nav-pill .nav-link:hover, html body .nav-pill .nav-link[aria-current="page"] { background: #2b2e32 !important; }
+  html body .logo-tile svg path { fill: var(--charcoal-text) !important; }
+  html body .phone-menu [aria-label="Menu"] svg path { stroke: var(--charcoal-text) !important; }
+  html body :is(.phone-dropdown,.report .rnav,.rnav,.sticky-run) {
+    background: #1b1e21 !important;
+    color: var(--charcoal-text) !important;
+    border: 1px solid var(--charcoal-line) !important;
+    box-shadow: none !important;
+  }
+  html body .rnav a { color: var(--charcoal-text) !important; }
+
+  .orbital-home { background: linear-gradient(#141618, #101113); color: var(--charcoal-text); }
+  .orbital-report { background: linear-gradient(#101113, #181b1f); }
+  .orbital-home .orbital-step, .orbital-home .honest27 li, .orbital-home .price27-row { border-color: var(--charcoal-line); }
+  html body :is(.price27-free,.price27-paid,.spot23,.home-compare > div,.home-compare > div:last-child) {
+    background: var(--charcoal-panel) !important;
+    border: 1px solid var(--charcoal-line);
+    color: var(--charcoal-text);
+    box-shadow: none;
+  }
+  .orbital-home .home-compare > div:last-child { border-color: #58646b; }
+  .orbital-home .home-compare > div:last-child .text-muted { color: var(--charcoal-muted); }
+  .orbital-home .spot23-face, .orbital-home .spot23-icon { border-color: #3b4044; }
+  .orbital-home .orbital-final-inner { border: 1px solid var(--charcoal-line); background: radial-gradient(ellipse at 75% 0%, #353e44, transparent 72%), #1a1c1f; }
+
+  .orbital-report .rl { background: #181b1e; border-color: #3b424a; color: var(--charcoal-text); }
+  .orbital-report :is(.rl-top,.rl-tabs,.rl-cell,.rl-row,.rl-fix) { border-color: var(--charcoal-line); }
+  .orbital-report :is(.rl-cell,.rl-row,.rl-fix,.rl-callout) { background: #22262a; }
+  .orbital-report :is(.rl-tab,.rl-meta,.rl-big span,.rl-n,.rl-foot,.rl-callout p) { color: var(--charcoal-muted); }
+  .orbital-report .rl-tab:hover { background: #2f343a; color: #fff; }
+  .orbital-report :is(.rl-stack,.rl-bar) { background: #343a40; }
+  .orbital-report .rl-bar i { background: #a2b8cb; }
+  .orbital-report :is(.rl-chip,.rl-rank,.rl-win) { background: #38444f; color: #edf3f7; }
+  .orbital-report .rl :focus-visible { outline-color: #d0e3f0 !important; }
+
+  html body .dash-app .fl-rail {
+    background: #16181b !important;
+    border-color: var(--charcoal-line) !important;
+    color: var(--charcoal-text) !important;
+  }
+  html body .dash-app .fl-rail :is(.dash-quick,.btn-text,kbd,.fl-label) { color: var(--charcoal-muted) !important; }
+  html body .dash-app .fl-rail :is(.dash-pill,.dash-active),
+  html body .dash-app nav[aria-label="Dashboard"] button[aria-current] { background: #323a42 !important; }
+  html body .dash-app .dash-check-box { border-color: var(--charcoal-line-strong); }
+  html body .dash-app .dash-check.is-done .dash-check-box { color: #1b2620; background: #bad5c8 !important; border-color: #bad5c8 !important; }
+  html body .dash-app .fl-rail .dash-quick:hover { background: #292e33 !important; }
+  html body .dash-app .dash-banner,
+  html body .report .study-result {
+    background: radial-gradient(ellipse at 90% 0%, #333c43, transparent 70%), #1a1d21 !important;
+    border-color: var(--charcoal-line) !important;
+  }
+  html body .dash-app :is(.dash-next,section[aria-label="New simulation"]) { background: transparent !important; }
+  html body .report .crowd-dot.border { border-color: #58626b !important; }
+  html body .pulse-dot { background-color: #b4c4cd !important; }
+  html body .dash-app .fl-search { background: #1e2125 !important; border-color: var(--charcoal-line-strong) !important; }
+  html body .dash-app .fl-search input { background: transparent !important; border: 0 !important; }
+  html body .report .crowd-dot:not(.border) { background: #d0dce2 !important; }
+
+  .orbital-setup-rail { background: linear-gradient(153deg, #303940, #1a1e22); border: 1px solid var(--charcoal-line); }
+  .orbital-setup-main { background: #181b1e; border-color: var(--charcoal-line); }
+  .orbital-setup .orbital-primary { background: #e5e8e8; border-color: #e5e8e8; color: #161a1d; }
+  .orbital-setup .orbital-primary:hover:not(:disabled) { background: white; }
+  .orbital-url-field { background: #22262a; border-color: var(--charcoal-line-strong); }
+  .orbital-url-field:focus-within { outline-color: #b7d1e1; }
+  .orbital-url-prefix { color: var(--charcoal-muted); }
+  html body .orbital-setup .orbital-url-input { background: transparent !important; border: 0 !important; }
+  .orbital-setup :is(.orbital-check-site,.orbital-kind) { background: #282d32; border-color: var(--charcoal-line-strong); color: var(--charcoal-text); }
+  .orbital-setup .orbital-check-site:disabled { color: var(--charcoal-faint); opacity: 0.7; }
+  .orbital-setup .orbital-kind[aria-pressed="true"] { background: #3b464f; border-color: #8294a2; }
+  .orbital-setup :is(.orbital-text-control,.orbital-check-site:not(:disabled),.ob-tile):hover { background: #30363c; }
+  .orbital-setup .ob-tile > span:first-child { background: #31383f; color: #f2f4f4; }
+
+  .study-auth-photo { background-image: linear-gradient(135deg,#13151722,#13151733), url("/hero/orbital-astronaut.webp"); }
+  .study-graphic, .study-ad-film { border: 1px solid var(--charcoal-line); }
+  html body .study-science .band-dark, html body :is(.band-dark,.night18) { background: #191c20 !important; color: var(--charcoal-text) !important; }
+  html body :is(.band-dark,.night18,.lab)::before, html body :is(.night18,.lab)::after { background: transparent !important; }
+  .study-stories .cs-card, .study-story .cs-stat { border-color: var(--charcoal-line); }
+  html body :is(.cs-card,.cs-stat,.cs-test,.cs-glance,.cs-step,.cs-q,.cs-status) {
+    color: var(--charcoal-text);
+    background: var(--charcoal-panel);
+    border-color: var(--charcoal-line);
+  }
+  html body :is(.cs-step-n,.cs-q-n) { color: var(--charcoal-text); }
+  html body .cs-stat .text-muted { color: var(--charcoal-muted); }
+  html body .cs-icon, html body .cs-card-icon { border-color: var(--charcoal-line); }
+
+  html body .study-pricing .ps-pick { border-color: #647482 !important; }
+  html body .study-pricing .ps-hot { background: linear-gradient(155deg,#303b44,#20262c) !important; border-color: #647482 !important; }
+  html body :is(.ps-seg,.ps-soon,.ps-once,.paysheet-card.is-rec) { background: #262b30; border-color: var(--charcoal-line-strong); color: var(--charcoal-text); }
+  html body :is(.ps-sub,.ps-seg button) { color: var(--charcoal-muted); }
+  html body .paysheet-x { color: var(--charcoal-text); }
+  html body .bg-accent { background-color: var(--accent) !important; }
+  html body :is(.chip14,.fl-chip,.soon-tag,.price-path li span,.winpill,.seg) {
+    background: var(--charcoal-raised) !important;
+    border-color: var(--charcoal-line) !important;
+    color: var(--charcoal-muted) !important;
+  }
+  html body .offer-note strong { color: var(--charcoal-text); }
+  html body .study-header .study-graphic { background: radial-gradient(ellipse at 78% 3%, #3b474f, transparent 70%), #191d21; }
+  html body .plan-card .tick-green { color: #bad5c8 !important; }
+  html body .study-pricing .plan-rec {
+    background: linear-gradient(150deg,#273139,#1e2227) !important;
+    border-color: #637685 !important;
+  }
+  html body .compare-plans .is-hot { background: #262c33; }
+  html body .compare-plans thead .is-hot { color: var(--charcoal-text); border-top-color: #8296a4; }
+  html body .compare-plans tbody tr:hover > :is(th,td) { background: #24292f; }
+  html body .compare-plans tbody tr:hover .is-hot { background: #323d46; }
+  html body .seg button { color: var(--charcoal-text); }
+  html body .crowd-model .crowd-links line { stroke: #687c8952; }
+  html body .crowd-model text { fill: var(--charcoal-muted); }
+  html body .crowd-model circle[fill="#000000"] { fill: #d7e8eb; }
+  html body .crowd-model circle[fill="#8f8e87"] { fill: #a0afbb; }
+  html body .crowd-model circle[fill="#6b6a64"] { fill: #687884; }
+  html body .crowd-legend [data-verdict="buy"] { background: #d7e8eb; }
+  html body .crowd-legend [data-verdict="maybe"] { background: #a0afbb; }
+  html body .crowd-legend [data-verdict="no"] { background: #687884; }
+}

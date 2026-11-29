@@ -14,6 +14,9 @@ import PaywallSheet from "@/components/PaywallSheet";
 import TestingStatus from "@/components/TestingStatus";
 import { stripeEnabled } from "@/lib/stripe";
 import "./globals.css";
+import "./study.css";
+import "./orbital.css";
+import "./charcoal.css";
 import { APP_NAME, SITE_URL } from "@/lib/config";
 import { currentUser } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
@@ -26,6 +29,8 @@ import Mark from "@/components/Mark";
 // 2026-11-23 overhaul: the claw intro is OFF (it held the hero back ~2.8s; the brief asks for no
 // unnecessary animation). Intro.tsx is kept, so it can come back by restoring the old condition here.
 const INTRO_SCRIPT = `try{var d=document.documentElement,c=localStorage.getItem("crawler-calm")==="1";if(c)d.dataset.calm="1";d.dataset.intro="skip"}catch(e){document.documentElement.dataset.intro="skip"}`;
+
+export const viewport = { themeColor: "#101113" };
 
 // Build every page fresh for each visitor, so the header always shows
 // whether THIS person is signed in.
@@ -78,24 +83,25 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <nav className="flex items-center gap-1 text-sm" aria-label="Main">
               {user ? (
                 <>
-                  <NavLink href="/example" className="hidden md:inline-flex">
+                  <NavLink href="/example" className="hidden lg:inline-flex">
                     Sample report
                   </NavLink>
-                  <NavLink href="/science" className="hidden md:inline-flex">
+                  <NavLink href="/science" className="hidden lg:inline-flex">
                     Science
                   </NavLink>
-                  <NavLink href="/pricing" className="hidden sm:inline-flex">
+                  <NavLink href="/pricing" className="hidden lg:inline-flex">
                     Pricing
                   </NavLink>
-                  <NavLink href="/dashboard">Dashboard</NavLink>
-                  <NavLink href="/tests" className="hidden sm:inline-flex">
+                  <NavLink href="/dashboard" className="hidden lg:inline-flex">Dashboard</NavLink>
+                  <NavLink href="/tests" className="hidden lg:inline-flex">
                     My tests
                   </NavLink>
-                  <form action="/auth/signout" method="post" className="hidden sm:block">
+                  <form action="/auth/signout" method="post" className="hidden lg:block">
                     <button className="btn btn-text text-sm">Sign out</button>
                   </form>
-                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-5 text-sm">
-                    New simulation
+                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 whitespace-nowrap px-3 text-sm sm:px-5">
+                    <span className="sm:hidden">New test</span>
+                    <span className="hidden sm:inline">New simulation</span>
                   </Link>
                 </>
               ) : AUTH_ENABLED ? (

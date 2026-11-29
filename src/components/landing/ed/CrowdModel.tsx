@@ -110,15 +110,15 @@ export default function CrowdModel({ points }: { points: CrowdPoint[] }) {
             </text>
           ))}
       </svg>
-      <div className="mt-2 flex flex-wrap gap-4 text-xs text-faint">
+      <div className="crowd-legend mt-2 flex flex-wrap gap-4 text-xs text-faint">
         <span className="flex items-center gap-2">
-          <i className="h-2 w-2 rounded-full bg-[#000000]" /> would buy
+          <i data-verdict="buy" className="h-2 w-2 rounded-full bg-[#000000]" /> would buy
         </span>
         <span className="flex items-center gap-2">
-          <i className="h-2 w-2 rounded-full bg-[#8f8e87]" /> maybe
+          <i data-verdict="maybe" className="h-2 w-2 rounded-full bg-[#8f8e87]" /> maybe
         </span>
         <span className="flex items-center gap-2">
-          <i className="h-2 w-2 rounded-full bg-[#6b6a64]" /> wouldn&apos;t
+          <i data-verdict="no" className="h-2 w-2 rounded-full bg-[#6b6a64]" /> wouldn&apos;t
         </span>
       </div>
     </div>

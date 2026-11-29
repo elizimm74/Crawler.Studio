@@ -104,7 +104,7 @@ function Delta({ n, suffix = " pts" }: { n: number | null; suffix?: string }) {
   if (n === null) return <span className="text-xs text-faint">first test</span>;
   if (n === 0) return <span className="text-xs text-faint">no change</span>;
   return (
-    <span className={`text-xs font-medium ${n > 0 ? "text-[#0b0b0a]" : "text-[#f87171]"}`}>
+    <span className={`text-xs font-medium ${n > 0 ? "text-fg" : "text-[#f87171]"}`}>
       {n > 0 ? "↑" : "↓"} {Math.abs(n)}
       {suffix}
     </span>
@@ -461,13 +461,20 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   <h1 className="mt-3 max-w-3xl text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.1rem]">{summary}</h1>
                 </div>
                 {!latest && (
-                  <div className="relative z-10 flex gap-2">
-                    <Link href="/onboarding" className="btn btn-primary h-11 px-5 text-sm">
-                      Start free test
-                    </Link>
-                    <Link href="/example" className="btn btn-secondary h-11 px-5 text-sm">
-                      See an example
-                    </Link>
+                  <Link href="/example" className="relative z-10 text-sm font-medium underline underline-offset-4">
+                    See an example report
+                  </Link>
+                )}
+                {trendPcts.length > 1 && (
+                  <div className="study-dashboard-trend">
+                    <p className="study-label">Recent purchase intent</p>
+                    <ol className="study-dashboard-bars" aria-label="Recent purchase intent, oldest first">
+                      {trendPcts.slice(-8).map((value, index) => (
+                        <li key={index} title={`${value}%`} style={{ "--score": `${value}%` } as React.CSSProperties}>
+                          <span className="sr-only">{value}%</span>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 )}
               </div>
@@ -565,7 +572,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                         <Thumb a={latest} size="h-24 w-24" />
                       </span>
                       <div className="min-w-0">
-                        <p className="fl-num text-5xl" style={{ color: "#0b0b0a" }}>
+                        <p className="fl-num text-5xl text-fg">
                           {latest.score ?? "–"}
                           <span className="text-2xl text-faint">/{latest.total ?? 100}</span>
                         </p>

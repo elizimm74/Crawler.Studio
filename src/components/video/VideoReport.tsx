@@ -50,7 +50,7 @@ export default function VideoReport({ run, demo = false }: { run: VideoRun & { f
     <FixStatusProvider testId={run.id} demo={demo}>
     <ReportShell wide sections={sections}>
       {/* ---------- 1. The answer ---------- */}
-      <section id="answer" className="gpanel dash-hero-glass dash-rise relative scroll-mt-32 overflow-hidden rounded-3xl p-6 sm:p-10">
+      <section id="answer" className="study-result study-ad-result gpanel dash-hero-glass dash-rise relative scroll-mt-32 overflow-hidden rounded-3xl p-6 sm:p-10">
         <div className="relative grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_240px]">
           <div className="min-w-0">
             <p className="t-label">

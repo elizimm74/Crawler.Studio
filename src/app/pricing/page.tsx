@@ -6,6 +6,7 @@
 //   4. Pay per analysis: buy one test at a time, no subscription.
 //   5. A feature comparison table, then the honest fine print (auto-renewal, resets, discounts).
 // Features that aren't built yet are tagged "Soon" everywhere on this page.
+import StudyHeader from "@/components/design/StudyHeader";
 import Link from "next/link";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
@@ -64,14 +65,10 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   const waitlistNow = waitlistPercent(waitlistSize);
 
   return (
-    <div className="mx-auto max-w-[88rem]">
-      <h1 className="text-center text-4xl font-bold tracking-tight sm:text-5xl">Pick your crowd</h1>
-      <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
-        1 Crawler = 1 simulated customer. Start free, then pick how many Crawlers you need each month.
-        <br className="hidden sm:block" /> <strong className="font-semibold text-fg">Starter</strong> tests your website.{" "}
-        <strong className="font-semibold text-fg">Growth</strong> tests your website and your ads.{" "}
-        <strong className="font-semibold text-fg">Pro and Agency</strong> test your whole marketing.
-      </p>
+    <div className="study-page study-pricing mx-auto max-w-[88rem]">
+      <StudyHeader title="Pick your crowd." field="contours">
+        <p className="mt-5 max-w-md text-muted">Start with a free test, pay for one analysis, or choose a monthly plan. One Crawler is one simulated customer.</p>
+      </StudyHeader>
       {/* one-time payments are just as visible as the plans (founder: "emphasize the one-time fees too") */}
       <p className="mt-5 text-center">
         <a href="#pay-per-analysis" className="ps-once-tag !normal-case !tracking-normal px-4 py-2 text-sm">

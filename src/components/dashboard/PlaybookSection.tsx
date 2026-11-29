@@ -16,8 +16,8 @@ const EVIDENCE: Record<Evidence, { label: string; hint: string }> = {
 export function PlayCard({ play, open = false }: { play: Play; open?: boolean }) {
   return (
     <details open={open} className="card group">
-      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-4">
-        <span className="font-medium">{play.title}</span>
+      <summary className="flex min-h-14 cursor-pointer list-none flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-4">
+        <span className="min-w-0 flex-[1_1_10rem] break-words font-medium">{play.title}</span>
         <span className="flex shrink-0 items-center gap-3">
           <span className="pill" title={EVIDENCE[play.evidence].hint}>
             {EVIDENCE[play.evidence].label}

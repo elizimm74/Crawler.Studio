@@ -7,11 +7,16 @@ import type { LaunchState } from "@/lib/launch";
 export default function LaunchBanner({ state, className = "" }: { state: LaunchState; className?: string }) {
   if (state.phase === "over" || state.left <= 0) return null;
   const n = LAUNCH_OFFER.freeCustomers.toLocaleString("en-US");
+  const date = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    timeZone: "America/New_York",
+  }).format(new Date(LAUNCH_OFFER.start));
   return (
     <p className={`launch-pill ${className}`} role="note">
       <span className="launch-dot" aria-hidden />
       <span>
-        <strong>{LAUNCH_OFFER.name}{state.phase === "soon" ? " starts Dec 5" : ""}:</strong> the first {LAUNCH_OFFER.spots} signups get a free {n}-customer test
+        <strong>{LAUNCH_OFFER.name}{state.phase === "soon" ? ` starts ${date}` : ""}:</strong> the first {LAUNCH_OFFER.spots} accounts to verify their email during launch get a free {n}-customer test
         {state.phase === "on" ? <span className="launch-left"> · {state.left} left</span> : "."}
       </span>
     </p>
