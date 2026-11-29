@@ -6,6 +6,7 @@
 //   4. Launch
 // The video NEVER leaves the browser: we pull ~12 still frames out of it here (a hidden <video> +
 // a canvas), shrink them to JPEGs and upload only those. The AI can't watch video or hear sound.
+import SimulationField from "@/components/design/SimulationField";
 import { useMemo, useRef, useState } from "react";
 import { paywallFrom } from "@/lib/paywall";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -205,7 +206,7 @@ export default function VideoWizard() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-12">
+    <div className="study-ad mx-auto max-w-4xl space-y-12">
       <Stepper step={step} canGoTo={(i) => i === 0 || Boolean(crawlId)} onGo={setStep} labels={LABELS} />
 
       {/* ---------- 1. Video ---------- */}
@@ -221,6 +222,7 @@ export default function VideoWizard() {
         ) : (
           <section className="space-y-10">
             <Heading n={1} title="Drop in your video" sub="A TikTok, Reel, Short or ad, before you post it or pay for it. Your video stays on your device: we only send still frames." />
+            <div className="study-ad-film"><SimulationField field="frames" /></div>
             <VideoDrop file={file} frames={frames} busy={busy === "extracting"} onPick={pick} duration={duration} />
 
             <div className="grid gap-8 md:grid-cols-2">

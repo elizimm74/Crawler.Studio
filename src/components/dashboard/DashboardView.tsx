@@ -461,13 +461,20 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   <h1 className="mt-3 max-w-3xl text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.1rem]">{summary}</h1>
                 </div>
                 {!latest && (
-                  <div className="relative z-10 flex gap-2">
-                    <Link href="/onboarding" className="btn btn-primary h-11 px-5 text-sm">
-                      Start free test
-                    </Link>
-                    <Link href="/example" className="btn btn-secondary h-11 px-5 text-sm">
-                      See an example
-                    </Link>
+                  <Link href="/example" className="relative z-10 text-sm font-medium underline underline-offset-4">
+                    See an example report
+                  </Link>
+                )}
+                {trendPcts.length > 1 && (
+                  <div className="study-dashboard-trend">
+                    <p className="study-label">Recent purchase intent</p>
+                    <ol className="study-dashboard-bars" aria-label="Recent purchase intent, oldest first">
+                      {trendPcts.slice(-8).map((value, index) => (
+                        <li key={index} title={`${value}%`} style={{ "--score": `${value}%` } as React.CSSProperties}>
+                          <span className="sr-only">{value}%</span>
+                        </li>
+                      ))}
+                    </ol>
                   </div>
                 )}
               </div>

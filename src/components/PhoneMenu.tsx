@@ -33,7 +33,7 @@ export default function PhoneMenu({ signedIn, accounts }: { signedIn: boolean; a
     ...(!signedIn && accounts ? ([["/signin", "Sign in"]] as [string, string][]) : []),
   ];
   return (
-    <details ref={box} className="phone-menu relative md:hidden">
+    <details ref={box} className={`phone-menu relative ${signedIn ? "lg:hidden" : "md:hidden"}`}>
       <summary className="btn btn-ghost h-11 w-11 cursor-pointer list-none p-0" aria-label="Menu">
         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden>
           <path d="M3 5h12M3 9h12M3 13h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />

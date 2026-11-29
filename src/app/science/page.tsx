@@ -4,6 +4,7 @@
 // as plainly as the strengths; nothing here promises an exact conversion rate.
 // Research papers checked 2026-11-23 (titles, authors, venues). Behaviour facts come from
 // src/components/landing/Science.tsx (FACTS), which mirrors docs/persona-research.md.
+import StudyHeader from "@/components/design/StudyHeader";
 import Link from "next/link";
 import { ASSUMPTIONS, FACTS } from "@/components/landing/Science";
 import CrowdModel from "@/components/landing/ed/CrowdModel";
@@ -91,14 +92,14 @@ const NOT = [
 
 export default function SciencePage() {
   return (
-    <div className="mx-auto max-w-4xl">
-      <p className="t-label">the science</p>
-      <h1 className="t-h1 mt-4">What Crawler is built on, and where it stops.</h1>
-      <p className="t-lead mt-4 max-w-2xl">
-        Crawler uses AI to role-play realistic customers, a method that published research has tested. It is good at finding
-        <em> why </em>people won&apos;t buy and <em>what to fix first</em>. It does not predict your exact sales. Here is the
-        evidence, our method, and our limits.
-      </p>
+    <div className="study-page study-science mx-auto max-w-6xl">
+      <StudyHeader label="The science" title="How Crawler models decisions." caption="Illustration of a simulated population separating into groups.">
+        <p className="t-lead mt-4 max-w-2xl">
+          Crawler uses AI to role-play realistic customers, a method that published research has tested. It is good at finding
+          <em> why </em>people won&apos;t buy and <em>what to fix first</em>. It does not predict your exact sales. Here is the
+          evidence, our method, and our limits.
+        </p>
+      </StudyHeader>
 
       <div className="card mt-10 p-6 sm:p-8">
         <p className="t-label">in one sentence</p>
