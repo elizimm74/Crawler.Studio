@@ -4535,3 +4535,32 @@ html body .hero41 .h40-card:not(#v40) { background: rgb(10 10 10 / 0.55); }
 /* END CARD: the logo alone in a white square */
 .endcard41 { display: inline-flex; width: 5.5rem; height: 5.5rem; align-items: center; justify-content: center; border-radius: 18px; background: #ffffff; box-shadow: 0 0 40px rgb(255 255 255 / 0.12); }
 .hero41 .h40-lead { max-width: 36rem; text-wrap: balance; }
+
+/* v42 (2026-11-29, founder: "get rid of the blue outlines around boxes"). Every outline, border and focus ring
+   that was blue is now neutral white/grey. Blue is left only as a FILL (bars, dots) and text link colour. */
+html body :is(.field, input, select, textarea):not(#v39):focus,
+html body .h40-box:focus-within { border-color: rgb(255 255 255 / 0.38) !important; box-shadow: none !important; outline: none; }
+html body :focus-visible, html body .night18 :focus-visible { outline: 2px solid rgb(255 255 255 / 0.85) !important; outline-offset: 3px; }
+html body .field:focus-visible, html body input:focus-visible, html body select:focus-visible, html body textarea:focus-visible { outline: none !important; }
+/* selected chips, tabs, nav, pills: a soft white fill, a quiet white edge */
+html body :is(.chip[aria-pressed="true"], .seg [aria-pressed="true"], .seg [aria-selected="true"], .nav-link[aria-current="page"], .rnav a[aria-current="true"], .rl-tab[aria-selected="true"], .dash-app .fl-rail .dash-active, .dash-app nav[aria-label="Dashboard"] button[aria-current], .lab-step[aria-current]):not(#v39) {
+  background: rgb(255 255 255 / 0.12) !important; color: #ffffff !important; border-color: rgb(255 255 255 / 0.22) !important; box-shadow: none !important;
+}
+html body .dash-app .fl-rail .dash-pill { background: rgb(255 255 255 / 0.12) !important; border: 0 !important; }
+html body :is(.pill-buy, .rl-chip.is-buy):not(#v39) { background: rgb(255 255 255 / 0.12) !important; color: #ffffff !important; border-color: rgb(255 255 255 / 0.2) !important; }
+/* cards that had a blue edge */
+html body .ps-hot:not(#v39) { border-color: rgb(255 255 255 / 0.28) !important; }
+html body .r39-finding, html body .r39-finding:hover { border-color: rgb(255 255 255 / 0.12) !important; }
+html body .rl-fixbox { background: rgb(255 255 255 / 0.05); border-color: rgb(255 255 255 / 0.12); }
+html body .rl-quote { border-left-color: rgb(255 255 255 / 0.35); }
+html body .dash-app .dash-next:not(#v39) { border-left: 1px solid rgb(255 255 255 / 0.1) !important; }
+html body .photo40-chip:hover { border-color: rgb(255 255 255 / 0.3); }
+/* Tailwind's blue-edge helpers */
+html body .border-accent { border-color: rgb(255 255 255 / 0.35) !important; }
+html body .ring-accent, html body .ring-1.ring-accent { --tw-ring-color: rgb(255 255 255 / 0.35) !important; }
+html body .outline-accent { outline-color: rgb(255 255 255 / 0.5) !important; }
+/* selected chips / segments / tabs = solid white with dark text (clearly different, no blue) */
+html body :is(.chip[aria-pressed="true"], .seg [aria-pressed="true"], .seg [aria-selected="true"], .rl-tab[aria-selected="true"], .lab-step[aria-current]):not(#v39):not(#v42) {
+  background: #f5f5f5 !important; color: #111111 !important; border-color: #f5f5f5 !important;
+}
+html body :is(.chip[aria-pressed="true"], .rl-tab[aria-selected="true"]):not(#v39):not(#v42) * { color: #111111 !important; }
