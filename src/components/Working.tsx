@@ -1,16 +1,14 @@
 "use client";
-// The "we're reading it" screen, shared by website and app tests.
-// One compact screen (no scrolling): on the left the title, a live checklist and a progress
-// bar; on the right a scanner sweeping the page (or phone) and locking onto each part.
-import { useEffect, useState } from "react";
+
 import ScanPage from "./loading/ScanPage";
 
+// Crawls report completion or failure. While waiting, explain their scope
+// without attributing unreported milestones or percentages to the worker.
 export default function Working({
-  label, // small line on top, e.g. "rork.com"
+  label,
   title,
-  lines, // the checklist, lit up one by one
-  expectSeconds = 25, // how long it usually takes (the bar is an estimate)
-  kind = "page", // "phone" for app and game screenshots
+  lines,
+  kind = "page",
 }: {
   label: string;
   title: string;
@@ -18,57 +16,20 @@ export default function Working({
   expectSeconds?: number;
   kind?: "page" | "phone";
 }) {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(t);
-  }, []);
-  // Eases toward 92% and waits there until the real result arrives.
-  const progress = Math.min(0.92, 1 - Math.exp(-seconds / (expectSeconds * 0.6)));
-  const active = Math.min(lines.length - 1, Math.floor((seconds / expectSeconds) * lines.length));
-
   return (
-    <section className="grid items-center gap-8 md:grid-cols-[1fr_1.15fr] md:gap-12 xl:-mx-24" aria-live="polite">
-      <div className="min-w-0">
-        <p className="t-label flex items-center gap-2">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-hidden />
-          <span className="truncate">{label}</span>
-          <span className="shrink-0">· {seconds}s</span>
-        </p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
-        <p className="mt-2 text-muted">Usually {Math.round(expectSeconds * 0.6)}–{expectSeconds + 5} seconds. You can leave this tab open.</p>
-
-        <ol className="mt-8 space-y-4">
-          {lines.map((l, i) => (
-            <li key={l} className={`flex items-center gap-4 text-sm transition-colors duration-300 ${i <= active ? "text-fg" : "text-faint"}`}>
-              <span
-                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                  i < active ? "border-fg bg-fg text-bg" : i === active ? "border-fg" : "border-line-strong"
-                }`}
-                aria-hidden
-              >
-                {i < active ? (
-                  <svg width="10" height="10" viewBox="0 0 16 16" fill="none">
-                    <path d="M3.5 8.5l3 3 6-7" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                ) : i === active ? (
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-fg" />
-                ) : null}
-              </span>
-              {l}
-            </li>
-          ))}
-        </ol>
-
-        <div className="mt-8 h-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-accent transition-[width] duration-1000 ease-out" style={{ width: `${progress * 100}%` }} />
-        </div>
+    <section className="grid items-center gap-8 md:grid-cols-2">
+      <div className="min-w-0" role="status">
+        <p className="t-label [overflow-wrap:anywhere]">{label}</p>
+        <h1 className="t-h1 mt-4">{title}</h1>
+        <p className="mt-3 text-muted">Keep this tab open. Your product details will appear here for review.</p>
+        <details className="mt-6">
+          <summary>What Crawler checks</summary>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted">
+            {lines.map(line => <li key={line}>{line}</li>)}
+          </ul>
+        </details>
       </div>
-      {/* the scanner: hidden on small phones so the checklist fits on one screen */}
-      <div className="dash-panel mx-auto hidden w-full max-w-md rounded-2xl p-6 sm:block">
-        <ScanPage kind={kind} locked={Math.round(((active + 1) / lines.length) * (kind === "phone" ? 5 : 8))} />
-        <p className="mt-3 text-center font-mono text-[11px] text-faint">{kind === "phone" ? "reading your screens" : "reading the page like a first-time visitor"}</p>
-      </div>
+      <div className="hidden min-w-0 sm:block" aria-hidden="true"><ScanPage kind={kind} locked={0} /></div>
     </section>
   );
 }

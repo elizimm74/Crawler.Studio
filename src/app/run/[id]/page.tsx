@@ -2,6 +2,7 @@
 // /run/<id> — checks the server every 1.5 seconds until the run is done,
 // then shows the report.
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import Report from "@/components/Report";
 import CrowdProgress from "@/components/loading/CrowdProgress";
 import JourneyView from "@/components/JourneyView";
@@ -61,12 +62,17 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
   if (error)
     return (
       <p role="alert" className="mx-auto max-w-2xl rounded-lg border border-line-strong bg-subtle p-4">
-        {error}
+        {error} <button onClick={() => location.reload()} className="underline">Reconnect to this run</button>
       </p>
     );
   if (!data) return <p className="t-label mx-auto max-w-2xl">loading…</p>;
 
   if (data.status === "running") {
+    if (data.progress.done === 0 && !data.stage.startsWith("The explorer")) return (
+      <section className="rehearsal-setup"><p className="t-label">Simulation in progress</p>
+        <h1 className="t-h1 mt-4">{data.stage}</h1><p className="mt-4 text-muted">You can leave this page and reopen the same run from your dashboard.</p>
+      </section>
+    );
     const pct = Math.round((data.progress.done / Math.max(1, data.progress.total)) * 100);
     // While the explorer works, show it live.
     if (data.stage.startsWith("The explorer")) {
@@ -128,6 +134,8 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
       <div role="alert" className="mx-auto max-w-2xl space-y-2 rounded-xl border border-line-strong bg-subtle p-6">
         <p className="font-medium">This run failed.</p>
         <p className="text-sm text-muted">{data.error}</p>
+        <Link href="/dashboard" className="btn btn-secondary">Return to dashboard</Link>
+        <Link href="/onboarding" className="btn btn-text">Review a new test</Link>
       </div>
     );
   }

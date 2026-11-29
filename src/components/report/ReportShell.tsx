@@ -24,21 +24,26 @@ export default function ReportShell({ sections, children, wide = false }: { sect
     return () => io.disconnect();
   }, [sections]);
 
-  const go = (e: React.MouseEvent, id: string) => {
+  const go = (id: string) => {
     const el = document.getElementById(id);
     if (!el) return;
-    e.preventDefault();
+    setActive(id);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.hasAttribute("data-calm");
     el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-    history.replaceState(null, "", `#${id}`);
+    history.replaceState(history.state, "", `#${id}`);
   };
 
   return (
     <div className={`report report-stage mx-auto ${wide ? "max-w-5xl" : "max-w-4xl"}`}>
       <nav aria-label="Report sections" className="sticky top-[4.75rem] z-30 mb-8 flex justify-center">
+        <label className="report-mobile-jump"><span>Report section</span>
+          <select aria-label="Report section" value={active} onChange={event => go(event.target.value)}>
+            {sections.map(section => <option key={section.id} value={section.id}>{section.label}</option>)}
+          </select>
+        </label>
         <div className="rnav max-w-full">
           {sections.map((s) => (
-            <a key={s.id} href={`#${s.id}`} onClick={(e) => go(e, s.id)} aria-current={active === s.id ? "true" : undefined}>
+            <a key={s.id} href={`#${s.id}`} onClick={(e) => { e.preventDefault(); go(s.id); }} aria-current={active === s.id ? "true" : undefined}>
               {s.label}
             </a>
           ))}

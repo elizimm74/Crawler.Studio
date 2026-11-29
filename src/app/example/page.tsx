@@ -21,24 +21,17 @@ export default async function Example({ searchParams }: { searchParams: Promise<
   const appRun = exampleAppRun();
 
   return (
-    <div className="mx-auto max-w-4xl space-y-12">
-      <div className="card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="t-label">example report · made-up data</p>
-          <p className="mt-1 text-sm text-muted">
-            This is a pretend {app ? "meal-planning app (MealMate, our own drawings)" : "meal-planning site"}. Your report looks like this, with your real screens, prices and customers.
-          </p>
-        </div>
-        <Link href="/onboarding" className="btn btn-primary h-11 shrink-0 px-5">
-          Start <Arrow />
-        </Link>
-      </div>
+    <div className="mx-auto max-w-4xl space-y-5">
+      <header className="border-b border-line pb-4">
+        <p className="t-label">Illustrative report · MealMate</p>
+        <p className="mt-2 text-sm text-muted">Simulated customers reviewed a fictional meal-planning {app ? "app" : "website"}.</p>
+      </header>
       <nav className="flex gap-2" aria-label="Example type">
         <Link href="/example" aria-current={!app ? "page" : undefined} className={`chip ${!app ? "" : "opacity-70"}`} aria-pressed={!app}>
           Website test
         </Link>
         <Link href="/example?kind=app" aria-current={app ? "page" : undefined} className={`chip ${app ? "" : "opacity-70"}`} aria-pressed={app}>
-          App test (onboarding + paywall)
+          App test
         </Link>
       </nav>
 
@@ -49,7 +42,7 @@ export default async function Example({ searchParams }: { searchParams: Promise<
           <h2 className="t-h1">Your turn.</h2>
           <p className="t-lead mx-auto mt-4 max-w-md">Your first simulation is free: 25 customers, no card.</p>
           <Link href="/onboarding" className="btn btn-primary mt-8 h-14 px-8 text-base">
-            Start <Arrow />
+            Test my site <Arrow />
           </Link>
         </div>
       </div>

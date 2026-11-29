@@ -27,7 +27,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const first = c.founder.split(" ")[0];
 
   return (
-    <article className="mx-auto max-w-5xl py-10 sm:py-14">
+    <article className="study-page study-story mx-auto max-w-6xl py-10 sm:py-14">
       <Link href="/case-studies" className="text-sm text-faint hover:text-fg">
         ← All case studies
       </Link>
@@ -42,11 +42,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </div>
         <div>
           <p className="eyebrow14">Founder case study · {c.kind}</p>
-          <h1 className="h2-14 mt-4">
+          <h1 className="study-title mt-4">
             {c.founder} built {c.product} at {c.age}.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted">{c.summary}</p>
-          <dl className="mt-8 grid grid-cols-3 gap-3">
+          <dl className="study-story-stats mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {c.stats.map((s) => (
               <div key={s.label} className="cs-stat">
                 <dt className="sr-only">{s.label}</dt>
@@ -168,14 +168,14 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </div>
 
         <aside className="cs-glance lg:sticky lg:top-28 lg:self-start" aria-label="At a glance">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#56554f]">At a glance</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">At a glance</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={c.icon} alt="" aria-hidden className="mt-4 h-14 w-14 rounded-2xl" />
           <dl className="mt-4 divide-y divide-[rgb(0_0_0/0.08)] text-sm">
             {c.glance.map((g) => (
               <div key={g.label} className="py-2.5">
-                <dt className="text-xs text-[#56554f]">{g.label}</dt>
-                <dd className="mt-0.5 font-medium text-[#0b0b0a]">{g.value}</dd>
+                <dt className="text-xs text-muted">{g.label}</dt>
+                <dd className="mt-0.5 font-medium text-fg">{g.value}</dd>
               </div>
             ))}
           </dl>

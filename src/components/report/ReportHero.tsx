@@ -1,8 +1,7 @@
 "use client";
-// The answer at the top of every report: a glass panel with the big score that counts up, the
+// The answer at the top of every report: the score, the
 // one-sentence summary, the key pills, and the test's simulated crowd as dots (one dot per customer,
 // the yeses lit). Everything shown is passed in from the counted stats; nothing is made up here.
-import { useTween } from "@/components/dashboard/useTween";
 import { Crowd } from "@/components/dashboard/viz";
 
 export type Pill = { text: string; warn?: boolean };
@@ -19,6 +18,7 @@ export default function ReportHero({
   yes,
   crowdTotal,
   crowdCaption,
+  finding,
   actions,
   children,
 }: {
@@ -33,12 +33,12 @@ export default function ReportHero({
   yes: number; // lit dots
   crowdTotal: number;
   crowdCaption: string;
+  finding?: { title: string; evidence: string; change?: string };
   actions?: React.ReactNode;
   children?: React.ReactNode; // e.g. the verdict bar
 }) {
-  const n = useTween(value, 1100);
   return (
-    <section id="answer" className="gpanel dash-hero-glass dash-rise scroll-mt-32 overflow-hidden p-6 sm:p-10" aria-label="The answer">
+    <section id="answer" className="study-result gpanel dash-hero-glass scroll-mt-32 overflow-hidden p-6 sm:p-10" aria-label="The answer">
       <div className="flex items-center justify-between gap-4">
         <span className="t-label flex min-w-0 items-center gap-2 truncate">
           <span className="pulse-dot shrink-0" aria-hidden />
@@ -50,10 +50,16 @@ export default function ReportHero({
         </h1>
         <span className="t-label shrink-0">{tag}</span>
       </div>
+      {finding && <div className="rehearsal-result">
+        <p className="t-label">{finding.change ? "What to change first" : "Where customers hesitated"}</p>
+        <h2 className="rehearsal-finding mt-3">{finding.title}</h2>
+        <p className="mt-3 text-muted">{finding.evidence}</p>
+        {finding.change && <p className="mt-3">{finding.change}</p>}
+      </div>}
       <div className="mt-8 grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_280px]">
         <div className="min-w-0">
           <p className="flex items-end gap-2">
-            <span className="text-8xl font-semibold leading-none tracking-tight tabular-nums sm:text-9xl">{Math.round(n)}</span>
+            <span className="study-result-number font-semibold leading-none tracking-tight tabular-nums">{value}</span>
             <span className="pb-2 text-3xl text-faint tabular-nums sm:text-4xl">/{total}</span>
           </p>
           <p className="mt-3 text-xl font-medium">{headline}</p>

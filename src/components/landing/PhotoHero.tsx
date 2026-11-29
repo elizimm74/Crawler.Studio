@@ -1,12 +1,4 @@
 "use client";
-// HOME HERO v10 "photo + glass" (2026-11-28, from the founder's mockup): a full-screen nature photo,
-// the giant bold "crawler" wordmark in white, one line saying what it does, a frosted-glass URL box,
-// and one example simulated customer floating on glass. Everything on it is TRUE: the free test is 25
-// simulated customers, sign-up is needed, and the floating customer is labelled as an example.
-//
-// Photos: our own public-domain / CC0 photos in public/nature (docs/photo-credits.md). No people on
-// purpose (a real face reads as a real customer). To preview the others: /?home=1&scene=ridge
-// (scenes: hills, ridge, valley, grass). Change DEFAULT_SCENE to switch the live one.
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import LaunchBanner from "@/components/landing/LaunchBanner";
@@ -28,7 +20,7 @@ export default function PhotoHero({ launch, starter, proof }: { launch: LaunchSt
   const [scene, setScene] = useState<Scene>(DEFAULT_SCENE);
   useEffect(() => {
     const s = new URLSearchParams(window.location.search).get("scene");
-    if (s && s in SCENES) setScene(s as Scene);
+    if (s && Object.hasOwn(SCENES, s)) setScene(s as Scene);
   }, []);
   const photo: { src: string; pos: string; phone?: string } = SCENES[scene];
 
@@ -41,47 +33,41 @@ export default function PhotoHero({ launch, starter, proof }: { launch: LaunchSt
       </picture>
       <div className="ph-wash" aria-hidden />
 
-      <div className="ph-inner home-wide">
+      <div className="ph-inner">
         <LaunchBanner state={launch} className="ph-pill rise d1" />
+        <p className="ph-kicker">AI customer simulation platform</p>
         <h1 id="hero-title" className="ph-title rise d1">
-          <span className="wordmark21 ph-word">crawler</span>
-          <span className="sr-only">: </span>
-          <span className="ph-sub">Your website, tested by simulated customers before you launch.</span>
+          Meet your customers before they meet your website.
         </h1>
+        <p className="ph-sub">See who would buy, where visitors hesitate, and what to fix before you launch.</p>
 
-        {/* ONE start button (2026-11-28, founder: "the landing page just has a start button, then onboarding,
-            then the dashboard"). Signed-in visitors are sent to their dashboard by the middleware. */}
         <div id="hero-start" className="ph-actions rise d2">
           <Link href="/onboarding" className="btn btn-primary h-14 px-10 text-base">
-            Start
+            Start free
           </Link>
-          <Link href="/example" className="btn btn-secondary h-14 px-7 text-base">
+          <a href="#report" className="btn btn-secondary h-14 px-7 text-base">
             See a sample report
-          </Link>
+          </a>
         </div>
         <p className="ph-small rise d3">
           Free · {starter} simulated customers · no card · results in a few minutes
           {proof ? ` · ${proof.tests.toLocaleString("en-US")} simulations run` : ""}
         </p>
-        <p className="ph-link rise d3">Websites, mobile apps, ads and ideas · connect GitHub to test your repos</p>
       </div>
 
       {/* one example simulated customer (made up, and labelled so) */}
-      <aside className="ph-card float-b" aria-label="An example simulated customer">
-        <p className="ph-card-head">
-          <i aria-hidden /> 45 · nurse · budget tight
-        </p>
-        <p className="ph-card-verdict">Decision: wouldn&apos;t buy</p>
+      <aside className="ph-card" aria-label="An example simulated customer">
+        <p className="ph-card-note">Simulated customer · example</p>
+        <p className="ph-card-head">45 · Nurse · Budget-conscious</p>
+        <ol className="ph-journey" aria-label="Example customer journey">
+          <li>Landing page</li>
+          <li>Pricing</li>
+          <li>Checkout</li>
+        </ol>
+        <p className="ph-card-verdict"><span aria-hidden="true" /> Would leave</p>
         <p className="ph-card-quote">&ldquo;Shipping cost only shows at the last step. I don&apos;t trust the total.&rdquo;</p>
-        <p className="ph-card-note">example customer · demo data</p>
       </aside>
 
-      <a href="#how" className="ph-scroll" aria-label="Scroll to see how it works">
-        Scroll to see how it works
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
-          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </a>
     </section>
   );
 }

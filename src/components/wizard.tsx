@@ -96,7 +96,7 @@ export function Summary({ label, value }: { label: string; value: string }) {
   return (
     <div className="min-w-0 p-6">
       <dt className="t-label">{label}</dt>
-      <dd className="mt-2 truncate font-medium">{value}</dd>
+      <dd className="mt-2 [overflow-wrap:anywhere] font-medium">{value}</dd>
     </div>
   );
 }
