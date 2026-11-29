@@ -31,7 +31,7 @@ export const LOGO_SCRATCHES = LOGO_PATHS;
 // LOGO v5 (2026-11-27, founder: "fill in the logo"): the three scratches are now SOLID, one colour,
 // no outline. Near-black on light backgrounds (default); pass fill="#ffffff" on dark ones.
 // (The stroke in the same colour just keeps the shapes as bold as the outlined version was.)
-export const LOGO_INK = "#0b0b0a";
+export const LOGO_INK = "#f2efe8"; // v39: warm white on the near-black site
 export default function Mark({
   size = 24,
   className = "",

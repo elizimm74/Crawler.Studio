@@ -80,8 +80,14 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
       </p>
 
       {/* the launch offer (a free 1,000-customer test for the first 100 signups), straight from the database */}
-      <div className="mt-8 flex justify-center">
+      <div id="launch" className="mt-8 flex scroll-mt-28 flex-col items-center gap-2 text-center">
         <LaunchBanner state={launch} />
+        {launch.phase !== "over" && launch.left > 0 && (
+          <p className="max-w-xl text-xs text-muted">
+            Dec 5 to Dec 12 (Eastern time). One per account, for accounts that confirm their email. The free test covers websites, apps and ideas (not ad
+            tests). Full rules in the <a href="/terms" className="underline underline-offset-2">Terms</a>.
+          </p>
+        )}
       </div>
       {/* waitlist discount: one discount per customer, never stacked */}
       {(offerPercent > 0 || waitlistNow > 0) && (

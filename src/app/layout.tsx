@@ -2,9 +2,6 @@
 import NavScroll from "@/components/NavScroll";
 import NavLink from "@/components/NavLink";
 import PressFeedback from "@/components/PressFeedback";
-import ScrollScrub from "@/components/landing/motion/ScrollScrub";
-import SmoothScroll from "@/components/landing/motion/SmoothScroll";
-import AutoReveal from "@/components/AutoReveal";
 import CalmToggle from "@/components/CalmToggle";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -67,11 +64,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </a>
         {/* a floating glass nav pill (it tightens up once you scroll: NavScroll) */}
         <NavScroll />
-        {/* soft, slow wheel scrolling + things gently rising in as you scroll, on every page */}
-        <SmoothScroll />
-        <AutoReveal />
+        {/* scrolling is the browser's own (2026-11-29 brief): no wheel smoothing, no hide-until-scrolled
+            reveals, so a fast flick, an anchor jump or a mid-page reload never shows a blank screen */}
         <PressFeedback />
-        <ScrollScrub />
         <header className="site-header sticky top-3 z-40 px-3 sm:top-4 sm:px-4">
           <div className="nav-pill mx-auto flex h-14 max-w-[64rem] items-center justify-between gap-4 pl-5 pr-2">
             <Logo />

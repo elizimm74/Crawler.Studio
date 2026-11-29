@@ -24,7 +24,7 @@ import { DEFAULT_AUDIENCE, PRESETS } from "@/lib/presets";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
 import type { Audience, Credentials, ExploreSettings, ProductProfile } from "@/lib/types";
-import { FOCUS, cleanFocus } from "@/lib/productTypes";
+import { FOCUS, cleanFocus, type FocusId } from "@/lib/productTypes";
 import { IDEA_LIMITS, IDEA_MIN_PITCH, type IdeaInput } from "@/lib/idea";
 import type { PlanInfo } from "@/components/dashboard/usePlan";
 
@@ -434,17 +434,46 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
             />
           </div>
           )}
+          <details className="card group">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4">
+              <span className="font-medium">What should they pay extra attention to?</span>
+              <span className="flex items-center gap-2 text-sm text-faint">
+                <span className="hidden sm:inline">optional</span>
+                <Chevron />
+              </span>
+            </summary>
+            <div className="flex flex-wrap gap-2 border-t border-line p-6" role="group" aria-label="What to learn">
+              {(Object.keys(FOCUS) as FocusId[]).map((id) => {
+                const on = (profile.focus ?? []).includes(id);
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={on}
+                    className="chip"
+                    onClick={() => setProfile({ ...profile, focus: on ? (profile.focus ?? []).filter((x) => x !== id) : [...(profile.focus ?? []), id] })}
+                  >
+                    {FOCUS[id].label}
+                  </button>
+                );
+              })}
+            </div>
+          </details>
           <SizePicker plan={plan} value={fitSize(plan, size)} onChange={setSize} />
           <StarterNote plan={plan} />
           <ErrorNote error={error} />
-          <div className="flex items-center justify-between gap-4 border-t border-line pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
             <button onClick={() => setStep(2)} className="btn btn-text">
               Back
             </button>
-            <button onClick={launch} disabled={busy !== null} aria-busy={busy !== null} className="btn btn-primary h-12 px-8">
-              {busy === "starting" ? "Starting…" : `Run ${customers} customers`}
-              {busy !== "starting" && <Arrow />}
-            </button>
+            <div className="ml-auto flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
+              {/* what this run costs, right where you decide (2026-11-29 brief) */}
+              <p className="text-sm text-muted">{usesLine(plan, customers)}</p>
+              <button onClick={launch} disabled={busy !== null} aria-busy={busy !== null} className="btn btn-primary h-12 px-8">
+                {busy === "starting" ? "Starting…" : `Run ${customers} customers`}
+                {busy !== "starting" && <Arrow />}
+              </button>
+            </div>
           </div>
         </section>
       )}

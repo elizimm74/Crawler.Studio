@@ -104,7 +104,7 @@ function Delta({ n, suffix = " pts" }: { n: number | null; suffix?: string }) {
   if (n === null) return <span className="text-xs text-faint">first test</span>;
   if (n === 0) return <span className="text-xs text-faint">no change</span>;
   return (
-    <span className={`text-xs font-medium ${n > 0 ? "text-[#0b0b0a]" : "text-[#f87171]"}`}>
+    <span className={`text-xs font-medium ${n > 0 ? "text-fg" : "text-[#f87171]"}`}>
       {n > 0 ? "↑" : "↓"} {Math.abs(n)}
       {suffix}
     </span>
@@ -121,7 +121,7 @@ function Thumb({ a, size = "h-11 w-11" }: { a: Analysis; size?: string }) {
     );
   }
   return (
-    <span className={`flex ${size} shrink-0 items-center justify-center rounded-xl border border-[#dfdfdf] bg-[#d6d5cf] text-base font-medium text-[#000000]`} aria-hidden>
+    <span className={`flex ${size} shrink-0 items-center justify-center rounded-xl border border-line bg-raised text-base font-medium text-fg`} aria-hidden>
       {a.kind === "app" || a.kind === "game" || a.kind === "video" ? <Icon name={a.kind === "video" ? "play" : "phone"} /> : a.label.charAt(0).toUpperCase()}
     </span>
   );
@@ -218,6 +218,8 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
   const sum = summarize(data.analyses);
   const done = data.analyses.filter((a) => a.status === "done");
   const latest: Analysis | undefined = done[0];
+  // a brand-new account (no simulations at all) sees ONE start action + the sample report, nothing empty
+  const fresh = data.analyses.length === 0;
   const recent = Math.min(10, done.length);
   const allPcts = done.map((a) => a.pct!).reverse();
   const trendPcts = sum.trend.map((t) => t.pct);
@@ -361,7 +363,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
               </div>
               {/* who's signed in + sign out (the site header is hidden on the dashboard) */}
               <div className="mt-2 flex items-center gap-3 rounded-xl px-2 py-1.5">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">{initial}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-fg">{initial}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{data.name}</span>
                   <span className="block truncate text-xs text-faint">{planLabel}</span>
@@ -460,18 +462,85 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   </p>
                   <h1 className="mt-3 max-w-3xl text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.1rem]">{summary}</h1>
                 </div>
-                {!latest && (
-                  <div className="relative z-10 flex gap-2">
-                    <Link href="/onboarding" className="btn btn-primary h-11 px-5 text-sm">
-                      Start free test
+                {fresh && (
+                  <div className="relative z-10 flex flex-wrap gap-2">
+                    <Link href="/onboarding" className="btn btn-primary h-12 px-6">
+                      Test my site
                     </Link>
-                    <Link href="/example" className="btn btn-secondary h-11 px-5 text-sm">
-                      See an example
+                    <Link href="/example" className="btn btn-secondary h-12 px-6">
+                      See a sample report
                     </Link>
                   </div>
                 )}
               </div>
 
+              {/* RETURNING: the latest run comes first, with its status and the next action */}
+              {/* tests still running */}
+              {running.length > 0 && (
+                <section aria-label="Running now" className="fl-panel p-4 sm:p-5">
+                  <div className="flex items-center gap-2">
+                    <span className="dash-live" aria-hidden />
+                    <p className="fl-label">Running now</p>
+                  </div>
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {running.slice(0, 4).map((a) => (
+                      <li key={a.id}>
+                        <Link href={`/run/${a.id}`} className="flex items-center gap-3 rounded-xl border border-line p-2.5 transition-colors hover:border-line-strong">
+                          <Thumb a={a} size="h-9 w-9" />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm">{a.label}</span>
+                            <span className="block text-xs text-faint">started {ago(a.created_at)}</span>
+                          </span>
+                          <span className="text-xs font-medium">Open →</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              {latest && (
+                <Panel label="Latest result" flush>
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
+                    <p className="fl-label">Latest result</p>
+                    <span className="fl-chip">{latest.label}</span>
+                  </div>
+                  <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+                    <div className="flex items-center gap-5">
+                      <span className="hidden sm:block">
+                        <Thumb a={latest} size="h-24 w-24" />
+                      </span>
+                      <div className="min-w-0">
+                        <p className="fl-num text-5xl">
+                          {latest.score ?? "–"}
+                          <span className="text-2xl text-faint">/{latest.total ?? 100}</span>
+                        </p>
+                        <p className="mt-1 text-sm text-muted">simulated {latest.kind === "video" ? "viewers would tap through" : `customers would ${latest.goal ?? "buy"}`}</p>
+                        <div className="mt-3 flex flex-wrap items-center gap-2">
+                          <Link href={`/run/${latest.id}`} className="btn btn-primary h-10 px-4 text-sm">
+                            Open report
+                          </Link>
+                          {latest.kind === "website" || latest.kind === "store" ? (
+                            <Link href={`/app?url=${encodeURIComponent(latest.url)}&retest=${latest.id}${latest.kind === "store" ? "&type=store" : ""}`} className="btn btn-secondary h-10 px-4 text-sm">
+                              Re-test
+                            </Link>
+                          ) : null}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2 self-center sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+                      <Tile n={latest.pct === null ? "–" : `${latest.pct}%`} k="said yes" />
+                      <Tile n={latest.delta === null ? "first" : `${latest.delta > 0 ? "+" : ""}${latest.delta}`} k="pts vs last test" />
+                      <Tile n={latest.blocker ?? "–"} k="#1 blocker" text />
+                      <Tile n={data.fixes[0] ? `+${data.fixes[0].wins}` : "–"} k="top fix could win" />
+                    </div>
+                  </div>
+                </Panel>
+              )}
+
+              {/* NEW ACCOUNT: one start action + the sample report (in the banner) and nothing else: no empty charts */}
+              {!fresh && (
+              <>
               {/* Do this next + quick start */}
               <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                 <section aria-label="Do this next" className="fl-panel dash-next flex flex-col justify-between gap-5 p-5 sm:p-6">
@@ -529,69 +598,6 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
               {/* connect GitHub, then send the crawlers to a repo's live site / preview in one click */}
               <GitHubPanel admin={Boolean(plan.unlimited)} />
 
-              {/* tests still running */}
-              {running.length > 0 && (
-                <section aria-label="Running now" className="fl-panel p-4 sm:p-5">
-                  <div className="flex items-center gap-2">
-                    <span className="dash-live" aria-hidden />
-                    <p className="fl-label">Running now</p>
-                  </div>
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {running.slice(0, 4).map((a) => (
-                      <li key={a.id}>
-                        <Link href={`/run/${a.id}`} className="flex items-center gap-3 rounded-xl border border-line p-2.5 transition-colors hover:border-line-strong">
-                          <Thumb a={a} size="h-9 w-9" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm">{a.label}</span>
-                            <span className="block text-xs text-faint">started {ago(a.created_at)}</span>
-                          </span>
-                          <span className="text-xs font-medium">Open →</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-
-              {latest && (
-                <Panel label="Latest result" flush>
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 sm:px-6">
-                    <p className="fl-label">Latest result</p>
-                    <span className="fl-chip">{latest.label}</span>
-                  </div>
-                  <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-                    <div className="flex items-center gap-5">
-                      <span className="hidden sm:block">
-                        <Thumb a={latest} size="h-24 w-24" />
-                      </span>
-                      <div className="min-w-0">
-                        <p className="fl-num text-5xl" style={{ color: "#0b0b0a" }}>
-                          {latest.score ?? "–"}
-                          <span className="text-2xl text-faint">/{latest.total ?? 100}</span>
-                        </p>
-                        <p className="mt-1 text-sm text-muted">simulated {latest.kind === "video" ? "viewers would tap through" : `customers would ${latest.goal ?? "buy"}`}</p>
-                        <div className="mt-3 flex flex-wrap items-center gap-2">
-                          <Link href={`/run/${latest.id}`} className="btn btn-primary h-10 px-4 text-sm">
-                            Open report
-                          </Link>
-                          {latest.kind === "website" || latest.kind === "store" ? (
-                            <Link href={`/app?url=${encodeURIComponent(latest.url)}&retest=${latest.id}${latest.kind === "store" ? "&type=store" : ""}`} className="btn btn-secondary h-10 px-4 text-sm">
-                              Re-test
-                            </Link>
-                          ) : null}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 self-center sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-                      <Tile n={latest.pct === null ? "–" : `${latest.pct}%`} k="said yes" />
-                      <Tile n={latest.delta === null ? "first" : `${latest.delta > 0 ? "+" : ""}${latest.delta}`} k="pts vs last test" />
-                      <Tile n={latest.blocker ?? "–"} k="#1 blocker" text />
-                      <Tile n={data.fixes[0] ? `+${data.fixes[0].wins}` : "–"} k="top fix could win" />
-                    </div>
-                  </div>
-                </Panel>
-              )}
-
               {/* four headline numbers */}
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
                 <Kpi
@@ -622,7 +628,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                           <Link href={`/run/${f.testId}`} className="group flex items-center gap-3 py-3.5 transition-colors hover:text-fg">
                             <span className="w-5 font-mono text-xs text-faint">{String(i + 1).padStart(2, "0")}</span>
                             <span className="min-w-0 flex-1 text-sm">{f.title}</span>
-                            {f.wins > 0 && <span className="shrink-0 rounded-full bg-[#000000]/25 px-2 py-0.5 text-xs font-medium tabular-nums">+{f.wins}</span>}
+                            {f.wins > 0 && <span className="shrink-0 rounded-full bg-accent/15 text-accent px-2 py-0.5 text-xs font-medium tabular-nums">+{f.wins}</span>}
                           </Link>
                         </li>
                       ))}
@@ -707,6 +713,8 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   </span>
                   <ViewAll onClick={() => pick("fixes")}>Get your invite link</ViewAll>
                 </div>
+              )}
+              </>
               )}
             </>
           )}

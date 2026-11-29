@@ -1,175 +1,145 @@
-// THE HOME PAGE (v9, 2026-11-27: conversion redesign). ONE goal: a visitor pastes a URL and runs a
-// free simulation. Every section either pushes toward that or builds the trust needed to do it:
-//   1. Hero: the promise, the URL box ("Run simulation") + "See a sample report", what's free,
-//      the launch offer and (once there's enough) real proof numbers; the example customer card.
-//   2. The simulation diagram: the page stops on it and each scroll shows the next stage (1/4 ... 4/4).
-//   3. How it works: 3 steps, full sentences, 3 columns on desktop.
-//   4. The interactive sample report (the strongest trust asset) + the full sample report link.
-//   5. Pricing, with the free test as the highlighted default.
-//   6. A real founder spotlight.
-//   7. Honest by design (4 points, the rest folded).
-//   8. Fair questions (4 visible, the rest folded).
-//   9. The same URL box again.
-// Brand kept: concrete texture, washed denim, the big "crawler" wordmark, the persona card.
-// The long science section, personas, "what you can analyze" bento, illustrative case scenarios
-// and the second animation were removed from here; the science lives on /science.
+// THE HOME PAGE (v11, 2026-11-29: the founder's first-run brief). ONE story, top to bottom:
+//   1. Hero: "What happens after you launch?" + Test my site / See a sample report (PhotoHero.tsx).
+//   2. The rehearsal: rockets rehearse the mission; you can rehearse the customer journey.
+//      A thin trajectory line leads straight into a real finding from the sample report.
+//   3. The sample report: "Find the moment you lose them" (outcome + one objection + its fix first).
+//   4. Proof: a real founder (Handle Lab), only facts he gave us. No invented findings.
+//   5. Pricing straight from src/lib/plans.ts.
+//   6. Fair questions.
+//   7. The same action as the hero: Test my site.
+// Scrolling is NATIVE here: no pinned diagram, no scroll-jacking, nothing hidden until you scroll
+// (the old pinned simulation left a blank screen when you flicked past it).
 import Link from "next/link";
 import PhotoHero from "@/components/landing/PhotoHero";
 import ReportLab from "@/components/landing/home/ReportLab";
-import LabSequence, { type LabStage } from "@/components/landing/lab/LabSequence";
-import Reveal from "@/components/Reveal";
 import Faq from "@/components/landing/Faq";
 import StickyRun from "@/components/landing/StickyRun";
 import { homeDemo } from "@/lib/homeDemo";
 import { PACKS, PLANS, STARTER_CUSTOMERS } from "@/lib/plans";
-import { launchState, proofStats } from "@/lib/launch";
+import { launchState } from "@/lib/launch";
 import { publishedCaseStudies } from "@/lib/caseStudies";
 
 export const metadata = {
-  title: { absolute: "Crawler: meet your customers before they meet your website" },
+  title: { absolute: "Crawler: rehearse your launch with simulated customers" },
   description:
-    "Would your customers actually buy? Paste your website and run a free simulation: see who would buy, what stops the rest, and what to fix first. 25 simulated customers free, no card.",
+    "What happens after you launch? Send simulated customers through your site: see who would buy, where they hesitate and what to fix first. 25 simulated customers free, no card.",
   alternates: { canonical: "/" },
 };
-
-// The four stages of the compact simulation (each one sentence).
-const STAGES: LabStage[] = [
-  { code: "01", title: "Your crowd", text: "Up to 1,000 simulated customers per test, each with their own budget, patience and reason to visit." },
-  { code: "02", title: "Different minds", text: "Every customer weighs price, trust and effort differently, the way real visitors do." },
-  { code: "03", title: "The visit", text: "They land on your page, look for the price and the signup, and decide whether to keep going." },
-  { code: "04", title: "The decision", text: "Buy, hesitate or leave, with the reason in their own words." },
-];
-
-// How it works: three steps, in full sentences.
-const STEPS = [
-  {
-    title: "Paste your website",
-    text: "Crawler opens it like a first-time visitor, on a laptop and a phone, and finds your pricing and signup. You check what it found and pick who your customers are.",
-  },
-  {
-    title: "Simulated customers visit",
-    text: "Each one has their own budget, patience, mindset and reason to be there. They read your page, hit your price, try your signup and decide: buy, maybe or leave.",
-  },
-  {
-    title: "Get the why, and the fix",
-    text: "You see how many would buy, exactly what stopped the rest, where they dropped off, and a ranked list of fixes with how many customers each could win back.",
-  },
-];
-
-// Honest by design: four points up front, the rest folded.
-const HONEST: [string, string][] = [
-  ["Simulated intent, not real purchases", "The customers are AI simulations. Use them to find what to fix before launch, not to forecast revenue."],
-  ["You confirm the facts first", "You check every price, button and screen Crawler found before a single customer runs."],
-  ["Public pages only", "Crawler visits your site like any visitor. It never gets around logins, paywalls or bot checks."],
-  ["Predictions are checked in public", "Add your real results after launch and we show predicted vs real on the accuracy page."],
-];
-const HONEST_MORE: [string, string][] = [
-  ["Grounded in research", "How long visitors stay, what they look for and what makes them quit comes from published studies. Everything we assumed is labelled as an assumption."],
-  ["Counted in code", "Scores, drop-offs and win-back numbers are counted by our code from every customer's answer, not guessed by the AI."],
-  ["Checked for copy-paste answers", "Each report checks that customers gave different reasons and quotes, and tells you if they didn't."],
-];
 
 export default async function Home() {
   const demo = homeDemo();
   const s = demo.sample;
-  const mix = { buy: s.buy / s.total, maybe: s.maybe / s.total, no: s.no / s.total };
   const real = publishedCaseStudies();
-  const [launch, proof] = await Promise.all([launchState(), proofStats()]);
+  const launch = await launchState();
   const paid = PLANS.filter((pl) => pl.priceUsd > 0);
   const cheapestTest = PACKS[0];
+  const top = s.objections[0];
 
   return (
-    <div className="v14 home27 bleed-full">
-      {/* ================= 1. HERO: full-screen nature photo + glass (PhotoHero.tsx) ================= */}
-      <PhotoHero launch={launch} starter={STARTER_CUSTOMERS} proof={proof} />
+    <div className="v14 home27 home39 bleed-full">
+      {/* ================= 1. HERO ================= */}
+      <PhotoHero launch={launch} starter={STARTER_CUSTOMERS} />
 
-      {/* ================= 2. ONE COMPACT SIMULATION ================= */}
-      <section className="night18 lab lab27" aria-label="A simulation, illustrated">
-        <LabSequence
-          steps
-          id="simulation"
-          index="Live"
-          name="How a simulation runs"
-          heading="A focus group that never sleeps."
-          hint=""
-          note="Illustration. Group sizes follow Crawler's demo run, not real customers."
-          scene="simulation"
-          stages={STAGES}
-          mix={mix}
-        />
+      {/* ================= 2. THE REHEARSAL ================= */}
+      <section className="home-wide rehearse39" aria-labelledby="rehearse-title">
+        <h2 id="rehearse-title" className="r39-text">
+          Before a rocket flies, its team rehearses the mission.{" "}
+          <span className="text-muted">Before your site goes live, you can rehearse the customer journey.</span>
+        </h2>
+        {/* the trajectory: a quiet line from the sentence down to a real finding */}
+        <svg className="r39-path" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
+          <path d="M8 6 C 120 6, 180 110, 392 112" />
+        </svg>
+        {top && (
+          <a href="#report" className="r39-finding">
+            <span className="r39-kicker">From the sample report</span>
+            <span className="mt-2 block text-lg font-semibold tracking-tight">
+              {top.count} of {s.total} simulated customers hesitated at <span className="lowercase">{top.category}</span>.
+            </span>
+            {top.example && <span className="mt-2 block text-[15px] text-muted">&ldquo;{top.example}&rdquo;</span>}
+            <span className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">See what fixes it ↓</span>
+          </a>
+        )}
       </section>
 
-      {/* ================= 3. HOW IT WORKS (3 columns) ================= */}
-      <section id="how" className="home-wide scroll-mt-24 py-16 sm:py-24" aria-labelledby="how-title">
-        <div className="max-w-2xl">
-          <p className="t-label">How it works</p>
-          <h2 id="how-title" className="t-h1 mt-3">
-            From your URL to ranked fixes in a few minutes.
-          </h2>
-        </div>
-        <ol className="steps27 mt-10">
-          {STEPS.map((st, k) => (
-            <li key={st.title} className="step27">
-              <span className="step27-n" aria-hidden>
-                {k + 1}
-              </span>
-              <h3 className="mt-5 text-xl font-semibold tracking-tight">{st.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted">{st.text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* ================= 4. SAMPLE REPORT (the strongest trust asset) ================= */}
+      {/* ================= 3. SAMPLE REPORT ================= */}
       <section id="report" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="report-title">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <p className="t-label">Sample report</p>
             <h2 id="report-title" className="t-h1 mt-3">
-              This is what you get back.
+              Find the moment you lose them.
             </h2>
-            <p className="mt-3 text-muted">Click through the tabs: who would buy, what stopped them, where they dropped off, and what to fix first.</p>
+            <p className="mt-3 text-muted">Who would sign up, where the rest hesitated, and the fix that wins the most of them back.</p>
           </div>
           <Link href="/example" className="btn btn-secondary h-12 px-6">
-            See the full sample report
+            Open the full sample report
           </Link>
         </div>
-        <Reveal className="mt-10">
+        <div className="mt-10">
           <ReportLab data={s} funnel={demo.funnel} />
-        </Reveal>
+        </div>
       </section>
 
-      {/* ================= 5. PRICING (free test first) ================= */}
+      {/* ================= 4. A REAL FOUNDER (facts he gave us only) ================= */}
+      {real.slice(0, 1).map((c) => (
+        <section key={c.slug} className="home-wide pb-16 sm:pb-24" aria-labelledby="proof-title">
+          <p className="t-label">A real founder</p>
+          <Link href={`/case-studies/${c.slug}`} className="spot23 group mt-4">
+            <span className="spot23-faces" aria-hidden>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.photo.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-face" width={96} height={96} loading="lazy" decoding="async" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.icon.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-icon" width={48} height={48} loading="lazy" decoding="async" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span id="proof-title" className="block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
+                {c.founder}, {c.age}, ran {c.product}&apos;s onboarding and paywall through Crawler.
+              </span>
+              <span className="mt-1 block text-sm text-muted">
+                {c.crawler ? c.crawler.found[0] : "His results are being written up. We only publish findings he has checked."}
+              </span>
+            </span>
+            <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4">Read his story →</span>
+          </Link>
+        </section>
+      ))}
+
+      {/* ================= 5. PRICING ================= */}
       <section id="pricing" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="price-title">
         <div className="max-w-2xl">
           <p className="t-label">Pricing</p>
           <h2 id="price-title" className="t-h1 mt-3">
-            Start free. Pay only when it&apos;s useful.
+            Your first test is free.
           </h2>
         </div>
         <div className="price27 mt-10">
           <div className="price27-free">
-            <p className="chip14 w-max">Start here</p>
-            <p className="mt-4 text-sm font-semibold">Free test</p>
+            <p className="text-sm font-semibold">Free test</p>
             <p className="mt-1 text-5xl font-semibold tracking-tight">$0</p>
             <p className="mt-3 text-[15px]">
-              One simulation with {STARTER_CUSTOMERS} customers on your website, store or app. No card. See your score and the top reasons people said no.
+              One simulation with {STARTER_CUSTOMERS} customers on your website, app or idea. No card. See your score and the top reasons people said no.
             </p>
             <Link href="/onboarding" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
-              Start
+              Test my site
             </Link>
           </div>
           <ul className="price27-paid">
             {paid.map((pl) => (
               <li key={pl.id} className="price27-row">
                 <span className="font-semibold">{pl.name}</span>
-                <span className="text-sm text-muted">{pl.customers.toLocaleString("en-US")} customers / month{pl.ads ? " · ads too" : ""}</span>
-                <span className="ml-auto font-semibold tabular-nums">${pl.priceUsd}<span className="text-sm font-normal text-faint"> / mo</span></span>
+                <span className="text-sm text-muted">
+                  {pl.customers.toLocaleString("en-US")} customers / month{pl.ads ? " · ads too" : ""}
+                </span>
+                <span className="ml-auto font-semibold tabular-nums">
+                  ${pl.priceUsd}
+                  <span className="text-sm font-normal text-faint"> / mo</span>
+                </span>
               </li>
             ))}
             <li className="price27-row">
               <span className="font-semibold">One test</span>
-              <span className="text-sm text-muted">no subscription</span>
+              <span className="text-sm text-muted">pay once, no subscription</span>
               <span className="ml-auto font-semibold tabular-nums">from ${cheapestTest.priceUsd}</span>
             </li>
             <li className="pt-3">
@@ -181,85 +151,26 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ================= 6. A REAL FOUNDER ================= */}
-      {real.slice(0, 1).map((c) => (
-        <section key={c.slug} className="home-wide pb-16 sm:pb-24" aria-label={`Founder spotlight: ${c.founder}`}>
-          <Link href={`/case-studies/${c.slug}`} className="spot23 group">
-            <span className="spot23-faces" aria-hidden>
-              {/* small copies of the photos: they're shown at ~64px */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.photo.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-face" width={96} height={96} loading="lazy" decoding="async" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.icon.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-icon" width={48} height={48} loading="lazy" decoding="async" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#56554f]">Founder spotlight</span>
-              <span className="mt-1 block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-                {c.founder}, {c.age}, tested {c.product} with Crawler.
-              </span>
-            </span>
-            <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4">Read his story →</span>
-          </Link>
-        </section>
-      ))}
-
-      {/* ================= 7. HONEST BY DESIGN ================= */}
-      <section className="home-wide pb-16 sm:pb-24" aria-labelledby="honest-title">
-        <div className="max-w-2xl">
-          <p className="t-label">Honest by design</p>
-          <h2 id="honest-title" className="t-h1 mt-3">
-            Simulated customers. Real reasons.
-          </h2>
-        </div>
-        <ul className="honest27 mt-10">
-          {HONEST.map(([t, d]) => (
-            <li key={t}>
-              <p className="font-semibold">{t}</p>
-              <p className="mt-1.5 text-[15px] text-muted">{d}</p>
-            </li>
-          ))}
-        </ul>
-        <details className="mt-6">
-          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center text-sm font-medium underline underline-offset-4">How we keep it honest ({HONEST_MORE.length} more)</summary>
-          <ul className="honest27 mt-4">
-            {HONEST_MORE.map(([t, d]) => (
-              <li key={t}>
-                <p className="font-semibold">{t}</p>
-                <p className="mt-1.5 text-[15px] text-muted">{d}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4 text-sm text-muted">
-            The research, the assumptions and the limits are all on{" "}
-            <Link href="/science" className="underline underline-offset-2">
-              the science page
-            </Link>
-            .
-          </p>
-        </details>
-      </section>
-
-      {/* ================= 8. FAIR QUESTIONS ================= */}
+      {/* ================= 6. FAIR QUESTIONS ================= */}
       <section className="home-wide pb-16 sm:pb-24">
         <Faq visible={4} />
       </section>
 
-      {/* ================= 9. FINAL CTA ================= */}
+      {/* ================= 7. THE SAME ACTION AS THE HERO ================= */}
       <section className="home-wide pb-4" aria-labelledby="final-title">
-        <div className="final14 relative overflow-hidden">
-          <h2 id="final-title" className="h2-14 relative mx-auto max-w-3xl">
-            Stop guessing. <span className="hl14">Start validating.</span>
+        <div className="final14 final39">
+          <h2 id="final-title" className="h2-14 mx-auto max-w-3xl">
+            Rehearse your launch.
           </h2>
-          <p className="relative mx-auto mt-5 max-w-lg text-muted">Make a free account. Your first simulation has {STARTER_CUSTOMERS} customers and needs no card.</p>
-          <div id="final-start" className="relative mx-auto mt-8 flex flex-wrap justify-center gap-3">
+          <p className="mx-auto mt-5 max-w-lg text-muted">{STARTER_CUSTOMERS} simulated customers free · No card needed</p>
+          <div id="final-start" className="mx-auto mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/onboarding" className="btn btn-primary h-14 px-10 text-base">
-              Start
+              Test my site
             </Link>
           </div>
         </div>
       </section>
 
-      {/* phones: a "Start" bar within thumb reach once the hero button is off screen */}
       <StickyRun />
     </div>
   );

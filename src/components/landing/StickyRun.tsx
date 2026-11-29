@@ -35,7 +35,7 @@ export default function StickyRun() {
   return createPortal(
     <div className="sticky-run md:hidden" data-show={show ? "1" : undefined} aria-hidden={!show}>
       <a href="/onboarding" tabIndex={show ? 0 : -1} className="btn btn-primary h-14 w-full text-base">
-        Start
+        Test my site
       </a>
     </div>,
     document.body,

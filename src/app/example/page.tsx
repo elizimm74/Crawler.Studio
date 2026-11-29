@@ -30,7 +30,7 @@ export default async function Example({ searchParams }: { searchParams: Promise<
           </p>
         </div>
         <Link href="/onboarding" className="btn btn-primary h-11 shrink-0 px-5">
-          Start <Arrow />
+          Test my site <Arrow />
         </Link>
       </div>
       <nav className="flex gap-2" aria-label="Example type">
@@ -49,7 +49,7 @@ export default async function Example({ searchParams }: { searchParams: Promise<
           <h2 className="t-h1">Your turn.</h2>
           <p className="t-lead mx-auto mt-4 max-w-md">Your first simulation is free: 25 customers, no card.</p>
           <Link href="/onboarding" className="btn btn-primary mt-8 h-14 px-8 text-base">
-            Start <Arrow />
+            Test my site <Arrow />
           </Link>
         </div>
       </div>

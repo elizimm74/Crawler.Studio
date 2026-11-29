@@ -45,7 +45,7 @@ export default function CustomVolume({ enabled }: { enabled: boolean }) {
   }
 
   return (
-    <section id="custom" className="scroll-mt-28 rounded-3xl border border-line bg-white p-6 sm:p-8" aria-labelledby="enterprise-title">
+    <section id="custom" className="scroll-mt-28 rounded-3xl border border-line bg-bg p-6 sm:p-8" aria-labelledby="enterprise-title">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="max-w-xl">
           <p className="text-[15px] font-semibold uppercase tracking-[0.08em] text-muted">{ENTERPRISE.name}</p>

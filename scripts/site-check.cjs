@@ -110,38 +110,29 @@ const record = (r) => {
       record({ type: "flow", check: name, ok: false, detail: e.message.split("\n")[0].slice(0, 200) });
     }
   };
-  await flow("hero: ONE 'Start' button (-> onboarding) + 'See a sample report'; no URL box", async () => {
+  await flow("hero: 'What happens after you launch?' + 'Test my site' (-> onboarding) + 'See a sample report'; no text box", async () => {
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    await p.getByRole("heading", { name: /What happens\s*after you launch\?/ }).waitFor();
     const start = p.locator("#hero-start a.btn-primary");
-    if ((await start.innerText()).trim() !== "Start" || (await start.getAttribute("href")) !== "/onboarding") throw new Error("hero start button");
-    if (!(await p.locator('#hero-start a[href="/example"]').count())) throw new Error("no sample report button");
+    if ((await start.innerText()).trim() !== "Test my site" || (await start.getAttribute("href")) !== "/onboarding") throw new Error("hero start button");
+    if (!(await p.locator('#hero-start a[href="#report"]').count())) throw new Error("no sample report button");
+    await p.getByText(/25 simulated customers free · No card needed/).first().waitFor();
     if (await p.locator("main input").count()) throw new Error("the landing page still has a text box");
   });
-  await flow("new simulation (/onboarding, from the dashboard): 'What do you want to test?' tiles (no games)", async () => {
+  await flow("onboarding: the address comes first (big box), app / idea / ad are secondary choices", async () => {
     await p.goto(BASE + "/onboarding", { waitUntil: "networkidle" });
-    await p.getByRole("heading", { name: /What do you want to test/ }).waitFor();
-    for (const t of ["Website", "Mobile app", "Just an idea", "Video or ad"]) await p.getByRole("button", { name: new RegExp("^" + t) }).first().waitFor();
-    if (await p.getByRole("button", { name: /^Game/ }).count()) throw new Error("the Game tile is still there");
-  });
-  await flow("onboarding: the 'Website' tile asks for the link; a bad address shows an error", async () => {
-    await p.getByRole("button", { name: /^Website/ }).first().click();
-    await p.getByRole("heading", { name: /Paste your website/ }).waitFor();
+    await p.getByRole("heading", { name: /What are you testing\?/ }).waitFor();
     await p.locator("#ob-url").waitFor();
+    for (const t of ["Mobile app", "Just an idea", "Video or ad"]) await p.getByRole("button", { name: new RegExp("^" + t) }).first().waitFor();
+    if (await p.getByRole("button", { name: /^Game/ }).count()) throw new Error("the Game choice is still there");
   });
-  await flow("a new simulation keeps a passed-in address (/onboarding?url=)", async () => {
+  await flow("a new simulation keeps a passed-in address (/onboarding?url=) and asks 'Is this your product?'", async () => {
     await p.goto(BASE + "/onboarding?url=example.com", { waitUntil: "networkidle" });
     await p.locator("#ob-url").waitFor();
     const v = await p.inputValue("#ob-url");
     if (!v.includes("example.com")) throw new Error(`url field = ${v}`);
-  });
-  await flow("onboarding: 'Continue' leads to the objectives step; objectives toggle", async () => {
-    await p.getByRole("button", { name: /^Continue/ }).waitFor();
-    await p.waitForFunction(() => [...document.querySelectorAll("button")].some((b) => /^Continue/.test(b.textContent) && !b.disabled), null, { timeout: 15000 });
-    await p.getByRole("button", { name: /^Continue/ }).click();
-    await p.getByRole("heading", { name: /What do you want to learn/ }).waitFor();
-    const price = p.getByRole("button", { name: /Is my price reasonable/ });
-    await price.click();
-    if ((await price.getAttribute("aria-pressed")) !== "true") throw new Error("objective didn't toggle on");
+    // the check either finds it (Is this your product?) or can't reach it (Continue anyway): both must allow going on
+    await p.waitForFunction(() => [...document.querySelectorAll("button.btn-primary")].some((b) => /that's it|Continue/.test(b.textContent) && !b.disabled), null, { timeout: 15000 });
   });
   await flow("onboarding: typing localhost shows the tunnel steps with the right port", async () => {
     await p.goto(BASE + "/onboarding?kind=website", { waitUntil: "networkidle" });
@@ -170,40 +161,55 @@ const record = (r) => {
     await p.getByRole("button", { name: /^Mobile app/ }).first().click();
     await p.getByRole("heading", { name: /Testing a mobile app/ }).waitFor();
   });
-  await flow("home: one goal: Start + sample report in the hero, stepped simulation (4 stops), 3 steps, sample report, free test first", async () => {
+  await flow("home story: rehearsal -> a real sample finding -> 'Find the moment you lose them' -> proof -> pricing; no pinned diagram", async () => {
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
-    await p.locator(".wordmark21").first().waitFor({ timeout: 5000 });
-    await p.locator("#hero-start").waitFor({ timeout: 3000 });
-    await p.locator(".hero27 .launch-pill").first().waitFor({ timeout: 3000 });
-    const sim = await p.locator("#simulation").boundingBox();
-    if (!sim) throw new Error("no simulation block");
-    const stops = await p.locator("#simulation [data-scroll-stops]").getAttribute("data-scroll-stops").catch(() => null);
-    const pills = await p.locator("#simulation .lab-step").count();
-    if (stops !== "4" || pills !== 4) throw new Error(`simulation should stop 4 times with 4 stage pills (stops=${stops}, pills=${pills})`);
-    if (await p.locator("#patterns").count()) throw new Error("the second long animation is still on the page");
-    const steps = await p.locator(".step27").allInnerTexts();
-    if (steps.length !== 3 || steps.some((t) => t.split(/\s+/).length < 20)) throw new Error(`steps = ${steps.length}, words = ${steps.map((t) => t.split(/\s+/).length)}`);
-    await p.getByText(/illustrative data/i).first().waitFor({ timeout: 3000 });
-    await p.getByRole("tab", { name: "Recommendations", exact: true }).click();
+    await p.getByText(/Before a rocket flies, its team rehearses the mission/).waitFor();
+    await p.locator('.r39-finding[href="#report"]').waitFor();
+    if (await p.locator("[data-scroll-stops], .lab-snap, #simulation").count()) throw new Error("the pinned simulation is still on the home page");
+    await p.getByRole("heading", { name: /Find the moment you lose them/ }).waitFor();
+    // the default view answers first: outcome + the biggest hesitation + its fix
+    if ((await p.getByRole("tab", { name: "What happened", exact: true }).getAttribute("aria-selected")) !== "true") throw new Error("'What happened' isn't the default tab");
+    await p.locator(".rl-finding .rl-quote").waitFor();
+    await p.locator(".rl-fixbox").waitFor();
+    await p.getByRole("tab", { name: "All fixes", exact: true }).click();
     await p.getByText("Show the price on the homepage").first().waitFor({ timeout: 3000 });
-    await p.getByRole("tab", { name: "Personas", exact: true }).click();
-    await p.getByRole("button", { name: "Would buy" }).first().click();
+    await p.getByRole("tab", { name: "Customers", exact: true }).click();
+    await p.getByRole("button", { name: "Would sign up" }).first().click();
     await p.locator(".price27-free").getByText("$0").waitFor({ timeout: 3000 });
-    // positions from the top of the PAGE (not the screen), so the current scroll can't change the answer
-    const order = await p.evaluate(() => ["#report", "#pricing"].map((q) => { const el = document.querySelector(q); return el ? el.getBoundingClientRect().top + window.scrollY : -1; }));
-    if (!(order[0] > 0 && order[1] > order[0])) throw new Error(`pricing should come right after the sample report: ${order}`);
+    const order = await p.evaluate(() => ["#report", "#proof-title", "#pricing"].map((q) => { const el = document.querySelector(q); return el ? el.getBoundingClientRect().top + window.scrollY : -1; }));
+    if (!(order[0] > 0 && order[1] > order[0] && order[2] > order[1])) throw new Error(`order should be report -> proof -> pricing: ${order}`);
   });
-  await flow("home: one call to action ('Start'); the page is short", async () => {
+  await flow("home: native scrolling: a fast jump to the middle shows content straight away (no blank screen)", async () => {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const blank = [];
+    for (const f of [0.25, 0.5, 0.75]) {
+      await p.evaluate((f) => window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) * f), f);
+      await p.waitForTimeout(60);
+      const chars = await p.evaluate(() => {
+        let n = 0;
+        for (const el of document.querySelectorAll("main *")) {
+          if (![...el.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) continue;
+          const r = el.getBoundingClientRect(); const cs = getComputedStyle(el);
+          if (r.bottom > 0 && r.top < innerHeight && +cs.opacity > 0.5 && cs.visibility !== "hidden") n += el.textContent.trim().length;
+        }
+        return n;
+      });
+      if (chars < 120) blank.push(`${f * 100}%: ${chars} chars`);
+    }
+    if (blank.length) throw new Error(`nearly empty screen at ${blank.join(", ")}`);
+  });
+  await flow("home: one main action ('Test my site', 'Start' in the nav); the page is short", async () => {
     const ctas = await p.locator("main .btn-primary, header .btn-primary").allInnerTexts();
-    const other = ctas.map((t) => t.replace(/[^A-Za-z ]/g, "").trim()).filter((t) => t && !/^Start$/.test(t));
+    const other = ctas.map((t) => t.replace(/[^A-Za-z ]/g, "").trim()).filter((t) => t && !/^(Start|Test my site)$/.test(t));
     if (other.length) throw new Error(`other primary buttons: ${other.join(" / ")}`);
     const screens = await p.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-    if (screens > 14) throw new Error(`page is ${screens.toFixed(1)} screens long`);
-    return `${ctas.length} primary buttons, all "Start"; ${screens.toFixed(1)} screens`;
+    if (screens > 12) throw new Error(`page is ${screens.toFixed(1)} screens long`);
+    return `${ctas.length} primary buttons; ${screens.toFixed(1)} screens`;
   });
-  await flow("home: the full-report link and the final Start button are there", async () => {
+  await flow("home: the full-report link and the final 'Test my site' button are there", async () => {
     await p.locator('a[href="/example"]').first().waitFor();
-    await p.locator('#final-start a[href="/onboarding"]').waitFor();
+    const fin = p.locator('#final-start a[href="/onboarding"]');
+    if ((await fin.innerText()).trim() !== "Test my site") throw new Error("final button text");
   });
   await flow("home: FAQ shows 4 questions, the rest fold; answers open", async () => {
     await p.getByText("What do I get for free?").click();
@@ -216,7 +222,17 @@ const record = (r) => {
     if (n < 2) throw new Error(`only ${n} demo labels`);
     return `${n} labels`;
   });
-  await flow("home (phone): the 'Start' bar appears after the hero and goes to onboarding", async () => {
+  await flow("home: the launch offer is one short line; its details are on /pricing#launch", async () => {
+    const pill = p.locator(".hero39 .launch-short");
+    if (await pill.count()) {
+      if ((await pill.getAttribute("href")) !== "/pricing#launch") throw new Error("launch line link");
+      await p.goto(BASE + "/pricing#launch", { waitUntil: "networkidle" });
+      await p.getByText(/One per account, for accounts that confirm their email/).waitFor();
+      return "shown";
+    }
+    return "offer over: hidden";
+  });
+  await flow("home (phone): the 'Test my site' bar appears after the hero and goes to onboarding", async () => {
     const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     try {
       await ph.goto(BASE + "/", { waitUntil: "networkidle" });
