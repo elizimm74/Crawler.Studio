@@ -69,7 +69,7 @@ export default async function Home() {
           <h2 id="proof-title" className="h2-40 text-center">
             Founders test with Crawler.
           </h2>
-          <p className="mx-auto mt-4 max-w-xl text-center text-lg text-muted">Real founders, in their own words. We only publish results they have checked.</p>
+          <p className="mx-auto mt-4 max-w-xl text-center text-lg text-muted">Real founders and their real Crawler results. Nothing here is made up.</p>
           <ul className="mx-auto mt-10 grid max-w-4xl gap-3">
             {real.map((c) => (
               <li key={c.slug}>
@@ -84,7 +84,7 @@ export default async function Home() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{c.line}</span>
-                    <span className="mt-1 block text-sm text-muted">{c.crawler ? c.crawler.found[0] : "Results are being written up. We only publish findings the founder has checked."}</span>
+                    <span className="mt-1 block text-sm text-muted">{c.crawler ? c.crawler.found[0] : "Crawler results are being written up."}</span>
                   </span>
                   <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4">Read the story →</span>
                 </Link>

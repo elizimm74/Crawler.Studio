@@ -47,7 +47,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     stats: [
       { value: "15", label: "years old" },
       { value: "+150", label: "places in the sports rankings" },
-      { value: "10k+", label: "a month" },
+      { value: "17", label: "years old" },
+      { value: "10k+", label: "a month in revenue" },
     ],
     story: [
       {
@@ -97,54 +98,59 @@ export const CASE_STUDIES: CaseStudy[] = [
     crawler: null,
   },
   {
-    // Added 2026-11-29 from the founder's message: name, product, "10k+ a month", X handle, photo.
-    // NOT known yet (ask before adding): his age, what urgr is, the app icon, what "10k+ a month"
-    // counts (revenue? users? downloads?), and his Crawler test + results.
+    // From the founder (2026-11-29): name, age 17 (he agreed to the case study), urgr, 10k+ a month
+    // in REVENUE, X handle, photo. What urgr is comes from its own site, urgr.app.
+    // Under 18: a parent/guardian's written OK is still needed (see the rules at the top).
+    // `crawler` is filled ONLY from a real Crawler test, never made up.
     slug: "urgr",
     published: true,
     founder: "Ibrahim",
+    age: 17,
     product: "urgr",
-    kind: "Founder story",
+    kind: "Mobile app",
     photo: "/case-studies/urgr/ibrahim.jpg",
     photoAlt: "Ibrahim, the founder of urgr, taking a selfie at his desk",
-    summary: "The founder behind urgr, doing 10k+ a month.",
-    line: "Ibrahim, the founder of urgr, is running his product through Crawler.",
+    summary: "A 17-year-old founder whose app helps people quit binge eating, doing 10k+ a month in revenue.",
+    line: "Ibrahim, 17, ran urgr's website through 1,000 simulated customers.",
     stats: [
-      { value: "10k+", label: "a month" },
+      { value: "17", label: "years old" },
+      { value: "10k+", label: "a month in revenue" },
     ],
     story: [
       {
         heading: "The founder",
         body: [
-          "Ibrahim built urgr and agreed to share how he builds and launches, and to test his product with Crawler, so other founders can see what a test turns up.",
+          "Ibrahim is 17. He built urgr, an app that helps people quit binge eating and junk food, and agreed to share how he builds and launches, and to test his product with Crawler, so other founders can see what a test turns up.",
         ],
       },
       {
         heading: "The traction so far",
         body: [
-          "urgr does 10k+ a month, as reported by Ibrahim.",
+          "urgr makes 10k+ a month in revenue, as reported by Ibrahim.",
           "That's his own number. We don't claim Crawler caused it; this case study shows what simulated customers still stop at, and what he changes because of it.",
         ],
       },
       {
-        heading: "How the Crawler test works",
+        heading: "How Ibrahim used Crawler",
         body: [
           "Crawler sends simulated customers through urgr the way a first-time visitor sees it: the first screen, the price and the sign-up. Each one has their own budget, patience and reason to be there, and decides whether they'd keep going.",
-          "Every fix comes ranked by how many simulated customers it could win back. We'll publish the findings once Ibrahim has checked them.",
+          "Every fix comes ranked by how many simulated customers it could win back. The results are below, exactly as Crawler counted them.",
         ],
       },
     ],
     x: "Ibrahimmm",
     glance: [
-      { label: "Founder", value: "Ibrahim" },
+      { label: "Founder", value: "Ibrahim, 17" },
       { label: "Product", value: "urgr" },
-      { label: "Traction", value: "10k+ a month (reported)" },
-      { label: "Status", value: "Case study in progress · results coming soon" },
+      { label: "Type", value: "App to quit binge eating" },
+      { label: "Traction", value: "10k+ a month in revenue (reported)" },
+      { label: "Crawler test", value: "Website, 1,000 simulated customers" },
+      { label: "Result", value: "0 sign up · 131 maybe · 869 no" },
     ],
     plan: [
-      { title: "Point Crawler at urgr", body: "Ibrahim adds urgr's address (or screenshots, for an app). Crawler never logs into anything.", status: "next" },
-      { title: "Pick the crowd", body: "He chooses who the simulated customers are: their ages, budgets, mindsets and what they use today.", status: "next" },
-      { title: "Run the simulation", body: "Each simulated customer goes through urgr with their own patience and dealbreaker, and decides.", status: "next" },
+      { title: "Point Crawler at urgr", body: "Crawler opened urgr.app like a first-time visitor. It never logs into anything.", status: "done" },
+      { title: "Pick the crowd", body: "1,000 simulated customers from the audience Crawler suggested: people who struggle with binge or emotional eating, with their own ages, budgets and mindsets.", status: "done" },
+      { title: "Run the simulation", body: "Each simulated customer went through the website with their own patience and dealbreaker, and decided.", status: "done" },
       { title: "Fix and re-test", body: "He gets fixes ranked by how many customers each could win back, ships the top ones, then re-tests the same crowd.", status: "next" },
     ],
     questions: [
@@ -153,7 +159,19 @@ export const CASE_STUDIES: CaseStudy[] = [
       "What stopped you, in your own words?",
       "What would change your mind?",
     ],
-    crawler: null,
+    // REAL Crawler test, run 2026-11-29 on the live system (test 5b1ba772d2, 1,000 simulated
+    // customers, AI cost $0.23). Numbers copied from the saved report, NOT made up.
+    crawler: {
+      tested: "urgr.app, the website, with 1,000 simulated customers from the audience Crawler suggested (people who struggle with binge or emotional eating). They saw the website only, not the app, where the price is shown.",
+      found: [
+        "0 of 1,000 said they'd sign up from the website, 131 said maybe and 869 said no.",
+        "277 left at the first screen; 652 more left looking for a price. No price appears anywhere on the site, and price was the main objection for 541 of them.",
+        "124 didn't trust it, mostly because \"Trusted by 10,000+ users\" and \"7K+ people\" appear on the same page.",
+        "Top fix: show the monthly and annual price and the 3-day trial terms under the hero. Crawler counts it could win back about 104 of the 1,000.",
+        "Next: say by the button whether a card is needed and when billing starts (about 27 more).",
+      ],
+      changed: [],
+    },
   },
 ];
 

@@ -48,7 +48,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
             {c.founder} built {c.product}{c.age ? ` at ${c.age}` : ""}.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted">{c.summary}</p>
-          <dl className={`mt-8 grid gap-3 ${c.stats.length >= 3 ? "grid-cols-3" : "max-w-xs grid-cols-1"}`}>
+          <dl className={`mt-8 grid gap-3 ${c.stats.length >= 3 ? "grid-cols-3" : "max-w-md grid-cols-2"}`}>
             {c.stats.map((s) => (
               <div key={s.label} className="cs-stat">
                 <dt className="sr-only">{s.label}</dt>
@@ -129,11 +129,15 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 ))}
               </ul>
               <h3 className="mt-6 font-semibold">What {first} changed</h3>
-              <ul className="mt-2 list-disc space-y-1 pl-5">
-                {c.crawler.changed.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
-              </ul>
+              {c.crawler.changed.length ? (
+                <ul className="mt-2 list-disc space-y-1 pl-5">
+                  {c.crawler.changed.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-2 text-muted">Nothing yet. Which fixes to ship is {first}&apos;s call; a re-test with the same crowd will show what moved.</p>
+              )}
               {c.crawler.quote && <blockquote className="mt-6 border-l-2 border-line-strong pl-4 text-lg">&ldquo;{c.crawler.quote}&rdquo; <span className="block text-sm text-faint">{c.founder}</span></blockquote>}
             </>
           ) : (
