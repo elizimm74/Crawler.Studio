@@ -27,7 +27,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
   const first = c.founder.split(" ")[0];
 
   return (
-    <article className="mx-auto max-w-5xl py-10 sm:py-14">
+    <article className="study-page study-story mx-auto max-w-6xl py-10 sm:py-14">
       <Link href="/case-studies" className="text-sm text-faint hover:text-fg">
         ← All case studies
       </Link>
@@ -42,11 +42,11 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         </div>
         <div>
           <p className="eyebrow14">Founder case study · {c.kind}</p>
-          <h1 className="h2-14 mt-4">
+          <h1 className="study-title mt-4">
             {c.founder} built {c.product} at {c.age}.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted">{c.summary}</p>
-          <dl className="mt-8 grid grid-cols-3 gap-3">
+          <dl className="study-story-stats mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
             {c.stats.map((s) => (
               <div key={s.label} className="cs-stat">
                 <dt className="sr-only">{s.label}</dt>

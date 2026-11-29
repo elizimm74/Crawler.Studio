@@ -11,11 +11,11 @@ export const metadata = {
 export default function CaseStudies() {
   const list = publishedCaseStudies();
   return (
-    <div className="mx-auto max-w-5xl py-12 sm:py-16">
+    <div className="study-page study-stories mx-auto max-w-6xl py-12 sm:py-16">
       <p className="eyebrow14">Founder case studies</p>
-      <h1 className="h2-14 mt-4 max-w-2xl">Real founders. Real products.</h1>
+      <h1 className="study-title mt-4 max-w-3xl">Real founders. Real products.</h1>
       <p className="mt-4 max-w-xl text-muted">Founders who agreed to share their story and run their product through Crawler. Their numbers are their own, and we say so.</p>
-      <ul className="mt-12 grid gap-5 md:grid-cols-2">
+      <ul className="mt-12 space-y-12">
         {list.map((c) => (
           <li key={c.slug}>
             <Link href={`/case-studies/${c.slug}`} className="cs-card group block">
