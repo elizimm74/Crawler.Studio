@@ -110,14 +110,15 @@ const record = (r) => {
       record({ type: "flow", check: name, ok: false, detail: e.message.split("\n")[0].slice(0, 200) });
     }
   };
-  await flow("hero: 'What happens after you launch?' + 'Test my site' (-> onboarding) + 'See a sample report'; no text box", async () => {
+  await flow("hero (centered, Rork style): headline + the address box -> /onboarding?url= (address kept) + what-else chips + sample report", async () => {
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
-    await p.getByRole("heading", { name: /What happens\s*after you launch\?/ }).waitFor();
-    const start = p.locator("#hero-start a.btn-primary");
-    if ((await start.innerText()).trim() !== "Test my site" || (await start.getAttribute("href")) !== "/onboarding") throw new Error("hero start button");
-    if (!(await p.locator('#hero-start a[href="#report"]').count())) throw new Error("no sample report button");
+    await p.getByRole("heading", { name: /What happens after\s*you launch\?/ }).waitFor();
     await p.getByText(/25 simulated customers free · No card needed/).first().waitFor();
-    if (await p.locator("main input").count()) throw new Error("the landing page still has a text box");
+    for (const t of ["Mobile app", "Idea", "Video or ad"]) await p.locator(".h40-kinds").getByText(t, { exact: true }).waitFor();
+    if (!(await p.locator('.h40-cards a[href="#report"]').count())) throw new Error("no sample report card");
+    await p.fill("#hero-url", "example.com");
+    await Promise.all([p.waitForURL(/\/(onboarding|signup|signin)/, { timeout: 8000 }), p.locator("#hero-start button[type=submit]").click()]);
+    if (!/example\.com/.test(decodeURIComponent(p.url()))) throw new Error(`the address was dropped: ${p.url()}`);
   });
   await flow("onboarding: the address comes first (big box), app / idea / ad are secondary choices", async () => {
     await p.goto(BASE + "/onboarding", { waitUntil: "networkidle" });
@@ -164,7 +165,7 @@ const record = (r) => {
   await flow("home story: rehearsal -> a real sample finding -> 'Find the moment you lose them' -> proof -> pricing; no pinned diagram", async () => {
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
     await p.getByText(/Before a rocket flies, its team rehearses the mission/).waitFor();
-    await p.locator('.r39-finding[href="#report"]').waitFor();
+    await p.locator('.photo40-chip[href="#report"]').waitFor();
     if (await p.locator("[data-scroll-stops], .lab-snap, #simulation").count()) throw new Error("the pinned simulation is still on the home page");
     await p.getByRole("heading", { name: /Find the moment you lose them/ }).waitFor();
     // the default view answers first: outcome + the biggest hesitation + its fix
@@ -199,6 +200,7 @@ const record = (r) => {
     if (blank.length) throw new Error(`nearly empty screen at ${blank.join(", ")}`);
   });
   await flow("home: one main action ('Test my site', 'Start' in the nav); the page is short", async () => {
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
     const ctas = await p.locator("main .btn-primary, header .btn-primary").allInnerTexts();
     const other = ctas.map((t) => t.replace(/[^A-Za-z ]/g, "").trim()).filter((t) => t && !/^(Start|Test my site)$/.test(t));
     if (other.length) throw new Error(`other primary buttons: ${other.join(" / ")}`);
@@ -223,7 +225,8 @@ const record = (r) => {
     return `${n} labels`;
   });
   await flow("home: the launch offer is one short line; its details are on /pricing#launch", async () => {
-    const pill = p.locator(".hero39 .launch-short");
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const pill = p.locator(".hero40 .launch-short");
     if (await pill.count()) {
       if ((await pill.getAttribute("href")) !== "/pricing#launch") throw new Error("launch line link");
       await p.goto(BASE + "/pricing#launch", { waitUntil: "networkidle" });

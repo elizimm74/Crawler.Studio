@@ -1,7 +1,7 @@
 // THE HOME PAGE (v11, 2026-11-29: the founder's first-run brief). ONE story, top to bottom:
-//   1. Hero: "What happens after you launch?" + Test my site / See a sample report (PhotoHero.tsx).
-//   2. The rehearsal: rockets rehearse the mission; you can rehearse the customer journey.
-//      A thin trajectory line leads straight into a real finding from the sample report.
+//   1. Hero (HomeHero.tsx, v12 "professional" pass): centered headline + the address box itself.
+//   2. The rehearsal: rockets rehearse the mission; the astronaut photo in a rounded frame with a
+//      REAL finding from the sample report floating on it.
 //   3. The sample report: "Find the moment you lose them" (outcome + one objection + its fix first).
 //   4. Proof: a real founder (Handle Lab), only facts he gave us. No invented findings.
 //   5. Pricing straight from src/lib/plans.ts.
@@ -10,7 +10,7 @@
 // Scrolling is NATIVE here: no pinned diagram, no scroll-jacking, nothing hidden until you scroll
 // (the old pinned simulation left a blank screen when you flicked past it).
 import Link from "next/link";
-import PhotoHero from "@/components/landing/PhotoHero";
+import HomeHero from "@/components/landing/HomeHero";
 import ReportLab from "@/components/landing/home/ReportLab";
 import Faq from "@/components/landing/Faq";
 import StickyRun from "@/components/landing/StickyRun";
@@ -36,56 +36,56 @@ export default async function Home() {
   const top = s.objections[0];
 
   return (
-    <div className="v14 home27 home39 bleed-full">
+    <div className="v14 home40 bleed-full">
       {/* ================= 1. HERO ================= */}
-      <PhotoHero launch={launch} starter={STARTER_CUSTOMERS} />
+      <HomeHero launch={launch} starter={STARTER_CUSTOMERS} />
 
-      {/* ================= 2. THE REHEARSAL ================= */}
-      <section className="home-wide rehearse39" aria-labelledby="rehearse-title">
-        <h2 id="rehearse-title" className="r39-text">
+      {/* ================= 2. THE REHEARSAL: the astronaut in a rounded frame (Wispr style) ================= */}
+      <section className="home-wide sec40" aria-labelledby="rehearse-title">
+        <h2 id="rehearse-title" className="h2-40 mx-auto max-w-3xl text-center">
           Before a rocket flies, its team rehearses the mission.{" "}
-          <span className="text-muted">Before your site goes live, you can rehearse the customer journey.</span>
+          <span className="text-muted">Before your site goes live, rehearse the customer journey.</span>
         </h2>
-        {/* the trajectory: a quiet line from the sentence down to a real finding */}
-        <svg className="r39-path" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden>
-          <path d="M8 6 C 120 6, 180 110, 392 112" />
-        </svg>
-        {top && (
-          <a href="#report" className="r39-finding">
-            <span className="r39-kicker">From the sample report</span>
-            <span className="mt-2 block text-lg font-semibold tracking-tight">
-              {top.count} of {s.total} simulated customers hesitated at <span className="lowercase">{top.category}</span>.
-            </span>
-            {top.example && <span className="mt-2 block text-[15px] text-muted">&ldquo;{top.example}&rdquo;</span>}
-            <span className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">See what fixes it ↓</span>
-          </a>
-        )}
+        <div className="photo40 mt-12">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/hero/astronaut-wide.webp" alt="" aria-hidden className="photo40-img" loading="lazy" decoding="async" />
+          {/* a REAL finding from the sample report, floating over the picture */}
+          {top && (
+            <a href="#report" className="photo40-chip">
+              <span className="r39-kicker">From the sample report</span>
+              <span className="mt-1.5 block font-medium">
+                {top.count} of {s.total} simulated customers hesitated at <span className="lowercase">{top.category}</span>.
+              </span>
+              {top.example && <span className="mt-1 block text-sm text-muted">&ldquo;{top.example}&rdquo;</span>}
+            </a>
+          )}
+        </div>
       </section>
 
       {/* ================= 3. SAMPLE REPORT ================= */}
       <section id="report" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="report-title">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="max-w-2xl">
-            <p className="t-label">Sample report</p>
-            <h2 id="report-title" className="t-h1 mt-3">
-              Find the moment you lose them.
-            </h2>
-            <p className="mt-3 text-muted">Who would sign up, where the rest hesitated, and the fix that wins the most of them back.</p>
-          </div>
-          <Link href="/example" className="btn btn-secondary h-12 px-6">
-            Open the full sample report
-          </Link>
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="report-title" className="h2-40">
+            Find the moment you lose them.
+          </h2>
+          <p className="mt-4 text-lg text-muted">Who would sign up, where the rest hesitated, and the fix that wins the most of them back.</p>
         </div>
         <div className="mt-10">
           <ReportLab data={s} funnel={demo.funnel} />
         </div>
+        <p className="mt-6 text-center">
+          <Link href="/example" className="link40">
+            Open the full sample report →
+          </Link>
+        </p>
       </section>
 
       {/* ================= 4. A REAL FOUNDER (facts he gave us only) ================= */}
       {real.slice(0, 1).map((c) => (
         <section key={c.slug} className="home-wide pb-16 sm:pb-24" aria-labelledby="proof-title">
-          <p className="t-label">A real founder</p>
-          <Link href={`/case-studies/${c.slug}`} className="spot23 group mt-4">
+          <h2 className="h2-40 text-center">Founders test with Crawler.</h2>
+          <p className="mx-auto mt-4 max-w-xl text-center text-lg text-muted">A real founder, in his own words. We only publish results he has checked.</p>
+          <Link href={`/case-studies/${c.slug}`} className="spot23 group mx-auto mt-10 max-w-4xl">
             <span className="spot23-faces" aria-hidden>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={c.photo.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-face" width={96} height={96} loading="lazy" decoding="async" />
@@ -107,11 +107,11 @@ export default async function Home() {
 
       {/* ================= 5. PRICING ================= */}
       <section id="pricing" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="price-title">
-        <div className="max-w-2xl">
-          <p className="t-label">Pricing</p>
-          <h2 id="price-title" className="t-h1 mt-3">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="price-title" className="h2-40">
             Your first test is free.
           </h2>
+          <p className="mt-4 text-lg text-muted">Then a monthly plan, or pay once for a single test.</p>
         </div>
         <div className="price27 mt-10">
           <div className="price27-free">
@@ -156,18 +156,16 @@ export default async function Home() {
         <Faq visible={4} />
       </section>
 
-      {/* ================= 7. THE SAME ACTION AS THE HERO ================= */}
-      <section className="home-wide pb-4" aria-labelledby="final-title">
-        <div className="final14 final39">
-          <h2 id="final-title" className="h2-14 mx-auto max-w-3xl">
-            Rehearse your launch.
-          </h2>
-          <p className="mx-auto mt-5 max-w-lg text-muted">{STARTER_CUSTOMERS} simulated customers free · No card needed</p>
-          <div id="final-start" className="mx-auto mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/onboarding" className="btn btn-primary h-14 px-10 text-base">
-              Test my site
-            </Link>
-          </div>
+      {/* ================= 7. THE SAME ACTION AS THE HERO (Rork style: a title and one pill) ================= */}
+      <section className="home-wide sec40 text-center" aria-labelledby="final-title">
+        <h2 id="final-title" className="h2-40">
+          Rehearse your launch.
+        </h2>
+        <p className="mt-4 text-lg text-muted">{STARTER_CUSTOMERS} simulated customers free · No card needed</p>
+        <div id="final-start" className="mt-8 flex justify-center">
+          <Link href="/onboarding" className="btn btn-primary h-12 px-8 text-base">
+            Test my site
+          </Link>
         </div>
       </section>
 

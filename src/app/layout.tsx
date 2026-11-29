@@ -62,68 +62,56 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-bg focus:p-4">
           Skip to content
         </a>
-        {/* a floating glass nav pill (it tightens up once you scroll: NavScroll) */}
+        {/* NavScroll marks html[data-scrolled] so the header gets its hairline */}
         <NavScroll />
         {/* scrolling is the browser's own (2026-11-29 brief): no wheel smoothing, no hide-until-scrolled
             reveals, so a fast flick, an anchor jump or a mid-page reload never shows a blank screen */}
         <PressFeedback />
-        <header className="site-header sticky top-3 z-40 px-3 sm:top-4 sm:px-4">
-          <div className="nav-pill mx-auto flex h-14 max-w-[64rem] items-center justify-between gap-4 pl-5 pr-2">
+        {/* v40 header (Rork / Linear style): a plain full-width bar. Logo left, 3 quiet links in the
+            middle, one white pill on the right. A hairline appears once you scroll (NavScroll). */}
+        <header className="site-header bar40 sticky top-0 z-40">
+          <div className="home-wide grid h-16 grid-cols-[1fr_auto] items-center gap-4 md:grid-cols-[1fr_auto_1fr]">
             <Logo />
-            <nav className="flex items-center gap-1 text-sm" aria-label="Main">
+            <nav className="hidden items-center gap-1 text-sm md:flex" aria-label="Main">
               {user ? (
                 <>
-                  <NavLink href="/example" className="hidden md:inline-flex">
-                    Sample report
-                  </NavLink>
-                  <NavLink href="/science" className="hidden md:inline-flex">
-                    Science
-                  </NavLink>
-                  <NavLink href="/pricing" className="hidden sm:inline-flex">
-                    Pricing
-                  </NavLink>
                   <NavLink href="/dashboard">Dashboard</NavLink>
-                  <NavLink href="/tests" className="hidden sm:inline-flex">
-                    My tests
-                  </NavLink>
-                  <form action="/auth/signout" method="post" className="hidden sm:block">
-                    <button className="btn btn-text text-sm">Sign out</button>
-                  </form>
-                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-5 text-sm">
-                    New simulation
-                  </Link>
+                  <NavLink href="/tests">My tests</NavLink>
+                  <NavLink href="/pricing">Pricing</NavLink>
                 </>
-              ) : AUTH_ENABLED ? (
+              ) : (
                 <>
-                  <NavLink href="/example" className="hidden md:inline-flex">
-                    Sample report
-                  </NavLink>
-                  <NavLink href="/pricing" className="hidden sm:inline-flex">
-                    Pricing
-                  </NavLink>
-                  <NavLink href="/signin" className="hidden sm:inline-flex">
-                    Sign in
-                  </NavLink>
-                  {/* the ONE call to action: make an account (then the welcome questions, then the dashboard) */}
-                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
-                    Start
+                  <NavLink href="/example">Sample report</NavLink>
+                  <NavLink href="/science">Science</NavLink>
+                  <NavLink href="/pricing">Pricing</NavLink>
+                </>
+              )}
+            </nav>
+            <div className="flex items-center justify-end gap-1 text-sm">
+              {user ? (
+                <>
+                  <form action="/auth/signout" method="post" className="hidden sm:block">
+                    <button className="btn btn-text h-10 text-sm">Sign out</button>
+                  </form>
+                  <Link href="/onboarding" className="btn btn-primary h-10 px-5 text-sm">
+                    New simulation
                   </Link>
                 </>
               ) : (
                 <>
-                  <NavLink href="/example" className="hidden md:inline-flex">
-                    Sample report
-                  </NavLink>
-                  <NavLink href="/pricing" className="hidden sm:inline-flex">
-                    Pricing
-                  </NavLink>
-                  <Link href="/onboarding" className="btn btn-primary ml-1 h-10 px-4 text-sm sm:px-5">
+                  {AUTH_ENABLED && (
+                    <Link href="/signin" className="btn btn-text hidden h-10 text-sm sm:inline-flex">
+                      Sign in
+                    </Link>
+                  )}
+                  {/* the ONE call to action */}
+                  <Link href="/onboarding" className="btn btn-primary h-10 px-5 text-sm">
                     Start
                   </Link>
                 </>
               )}
               <PhoneMenu signedIn={Boolean(user)} accounts={AUTH_ENABLED} />
-            </nav>
+            </div>
           </div>
         </header>
 
@@ -131,45 +119,30 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           {children}
         </main>
 
-        <footer className="border-t border-line">
-          <div className="home-wide flex flex-col gap-4 py-6 text-sm text-faint sm:flex-row sm:items-center sm:justify-between">
-            <Logo small />
-            <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-1">
-              {user && (
-                <Link href="/?home=1" className="hover:text-fg">
-                  Home page
-                </Link>
-              )}
-              <Link href="/example" className="hover:text-fg">
-                Example report
-              </Link>
-              <Link href="/pricing" className="hover:text-fg">
-                Pricing
-              </Link>
-              <Link href="/tools/paywall-checker" className="hover:text-fg">
-                Free paywall checker
-              </Link>
-              <Link href="/science" className="hover:text-fg">
-                The science
-              </Link>
-              <Link href="/accuracy" className="hover:text-fg">
-                Accuracy
-              </Link>
-              <Link href="/case-studies" className="hover:text-fg">
-                Case studies
-              </Link>
-              <Link href="/terms" className="hover:text-fg">
-                Terms
-              </Link>
-              <Link href="/privacy" className="hover:text-fg">
-                Privacy
-              </Link>
-              <Link href="/refunds" className="hover:text-fg">
-                Refunds
-              </Link>
-            </nav>
-            <CalmToggle />
-            <span>© {new Date().getFullYear()}</span>
+        {/* v40 footer (Rork style): one rounded panel with link columns */}
+        <footer className="home-wide pb-8">
+          <div className="foot40">
+            <div className="flex flex-col justify-between gap-6">
+              <Logo small />
+              <div className="flex flex-col gap-2 text-xs text-faint">
+                <CalmToggle />
+                <span>© {new Date().getFullYear()} Crawler</span>
+              </div>
+            </div>
+            {FOOTER.map(([title, links]) => (
+              <nav key={title} aria-label={title}>
+                <p className="text-sm font-medium text-fg">{title}</p>
+                <ul className="mt-4 space-y-3 text-sm">
+                  {(title === "Product" && user ? [["Home page", "/?home=1"] as const, ...links] : links).map(([label, href]) => (
+                    <li key={href}>
+                      <Link href={href} className="text-muted transition-colors hover:text-fg">
+                        {label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
         </footer>
         {/* the in-flow plans sheet (opens when a report is locked or a test needs a plan) */}
@@ -180,6 +153,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     </html>
   );
 }
+
+const FOOTER: [string, (readonly [string, string])[]][] = [
+  ["Product", [["Sample report", "/example"], ["Pricing", "/pricing"], ["Free paywall checker", "/tools/paywall-checker"]]],
+  ["Trust", [["The science", "/science"], ["Accuracy", "/accuracy"], ["Case studies", "/case-studies"]]],
+  ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Refunds", "/refunds"]]],
+];
 
 // "crawler" with the claw-scratch logo in front.
 function Logo({ small }: { small?: boolean }) {

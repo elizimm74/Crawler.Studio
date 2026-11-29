@@ -45,8 +45,7 @@ export default function Faq({ visible = QA.length }: { visible?: number }) {
   const more = QA.slice(visible);
   return (
     <section className="mx-auto max-w-3xl" aria-labelledby="faq-title">
-      <p className="t-label">FAQ</p>
-      <h2 id="faq-title" className="t-h1 mt-3">
+      <h2 id="faq-title" className="h2-40 text-center">
         Fair questions.
       </h2>
       <div className="mt-10 divide-y divide-line border-y border-line">{QA.slice(0, visible).map(Item)}</div>

@@ -267,7 +267,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
 
   return (
     // The wrapper breaks out of the page's centered column so the rail sits on the far left of the screen.
-    <div className="dash dash-app -mt-12 sm:-mt-16 -mb-24 lg:relative lg:left-1/2 lg:w-screen lg:-translate-x-1/2">
+    <div className="dash dash-app -mb-24 lg:relative lg:left-1/2 lg:w-screen lg:-translate-x-1/2">
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[272px_minmax(0,1fr)]">
         {/* ================= the rail: far left, full height, glass ================= */}
         <aside className="fl-rail min-w-0 px-4 pt-4 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:px-4 lg:py-5">
