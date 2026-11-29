@@ -1,23 +1,39 @@
 "use client";
 // THE PLANS SHEET: opens in place (a native <dialog>, so Escape closes it and focus stays inside)
 // whenever someone hits something that needs a plan. See src/lib/paywall.ts for the reasons.
+// Layout (2026-11-29, founder, from a reference screenshot): ALL plans side by side, the biggest one
+// highlighted with a Crawler-amount picker (15K = Pro, 40K = Agency), then "Need more Crawlers?"
+// opens a second view with pay-once analyses. No orange (founder's rule): the highlight is deep moss.
 // After paying, Stripe brings them BACK to the same page (the `back` address), not the dashboard.
-// People who already pay see "Upgrade" (switches their plan, no second subscription).
+// People who already pay see Current plan / Upgrade / Downgrade (switching, never a 2nd subscription).
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BuyButton from "@/components/BuyButton";
 import SwitchPlanButton from "@/components/SwitchPlanButton";
-import { PACKS, PLANS, type PackId, type PaidPlanId } from "@/lib/plans";
+import ManageBilling from "@/components/ManageBilling";
+import { PACKS, PLANS, type Plan, type PaidPlanId } from "@/lib/plans";
 import { PAYWALL_COPY, PAYWALL_EVENT, type PaywallReason } from "@/lib/paywall";
 import type { PlanData } from "@/lib/dashboard";
 
 const n = (x: number) => x.toLocaleString("en-US");
+const short = (x: number) => (x >= 1000 ? `${x / 1000}K` : String(x));
+const plan = (id: string) => PLANS.find((p) => p.id === id)!;
+const BIG = [plan("pro"), plan("agency")]; // the highlighted card's Crawler picker
+
+function Check({ soon }: { soon?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className={`mt-0.5 shrink-0 ${soon ? "opacity-40" : ""}`} aria-hidden>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
 
 export default function PaywallSheet({ payments }: { payments: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const [reason, setReason] = useState<PaywallReason | null>(null);
-  const [plan, setPlan] = useState<PlanData | null>(null);
-  const [pack, setPack] = useState<PackId>("test100");
+  const [me, setMe] = useState<PlanData | null>(null);
+  const [view, setView] = useState<"plans" | "credits">("plans");
+  const [big, setBig] = useState<"pro" | "agency">("pro");
   const [back, setBack] = useState("/dashboard");
 
   useEffect(() => {
@@ -25,25 +41,42 @@ export default function PaywallSheet({ payments }: { payments: boolean }) {
       const r = (e as CustomEvent<{ reason: PaywallReason }>).detail?.reason;
       if (!r) return;
       setReason(r);
+      setView("plans");
       setBack(window.location.pathname + window.location.search + (r === "locked" ? "" : window.location.hash));
       ref.current?.showModal();
       fetch("/api/plan")
         .then((res) => (res.ok ? res.json() : null))
-        .then((d) => d && !d.error && setPlan(d))
+        .then((d) => d && !d.error && setMe(d))
         .catch(() => null);
     }
     window.addEventListener(PAYWALL_EVENT, onOpen);
     return () => window.removeEventListener(PAYWALL_EVENT, onOpen);
   }, []);
 
+  // each new view starts at the top of the sheet
+  useEffect(() => {
+    ref.current?.scrollTo({ top: 0 });
+  }, [view]);
+
   const close = () => ref.current?.close();
   const copy = reason ? PAYWALL_COPY[reason] : null;
-  const sub = plan?.subscription && ["active", "trialing", "past_due"].includes(plan.subscription.status) ? plan.subscription : null;
-  const current = PLANS.find((p) => p.id === sub?.plan);
-  const ads = reason === "no_ads";
-  // ads need Growth+, everything else starts on Starter. Show two plans, the first one recommended.
-  const shown = PLANS.filter((p) => p.priceUsd > 0 && (ads ? p.ads : true) && (!current || p.priceUsd > current.priceUsd)).slice(0, 2);
-  const chosen = PACKS.find((p) => p.id === pack) ?? PACKS[0];
+  const sub = me?.subscription && ["active", "trialing", "past_due"].includes(me.subscription.status) ? me.subscription : null;
+  const current = PLANS.find((p) => p.id === sub?.plan && p.priceUsd > 0) ?? null;
+  const bigPlan = plan(big);
+  const cards: Plan[] = [plan("free"), plan("starter"), plan("growth"), bigPlan];
+
+  // the button at the bottom of each card
+  function action(p: Plan, hot: boolean) {
+    const cls = `btn h-12 w-full rounded-full ${hot ? "ps-white" : ""}`;
+    if (p.priceUsd === 0) {
+      if (!current) return <span className={`${cls} btn-secondary cursor-default opacity-70`}>Current plan</span>;
+      return <ManageBilling className={`${cls} btn-secondary`} label="Downgrade" />;
+    }
+    if (current?.id === p.id) return <span className={`${cls} btn-secondary cursor-default opacity-70`}>Current plan</span>;
+    if (!payments) return <span className={`${cls} btn-secondary cursor-default opacity-70`}>Coming soon</span>;
+    if (current) return <SwitchPlanButton planId={p.id} planName={p.name} price={p.priceUsd} upgrade={p.priceUsd > current.priceUsd} />;
+    return <BuyButton planId={p.id as PaidPlanId} label="Upgrade" primary={!hot} back={back} className="w-full" />;
+  }
 
   return (
     <dialog
@@ -59,10 +92,21 @@ export default function PaywallSheet({ payments }: { payments: boolean }) {
         <div className="paysheet-body">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="t-label">{copy.label}</p>
+              {view === "credits" ? (
+                <button type="button" onClick={() => setView("plans")} className="btn btn-text -ml-3 h-10 text-sm">
+                  ← All plans
+                </button>
+              ) : (
+                <p className="t-label">{copy.label}</p>
+              )}
               <h2 id="paysheet-title" className="mt-1 text-2xl font-bold tracking-tight sm:text-3xl">
-                {copy.title}
+                {view === "credits" ? "Need more Crawlers?" : copy.title}
               </h2>
+              <p className="mt-1.5 max-w-2xl text-sm text-muted">
+                {view === "credits"
+                  ? "Pay once for one analysis. No subscription, the Crawlers never expire, and they're used after your monthly ones. Ad Analysis needs Growth or higher."
+                  : copy.line}
+              </p>
             </div>
             <button type="button" onClick={close} className="paysheet-x" aria-label="Close">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
@@ -70,88 +114,122 @@ export default function PaywallSheet({ payments }: { payments: boolean }) {
               </svg>
             </button>
           </div>
-          <p className="mt-2 text-sm text-muted">{copy.line}</p>
 
-          {!payments ? (
-            <div className="mt-6 rounded-2xl border border-line p-5">
-              <p className="font-semibold">Payments open on launch day.</p>
-              <p className="mt-1 text-sm text-muted">You&apos;ll be able to pick a plan or pay for one analysis right here. Until then, have a look at what each plan includes.</p>
-              <Link href="/pricing" className="btn btn-primary mt-4 h-11 px-5" onClick={close}>
-                See plans
-              </Link>
-            </div>
-          ) : (
+          {view === "plans" ? (
             <>
-              {/* monthly plans */}
-              {shown.length > 0 && (
-                <div className={`mt-6 grid gap-3 ${shown.length > 1 ? "sm:grid-cols-2" : ""}`}>
-                  {shown.map((p, k) => (
-                    <section key={p.id} className={`paysheet-card ${k === 0 ? "is-rec" : ""}`} aria-labelledby={`ps-${p.id}`}>
-                      <div className="flex items-baseline justify-between gap-2">
-                        <p id={`ps-${p.id}`} className="font-semibold">
-                          {p.name}
-                        </p>
-                        {k === 0 && <span className="paysheet-tag">{current ? "Next step up" : "Recommended"}</span>}
-                      </div>
-                      <p className="mt-2 flex items-baseline gap-1">
-                        <span className="text-3xl font-bold tracking-tight">${p.priceUsd}</span>
-                        <span className="text-sm text-muted">/ month</span>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                {cards.map((p) => {
+                  const hot = p.id === bigPlan.id;
+                  const muted = reason === "no_ads" && p.priceUsd > 0 && !p.ads;
+                  const feats = (p.priceUsd === 0 ? p.features.slice(1, 4) : p.features.slice(0, 5)) as Plan["features"];
+                  return (
+                    <section key={hot ? "big" : p.id} className={`ps-card ${hot ? "ps-hot" : ""} ${muted ? "ps-muted" : ""}`} aria-labelledby={`ps-${p.id}`}>
+                      <h3 id={`ps-${p.id}`} className="text-2xl font-bold tracking-tight">
+                        {p.name}
+                      </h3>
+                      <p className="ps-sub mt-1 text-sm">{p.title}.</p>
+                      <p className="mt-4 flex items-baseline gap-0.5">
+                        <span className="text-4xl font-bold tracking-tight">${p.priceUsd}</span>
+                        <span className="ps-sub text-base">{p.priceUsd ? "/mo" : ""}</span>
                       </p>
-                      <ul className="mt-3 space-y-1.5 text-sm text-muted">
-                        <li>{n(p.customers)} Crawlers every month</li>
-                        <li>{p.ads ? "Websites, apps, ideas and ads" : "Websites, apps and ideas"}</li>
-                        <li>Full reports, fixes and re-tests</li>
-                      </ul>
-                      <div className="mt-4">
-                        {current ? (
-                          <SwitchPlanButton planId={p.id} planName={p.name} price={p.priceUsd} upgrade />
-                        ) : (
-                          <BuyButton planId={p.id as PaidPlanId} label={`Get ${p.name}`} primary={k === 0} back={back} />
-                        )}
-                      </div>
-                    </section>
-                  ))}
-                </div>
-              )}
 
-              {/* pay once (not for ad tests: one-time analyses don't include Ad Analysis) */}
-              {!ads && (
-                <section className="paysheet-card mt-3" aria-labelledby="ps-once">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                      <p id="ps-once" className="font-semibold">
-                        Or pay once for one analysis
-                      </p>
-                      <p className="mt-1 text-sm text-muted">No subscription. The Crawlers never expire{reason === "locked" ? ", and it unlocks this report too" : ""}.</p>
-                      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="How many customers">
-                        {PACKS.map((p) => (
-                          <button key={p.id} type="button" className="chip" aria-pressed={pack === p.id} onClick={() => setPack(p.id)}>
-                            {n(p.crawlers)} · ${p.priceUsd}
-                          </button>
+                      {hot ? (
+                        <>
+                          <p className="ps-sub mt-5 text-[11px] font-semibold uppercase tracking-[0.12em]">Crawlers</p>
+                          <div className="ps-seg mt-2" role="radiogroup" aria-label="Crawlers per month">
+                            {BIG.map((b) => (
+                              <button key={b.id} type="button" role="radio" aria-checked={big === b.id} onClick={() => setBig(b.id as "pro" | "agency")}>
+                                {short(b.customers)}
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      ) : (
+                        <p className="ps-sub mt-5 text-[11px] font-semibold uppercase tracking-[0.12em]">{p.priceUsd ? "Includes" : "Try it"}</p>
+                      )}
+
+                      <ul className="mt-3 space-y-2 text-sm">
+                        <li className="flex gap-2">
+                          <Check />
+                          <span>
+                            <b>{n(p.customers)} Crawlers</b> {p.priceUsd ? "/ month" : "once"}
+                          </span>
+                        </li>
+                        {p.includes && (
+                          <li className="flex gap-2">
+                            <Check />
+                            <span>{p.includes.replace(", plus:", "")}</span>
+                          </li>
+                        )}
+                        {feats.map((f) => (
+                          <li key={f.text} className="flex gap-2">
+                            <Check soon={f.soon} />
+                            <span className={f.soon ? "opacity-60" : ""}>
+                              {f.text}
+                              {f.soon && <span className="ps-soon">Soon</span>}
+                            </span>
+                          </li>
                         ))}
-                      </div>
-                    </div>
-                    <BuyButton packId={chosen.id} label={`Pay $${chosen.priceUsd}`} back={back} className="sm:w-40" />
+                        {p.missing && <li className="ps-sub pl-6 text-xs">{p.missing}</li>}
+                      </ul>
+                      <div className="mt-auto pt-6">{action(p, hot)}</div>
+                    </section>
+                  );
+                })}
+              </div>
+
+              {/* step 2: more Crawlers without a bigger plan */}
+              <button type="button" onClick={() => setView("credits")} className="ps-more mt-3">
+                <span>
+                  <b>Need more Crawlers?</b> Pay once for one analysis, from ${PACKS[0].priceUsd}. No subscription.
+                </span>
+                <span aria-hidden>→</span>
+              </button>
+            </>
+          ) : (
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {PACKS.map((pk, k) => (
+                <section key={pk.id} className={`ps-card ${k === 1 ? "ps-pick" : ""}`} aria-labelledby={`pk-${pk.id}`}>
+                  <h3 id={`pk-${pk.id}`} className="text-2xl font-bold tracking-tight">
+                    {n(pk.crawlers)} Crawlers
+                  </h3>
+                  <p className="ps-sub mt-1 text-sm">One analysis, up to {n(pk.crawlers)} simulated customers.</p>
+                  <p className="mt-4 text-4xl font-bold tracking-tight">${pk.priceUsd}</p>
+                  <p className="ps-sub mt-1 text-xs">${((pk.priceUsd / pk.crawlers) * 100).toFixed(2)} per 100 · one time</p>
+                  <ul className="mt-5 space-y-2 text-sm">
+                    <li className="flex gap-2">
+                      <Check /> Never expire
+                    </li>
+                    <li className="flex gap-2">
+                      <Check /> Full report and fixes
+                    </li>
+                    <li className="flex gap-2">
+                      <Check /> {reason === "locked" ? "Unlocks this report too" : "Refunded if the test fails"}
+                    </li>
+                  </ul>
+                  <div className="mt-auto pt-6">
+                    {payments ? (
+                      <BuyButton packId={pk.id} label={`Pay $${pk.priceUsd}`} primary={k === 1} back={back} />
+                    ) : (
+                      <span className="btn btn-secondary h-12 w-full cursor-default rounded-full opacity-70">Coming soon</span>
+                    )}
                   </div>
                 </section>
-              )}
-            </>
+              ))}
+            </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm">
-            <Link href="/pricing" className="underline underline-offset-4" onClick={close}>
-              Compare all plans
+          <p className="mt-6 text-center text-xs text-muted">
+            Monthly plans renew until you cancel, and Crawlers reset each month from your first payment. Card details are typed on Stripe&apos;s secure page.
+            Simulated customers show buying intent, not real sales. Need a custom plan?{" "}
+            <Link href="/pricing#custom" className="underline underline-offset-2" onClick={close}>
+              Contact us
+            </Link>{" "}
+            ·{" "}
+            <Link href="/pricing" className="underline underline-offset-2" onClick={close}>
+              Compare everything
             </Link>
-            <button type="button" onClick={close} className="btn btn-ghost h-11 px-4 text-sm">
-              Not now
-            </button>
-          </div>
-          {payments && (
-            <p className="mt-3 text-xs text-faint">
-              Monthly plans renew until you cancel (cancel any time from your dashboard). Card details are typed on Stripe&apos;s secure page. Simulated customers show
-              buying intent, not real sales.
-            </p>
-          )}
+          </p>
         </div>
       )}
     </dialog>

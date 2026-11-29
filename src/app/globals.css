@@ -3947,3 +3947,86 @@ html .paysheet:focus-visible {
   .about-q { animation: none; }
 }
 html[data-calm] .about-q { animation: none; }
+
+/* ---------- v35 PLANS SHEET: all plans side by side (PaywallSheet.tsx) ----------
+   The biggest plan is highlighted in deep moss (no orange, founder's rule) with a Crawler picker. */
+@media (min-width: 640px) {
+  .paysheet { width: min(78rem, calc(100vw - 2rem)); }
+}
+/* phones and tablets (no 4 columns): the highlighted plan comes first */
+@media (max-width: 1279px) {
+  .ps-hot { order: -1; }
+}
+.ps-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgb(0 0 0 / 0.09);
+  border-radius: 20px;
+  padding: 1.4rem 1.35rem;
+  background: rgb(0 0 0 / 0.018);
+}
+.ps-sub { color: var(--muted, #555); }
+.ps-soon {
+  margin-left: 0.4rem;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.06);
+  padding: 0.05rem 0.45rem;
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: 1px;
+}
+.ps-muted { opacity: 0.55; }
+.ps-pick { border: 2px solid #000; background: #fff; }
+.ps-hot {
+  border: 0;
+  color: #fff;
+  background:
+    radial-gradient(120% 70% at 85% 0%, rgb(185 214 166 / 0.28), transparent 60%),
+    linear-gradient(160deg, #3f6b3a 0%, #273420 70%, #1a2416 100%);
+  box-shadow: 0 24px 50px -22px rgb(39 52 32 / 0.65);
+}
+.ps-hot .ps-sub { color: rgb(255 255 255 / 0.72); }
+.ps-hot .ps-soon { background: rgb(255 255 255 / 0.16); }
+.ps-hot .btn {
+  background: #fff !important;
+  color: #000 !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px -6px rgb(0 0 0 / 0.4) !important;
+}
+.ps-hot .btn:hover { background: #f1f4ee !important; }
+.ps-hot .text-muted { color: rgb(255 255 255 / 0.78); }
+.ps-hot h3, .ps-hot .text-4xl, .ps-hot li { color: #fff; }
+.ps-seg {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  padding: 4px;
+}
+.ps-seg button {
+  min-height: 40px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgb(255 255 255 / 0.7);
+  transition: background 200ms, color 200ms;
+}
+.ps-seg button[aria-checked="true"] { background: #fff; color: #273420; }
+.ps-more {
+  display: flex;
+  width: 100%;
+  min-height: 56px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid rgb(0 0 0 / 0.09);
+  border-radius: 18px;
+  padding: 0.9rem 1.25rem;
+  text-align: left;
+  font-size: 14px;
+  transition: background 200ms, border-color 200ms;
+}
+.ps-more:hover { background: rgb(0 0 0 / 0.03); border-color: rgb(0 0 0 / 0.2); }
+.ps-more b { margin-right: 0.35rem; }
