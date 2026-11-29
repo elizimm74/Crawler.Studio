@@ -11,6 +11,7 @@ import Link from "next/link";
 import PhoneMenu from "@/components/PhoneMenu";
 import FirstTouch from "@/components/FirstTouch";
 import PaywallSheet from "@/components/PaywallSheet";
+import TestingStatus from "@/components/TestingStatus";
 import { stripeEnabled } from "@/lib/stripe";
 import "./globals.css";
 import { APP_NAME, SITE_URL } from "@/lib/config";
@@ -178,6 +179,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </footer>
         {/* the in-flow plans sheet (opens when a report is locked or a test needs a plan) */}
         {(user || !AUTH_ENABLED) && <PaywallSheet payments={stripeEnabled()} />}
+        {/* "testing is paused" banner when the worker's AI key is rejected / the worker is down */}
+        {user && <TestingStatus />}
       </body>
     </html>
   );

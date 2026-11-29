@@ -1,6 +1,7 @@
 // POST /api/tests { crawlId, audience, profile, explore?, credentials?, ownsProduct? } -> { testId }
 // Checks the input, encrypts any test-account login, then start_test()
 // checks your plan's limit and queues the job, all in one transaction.
+import { blockIfPaused } from "@/lib/aiStatus";
 import { NextResponse } from "next/server";
 import { requireUser, jsonError } from "@/lib/supabase/api";
 import { encryptJson } from "@/lib/crypto";
@@ -20,6 +21,9 @@ const sizeOf = (n: unknown) => ((TEST_SIZES as readonly number[]).includes(Numbe
 export async function POST(req: Request) {
   const auth = await requireUser();
   if (auth.error) return auth.error;
+  // the AI key is rejected / the test machine is down: say so now instead of failing later
+  const paused = await blockIfPaused(auth.supabase);
+  if (paused) return paused;
   const body = (await req.json().catch(() => null)) as {
     crawlId?: string;
     audience?: Audience;

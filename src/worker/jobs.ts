@@ -1,5 +1,6 @@
 // The two kinds of work the worker does. Each takes a claimed job, does the
 // slow part, and saves the result to the database.
+import { isKeyError, reportKeyError } from "./health";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { crawlSite, BlockedError, MissingPageError, SlowSiteError } from "../lib/crawl";
 import { publicUrlProblem } from "../lib/netguard";
@@ -85,7 +86,7 @@ export async function analyzeJob(job: Job, ctx: Ctx) {
     logRunCost(`analyze ${crawl.id}`, [...crawl.costs, cost]);
     data = { crawl, profile, audience };
   } catch (err) {
-    data = { crawl, profile: EMPTY_PROFILE, audience: null, suggestError: (err as Error).message };
+    data = { crawl, profile: EMPTY_PROFILE, audience: null, suggestError: await noteAiError(ctx, (err as Error).message) };
   }
   const { error: saveError } = await ctx.db
     .from("crawls")
@@ -113,7 +114,7 @@ async function analyzeIdeaJob(job: Job, ctx: Ctx, input: unknown) {
       crawl,
       profile: { ...EMPTY_PROFILE, productType: "idea", whatItIs: idea.pitch.slice(0, 300), whoItsFor: idea.who, prices: idea.price ? [idea.price] : [] },
       audience: null,
-      suggestError: (err as Error).message,
+      suggestError: await noteAiError(ctx, (err as Error).message),
       input: { kind: "idea", ...idea },
     };
   }
@@ -142,7 +143,7 @@ async function analyzeAppJob(job: Job, ctx: Ctx, input: AppInput) {
       paywallB: null,
       profile: { ...EMPTY_PROFILE, goal: "start a free trial" },
       audience: null,
-      suggestError: (err as Error).message,
+      suggestError: await noteAiError(ctx, (err as Error).message),
     };
   }
   const { error } = await ctx.db.from("crawls").update({ status: "done", data: stripCosts(data), updated_at: now() }).eq("id", job.ref_id);
@@ -213,7 +214,7 @@ export async function runJob(job: Job, ctx: Ctx) {
     .update({
       status: run.status,
       stage: run.stage,
-      error: run.error ? "Something went wrong on our side while running this test. It didn't use up your plan; please try again." : null,
+      error: run.error ? await userError(ctx, run.error) : null,
       score: run.stats?.buy ?? null,
       total: run.stats?.total ?? run.personas.length,
       cost_usd: run.totalCostUsd ?? null,
@@ -267,7 +268,7 @@ async function runAppJob(job: Job, ctx: Ctx, crawlId: string, settings: TestSett
     .update({
       status: run.status,
       stage: run.stage,
-      error: run.error ? "Something went wrong on our side while running this test. It didn't use up your plan; please try again." : null,
+      error: run.error ? await userError(ctx, run.error) : null,
       score: middle,
       total: run.stats?.perSample ?? settings.count ?? 100,
       cost_usd: run.totalCostUsd ?? null,
@@ -299,7 +300,7 @@ async function analyzeVideoJob(job: Job, ctx: Ctx, input: VideoInput) {
       productFirstSeen: -1,
       profile: { ...EMPTY_PROFILE, goal: "sign up" },
       audience: null,
-      suggestError: (err as Error).message,
+      suggestError: await noteAiError(ctx, (err as Error).message),
     };
   }
   const { error } = await ctx.db.from("crawls").update({ status: "done", data: stripCosts(data), updated_at: now() }).eq("id", job.ref_id);
@@ -346,7 +347,7 @@ async function runVideoJob(job: Job, ctx: Ctx, crawlId: string, settings: TestSe
     .update({
       status: run.status,
       stage: run.stage,
-      error: run.error ? "Something went wrong on our side while running this test. It didn't use up your plan; please try again." : null,
+      error: run.error ? await userError(ctx, run.error) : null,
       score,
       total: perSample,
       cost_usd: run.totalCostUsd ?? null,
@@ -362,6 +363,21 @@ async function runVideoJob(job: Job, ctx: Ctx, crawlId: string, settings: TestSe
 // When a job can't be finished: tell the user on their crawl / test.
 // Messages written for users (like "Couldn't open that site...") are kept;
 // anything technical is replaced with a friendly one.
+// What the founder's customer sees when a test fails. A rejected AI key is OUR problem: say so plainly,
+// and flag it straight away in the worker status so the website pauses new tests (health.ts).
+async function userError(ctx: Ctx, technical: string): Promise<string> {
+  if (isKeyError(technical)) {
+    await reportKeyError(ctx.db, ctx.log, technical);
+    return "Our AI service is down on our side right now, so this test couldn't run. It didn't use up your plan. We've been alerted; please try again a bit later.";
+  }
+  return "Something went wrong on our side while running this test. It didn't use up your plan; please try again.";
+}
+// Same check for the analysis step (the auto-fill); the message itself is kept for the wizard.
+async function noteAiError(ctx: Ctx, technical: string): Promise<string> {
+  if (isKeyError(technical)) await reportKeyError(ctx.db, ctx.log, technical);
+  return technical;
+}
+
 export async function markFailed(job: Job, ctx: Ctx, message: string) {
   const table = job.kind === "run" ? "tests" : "crawls";
   const friendly = /^Couldn't open that site/.test(message)

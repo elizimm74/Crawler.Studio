@@ -4,7 +4,7 @@
 //
 //   npm run worker:dev      (on your computer, reads .env.local)
 //   npm run worker          (in production, e.g. the Docker image)
-import { anthropic, apiKeyHint } from "../lib/ai";
+import { apiKeyHint } from "../lib/ai";
 import os from "os";
 import { checkWorkerEnv } from "../lib/env";
 import { supabaseAdmin } from "../lib/supabase/admin";
@@ -12,6 +12,7 @@ import { SupabaseBlobStore } from "../lib/blobs";
 import { analyzeJob, markFailed, runJob, type Ctx, type Job } from "./jobs";
 import { startPulse } from "./pulse";
 import { calibrateJob } from "./calibrate";
+import { startHealth } from "./health";
 
 const HEARTBEAT_MS = 30_000;
 const { concurrency, pollMs } = checkWorkerEnv();
@@ -107,11 +108,8 @@ for (const signal of ["SIGTERM", "SIGINT"] as const) {
 }
 
 ctx.log("worker started", { concurrency, pollMs, anthropicKey: apiKeyHint() });
-// Check the Anthropic key once at start (a free call, no AI tokens used), so a wrong key shows up
-// in the Railway logs right away instead of as a failed test.
-anthropic.models
-  .list({ limit: 1 })
-  .then(() => ctx.log("anthropic key OK"))
-  .catch((err: Error) => ctx.log("ANTHROPIC KEY REJECTED: paste a new key into ANTHROPIC_API_KEY and redeploy", { key: apiKeyHint(), error: err.message.slice(0, 200) }));
+// Check the Anthropic key now and every 10 minutes (a free call, no AI tokens used) and save the result
+// in the database (ops_state "worker"), so the website can pause testing instead of failing tests.
+startHealth(db, ctx.log);
 startPulse(db, ctx.log); // Slack alerts + daily report for the founder (only if SLACK_WEBHOOK_URL is set)
 for (let i = 0; i < concurrency; i++) void slot();

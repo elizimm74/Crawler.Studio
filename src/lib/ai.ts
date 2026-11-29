@@ -17,6 +17,12 @@ export const anthropic = new Anthropic({ apiKey: KEY ?? null });
 
 // A SAFE hint of which key is loaded (never the key itself): "sk-ant-api03-…AbCd (108 chars)".
 // The Anthropic Console shows the same start and last characters, so the founder can compare.
+// Safe facts about the key for the worker's status row (never the key itself).
+export function aiKeyFacts(): { present: boolean; length: number; last4: string; looksLikeKey: boolean } {
+  if (!KEY) return { present: false, length: 0, last4: "", looksLikeKey: false };
+  return { present: true, length: KEY.length, last4: KEY.slice(-4), looksLikeKey: KEY.startsWith("sk-ant-") };
+}
+
 export function apiKeyHint(): string {
   if (!KEY) return "missing";
   const looksRight = KEY.startsWith("sk-ant-");
