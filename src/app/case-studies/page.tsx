@@ -22,15 +22,18 @@ export default function CaseStudies() {
               <div className="cs-card-photo">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.photo} alt={c.photoAlt} loading="lazy" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={c.icon} alt="" aria-hidden className="cs-card-icon" />
+                {c.icon && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.icon} alt="" aria-hidden className="cs-card-icon" />
+                )}
               </div>
               <div className="p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.14em] text-faint">
                   {c.product} · {c.kind}
                 </p>
                 <h2 className="mt-2 text-xl font-semibold tracking-tight">
-                  {c.founder}, {c.age}
+                  {c.founder}
+                  {c.age ? `, ${c.age}` : ""}
                 </h2>
                 <p className="mt-2 text-sm text-muted">{c.summary}</p>
                 <p className="mt-4 text-sm font-medium underline-offset-4 group-hover:underline">Read the case study →</p>

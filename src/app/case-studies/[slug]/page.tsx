@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const c = findCaseStudy((await params).slug);
   if (!c) return { title: "Case study" };
   return {
-    title: `${c.product}: ${c.founder}, ${c.age}`,
+    title: `${c.product}: ${c.founder}${c.age ? `, ${c.age}` : ""}`,
     description: c.summary,
     alternates: { canonical: `/case-studies/${c.slug}` },
   };
@@ -37,16 +37,18 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         <div className="cs-photo">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={c.photo} alt={c.photoAlt} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.icon} alt={c.iconAlt} className="cs-icon" />
+          {c.icon && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={c.icon} alt={c.iconAlt ?? ""} className="cs-icon" />
+          )}
         </div>
         <div>
           <p className="eyebrow14">Founder case study · {c.kind}</p>
           <h1 className="h2-14 mt-4">
-            {c.founder} built {c.product} at {c.age}.
+            {c.founder} built {c.product}{c.age ? ` at ${c.age}` : ""}.
           </h1>
           <p className="mt-5 max-w-lg text-lg text-muted">{c.summary}</p>
-          <dl className="mt-8 grid grid-cols-3 gap-3">
+          <dl className={`mt-8 grid gap-3 ${c.stats.length >= 3 ? "grid-cols-3" : "max-w-xs grid-cols-1"}`}>
             {c.stats.map((s) => (
               <div key={s.label} className="cs-stat">
                 <dt className="sr-only">{s.label}</dt>
@@ -140,14 +142,16 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
                 Full results coming soon.
               </h2>
               <p className="mt-3 text-muted">
-                {first} tested {c.product} with Crawler. We&apos;re writing up what the simulated customers said, what he changed and what happened next. Nothing here will be made up.
+                {c.plan.some((st) => st.status === "done")
+                  ? `${first} tested ${c.product} with Crawler. We're writing up what the simulated customers said, what changed and what happened next. Nothing here will be made up.`
+                  : `${first}'s Crawler test is up next. Once it runs and ${first} has checked the findings, they go here. Nothing here will be made up.`}
               </p>
             </>
           )}
         </section>
 
         <section className="cs-cta">
-          <h2 className="text-2xl font-semibold tracking-tight">Test your app like {first}.</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">Test your product like {first}.</h2>
           <p className="mt-2 text-muted">Your first simulation is free. No credit card.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/onboarding" className="btn btn-primary h-12 px-6">
@@ -162,15 +166,17 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         <section aria-label="Share this story">
           <p className="text-sm font-semibold">Share {first}&apos;s story</p>
           <div className="mt-3">
-            <SendBar url={`${SITE_URL}/case-studies/${c.slug}`} text={`${c.founder}${c.x ? ` (@${c.x})` : ""} built ${c.product} at ${c.age}. Read his story on Crawler:`} subject={`${c.founder} built ${c.product} at ${c.age}`} />
+            <SendBar url={`${SITE_URL}/case-studies/${c.slug}`} text={`${c.founder}${c.x ? ` (@${c.x})` : ""} built ${c.product}${c.age ? ` at ${c.age}` : ""}. Read the story on Crawler:`} subject={`${c.founder} built ${c.product}`} />
           </div>
         </section>
         </div>
 
         <aside className="cs-glance lg:sticky lg:top-28 lg:self-start" aria-label="At a glance">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">At a glance</p>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={c.icon} alt="" aria-hidden className="mt-4 h-14 w-14 rounded-2xl" />
+          {c.icon && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={c.icon} alt="" aria-hidden className="mt-4 h-14 w-14 rounded-2xl" />
+          )}
           <dl className="mt-4 divide-y divide-[rgb(0_0_0/0.08)] text-sm">
             {c.glance.map((g) => (
               <div key={g.label} className="py-2.5">

@@ -36,15 +36,20 @@ export default function HomeHero({ launch, starter }: { launch: LaunchState; sta
   };
 
   return (
+    <div className="hero41 bleed-full">
+      {/* v41 "film": the opening title card. Our astronaut photo in black and white, scanlines, vignette */}
+      <div className="film-photo" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/hero/astronaut-wide.webp" alt="" fetchPriority="high" />
+      </div>
     <section className="hero40 home-wide" aria-labelledby="hero-title">
       <LaunchBanner state={launch} short className="h40-pill" />
-      <h1 id="hero-title" className="h40-title">
-        What happens after <br className="hidden sm:inline" />
-        you launch?
+      <h1 id="hero-title" className="h40-title h41-title mono-glow">
+        Will your startup actually make money?<span className="cursor" aria-hidden />
       </h1>
-      <p className="h40-lead">
-        Send simulated customers through your site. See who would buy,
-        <br className="hidden md:inline" /> where they hesitate, and what to fix first.
+      <p className="h40-lead subtitle">
+        Find out before you launch. Simulated customers try your site and tell you
+        <br className="hidden md:inline" /> who would pay, what stops the rest, and what to fix first.
       </p>
 
       {/* the product's own input, front and centre */}
@@ -116,5 +121,6 @@ export default function HomeHero({ launch, starter }: { launch: LaunchState; sta
         </Link>
       </div>
     </section>
+    </div>
   );
 }
