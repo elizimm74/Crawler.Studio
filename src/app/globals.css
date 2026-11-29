@@ -4079,3 +4079,29 @@ html[data-calm] .about-q { animation: none; }
 }
 .status-banner[data-state="offline"] { background: #eef4ec; border-color: rgb(63 107 58 / 0.4); color: #1d2a18; }
 @media print { .status-banner { display: none; } }
+
+/* ---------- v38 NOTHING CUT OFF (2026-11-29, founder: "some things are cut off, some icons") ----------
+   Phones: tab rows WRAP onto a second line instead of side-scrolling with half-cut words
+   ("Custo…", "Fixe…"). Small phones: the crowd-model switch wraps too. */
+@media (max-width: 639px) {
+  .rl-tabs { flex-wrap: wrap; overflow-x: visible; }
+  .report .rnav, .rnav { flex-wrap: wrap; justify-content: center; overflow-x: visible; border-radius: 22px !important; }
+  .seg { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+  .seg > * { min-width: 0; }
+}
+/* the dashboard menu's own scroll area: no scrollbar line, the pinned footer stays visible */
+.rail-scroll { scrollbar-width: none; }
+.rail-scroll::-webkit-scrollbar { display: none; }
+/* v38: the selected item is a plain pill (the old left "accent stripe" drew a dark sliver on it) */
+.dash-app .dash-active, .dash-app .dash-pill { box-shadow: none !important; }
+.dash-app .fl-rail .dash-pill { height: 40px; }
+/* a soft fade at the bottom of the menu's scroll area = "there's more below" on short screens */
+.rail-scroll { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent); padding-bottom: 14px; }
+/* v38: short laptop screens: drop the menu's small extras so everything fits without scrolling
+   (payment warnings are never hidden: they don't carry .rail-extra) */
+@media (min-width: 1024px) and (max-height: 820px) {
+  .fl-rail .rail-label { display: none; }
+  .fl-rail .rail-label + * { margin-top: 0; }
+  .fl-rail nav[aria-label="Dashboard"] + .rail-label + * { margin-top: 1rem; }
+  .fl-rail .rail-extra { display: none; }
+}

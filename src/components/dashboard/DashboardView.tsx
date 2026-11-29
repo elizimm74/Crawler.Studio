@@ -47,7 +47,7 @@ const VIEWS = [
   ["playbook", "Playbook"],
 ] as const;
 type ViewId = (typeof VIEWS)[number][0];
-const VIEW_ICON: Record<ViewId, string> = { overview: "overview", tests: "chart", sites: "overview", fixes: "fix", minds: "minds", playbook: "playbook" };
+const VIEW_ICON: Record<ViewId, string> = { overview: "overview", tests: "chart", sites: "globe", fixes: "fix", minds: "minds", playbook: "playbook" };
 
 const date = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
 function ago(iso: string) {
@@ -268,23 +268,25 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
     <div className="dash dash-app -mt-12 sm:-mt-16 -mb-24 lg:relative lg:left-1/2 lg:w-screen lg:-translate-x-1/2">
       <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[272px_minmax(0,1fr)]">
         {/* ================= the rail: far left, full height, glass ================= */}
-        <aside className="fl-rail min-w-0 px-4 pt-4 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:px-4 lg:py-5">
+        <aside className="fl-rail min-w-0 px-4 pt-4 sm:px-6 lg:sticky lg:top-0 lg:h-dvh lg:px-4 lg:py-5">
           <div className="hidden h-full flex-col lg:flex">
-            <Link href="/?home=1" className="flex h-10 items-center gap-2 px-2 text-[15px] font-semibold tracking-tight" aria-label="Crawler home">
+            <Link href="/?home=1" className="flex h-10 shrink-0 items-center gap-2 px-2 text-[15px] font-semibold tracking-tight" aria-label="Crawler home">
               <span className="logo-tile is-small" aria-hidden><Mark size={24} /></span> crawler
             </Link>
 
-            <p className="fl-label mt-8 px-3">Workspace</p>
+            {/* the menu scrolls on short screens; the plan card + you + Sign out below stay pinned (never cut off) */}
+            <div className="rail-scroll -mx-1 mt-5 min-h-0 flex-1 overflow-y-auto px-1">
+            <p className="fl-label rail-label px-3">Workspace</p>
             <nav aria-label="Dashboard" className="relative mt-2">
-              {/* the pill that glides to the selected view (each item is 44px + 4px gap) */}
-              <span aria-hidden className="dash-pill" style={{ transform: `translateY(${idx * 48}px)` }} />
+              {/* the pill that glides to the selected view (each item is 40px + 4px gap) */}
+              <span aria-hidden className="dash-pill" style={{ transform: `translateY(${idx * 44}px)` }} />
               {VIEWS.map(([id, label]) => (
                 <button
                   key={id}
                   type="button"
                   onClick={() => pick(id)}
                   aria-current={view === id ? "page" : undefined}
-                  className={`relative z-10 mb-1 flex h-11 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${view === id ? "font-medium text-fg" : "text-muted hover:text-fg"}`}
+                  className={`relative z-10 mb-1 flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm transition-colors duration-150 ${view === id ? "font-medium text-fg" : "text-muted hover:text-fg"}`}
                 >
                   <Icon name={VIEW_ICON[id]} className="h-4 w-4" />
                   {label}
@@ -292,22 +294,17 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
               ))}
             </nav>
 
-            <p className="fl-label mt-8 px-3">Actions</p>
+            {/* (video/ad tests and the sample report are one tap away on the dashboard itself) */}
+            <p className="fl-label rail-label mt-5 px-3">Actions</p>
             <div className="mt-2 space-y-1">
               <Link href="/onboarding" className="dash-quick">
                 <Icon name="plus" className="h-4 w-4" /> New test <kbd className="ml-auto font-mono text-[10px] text-faint">N</kbd>
               </Link>
-              <Link href="/onboarding?kind=video" className="dash-quick">
-                <Icon name="play" className="h-4 w-4" /> Test a video or ad
-              </Link>
               <Link href="/pricing" className="dash-quick">
-                <Icon name="spark" className="h-4 w-4" /> Plans and usage
+                <Icon name="card" className="h-4 w-4" /> Plans and usage
               </Link>
               <Link href="/settings" className="dash-quick">
-                <Icon name="spark" className="h-4 w-4" /> Settings
-              </Link>
-              <Link href="/example" className="dash-quick">
-                <Icon name="chart" className="h-4 w-4" /> Sample report
+                <Icon name="gear" className="h-4 w-4" /> Settings
               </Link>
               {plan.unlimited && (
                 <Link href="/admin/insights" className="dash-quick">
@@ -316,8 +313,10 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
               )}
             </div>
 
-            <div className="mt-auto pt-8">
-              <div className="fl-panel p-4">
+            </div>
+
+            <div className="shrink-0 pt-3">
+              <div className="fl-panel p-3.5">
                 {plan.monthly && !plan.unlimited ? (
                   <>
                     <div className="flex items-baseline justify-between text-sm">
@@ -327,7 +326,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                     <div className="mt-3">
                       <Bar pct={(plan.monthly.used / Math.max(1, plan.monthly.allowance)) * 100} />
                     </div>
-                    {(plan.packs ?? 0) > 0 && <p className="mt-2 text-xs text-faint">+ {(plan.packs ?? 0).toLocaleString("en-US")} extra Crawlers (never expire)</p>}
+                    {(plan.packs ?? 0) > 0 && <p className="rail-extra mt-2 text-xs text-faint">+ {(plan.packs ?? 0).toLocaleString("en-US")} extra Crawlers (never expire)</p>}
                   </>
                 ) : (plan.packs ?? 0) > 0 && !plan.unlimited ? (
                   <div className="flex items-baseline justify-between text-sm">
@@ -347,11 +346,11 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                     )}
                   </>
                 )}
-                {subLine && <p className={`mt-3 text-xs ${subLine.warn ? "text-fg" : "text-faint"}`}>{subLine.text}</p>}
-                {plan.billing && <ManageBilling className="mt-2 text-xs text-faint underline underline-offset-2 transition-colors hover:text-fg" label="Card and invoices" />}
-                {plan.monthly && !plan.subscription?.cancelling && (
-                  <Link href="/settings#plan" className="mt-1 block text-xs text-faint underline underline-offset-2 transition-colors hover:text-fg">
-                    Cancel plan
+                {subLine && <p className={`mt-3 text-xs ${subLine.warn ? "text-fg" : "rail-extra text-faint"}`}>{subLine.text}</p>}
+                {/* ONE link keeps this card short; card, invoices and cancelling all live in Settings */}
+                {(plan.billing || plan.monthly) && (
+                  <Link href="/settings#plan" className="mt-2 block text-xs text-faint underline underline-offset-2 transition-colors hover:text-fg">
+                    Manage plan: card, invoices, cancel
                   </Link>
                 )}
                 {!plan.unlimited && plan.plan === "free" && !plan.billing && (
@@ -361,7 +360,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                 )}
               </div>
               {/* who's signed in + sign out (the site header is hidden on the dashboard) */}
-              <div className="mt-3 flex items-center gap-3 rounded-xl px-2 py-2">
+              <div className="mt-2 flex items-center gap-3 rounded-xl px-2 py-1.5">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-white">{initial}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{data.name}</span>
@@ -391,7 +390,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
               </form>
             </div>
           </div>
-          <nav aria-label="Dashboard views" className="-mx-4 mt-2 flex gap-1 overflow-x-auto px-4 pb-1 lg:hidden">
+          <nav aria-label="Dashboard views" className="mt-2 flex flex-wrap gap-1 pb-1 lg:hidden">
             {VIEWS.map(([id, label]) => (
               <button
                 key={id}
