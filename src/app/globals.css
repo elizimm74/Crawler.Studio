@@ -3844,3 +3844,94 @@ html[data-calm] .lab-snap { display: none; }
 .ph-actions .btn-secondary { background: rgb(255 255 255 / 0.1) !important; color: #ffffff !important; border: 1px solid rgb(255 255 255 / 0.28) !important; box-shadow: none !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .ph-actions .btn-secondary:hover { background: rgb(255 255 255 / 0.18) !important; }
 @media (max-width: 639px) { .ph-actions .btn { flex: 1 1 100%; } }
+
+/* ---------- v33 IN-FLOW PAYWALL SHEET (src/components/PaywallSheet.tsx) ----------
+   A native <dialog>: centered on big screens, a bottom sheet on phones. Same white glass as
+   the rest of the site; the recommended plan gets a black edge. */
+.paysheet {
+  width: min(44rem, calc(100vw - 2rem));
+  max-height: calc(100svh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.08);
+  border-radius: 24px;
+  background: #fff;
+  color: var(--fg, #000);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.35);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.paysheet::backdrop {
+  background: rgb(10 12 10 / 0.45);
+  backdrop-filter: blur(4px);
+}
+.paysheet[open] {
+  animation: paysheet-in 320ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+.paysheet[open]::backdrop {
+  animation: paysheet-fade 320ms ease-out;
+}
+@keyframes paysheet-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.985); }
+}
+@keyframes paysheet-fade {
+  from { opacity: 0; }
+}
+.paysheet-body {
+  padding: 1.5rem;
+}
+@media (min-width: 640px) {
+  .paysheet-body { padding: 2rem; }
+}
+.paysheet-x {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.05);
+}
+.paysheet-x:hover { background: rgb(0 0 0 / 0.1); }
+.paysheet-card {
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 18px;
+  padding: 1.1rem 1.2rem;
+  background: rgb(0 0 0 / 0.015);
+}
+.paysheet-card.is-rec {
+  border: 2px solid #000;
+  background: #fff;
+}
+.paysheet-tag {
+  border-radius: 999px;
+  background: #000;
+  color: #fff;
+  padding: 0.15rem 0.6rem;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+@media (max-width: 639px) {
+  .paysheet {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+    max-height: 92svh;
+  }
+  .paysheet[open] { animation-name: paysheet-up; }
+  @keyframes paysheet-up {
+    from { transform: translateY(40px); opacity: 0; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paysheet[open], .paysheet[open]::backdrop { animation: none; }
+}
+html[data-calm] .paysheet[open], html[data-calm] .paysheet[open]::backdrop { animation: none; }
+@media print { .paysheet { display: none; } }
+/* the dialog itself takes focus when it opens: no ring around the whole box (its buttons keep theirs) */
+html .paysheet:focus,
+html .paysheet:focus-visible {
+  outline: none !important;
+}

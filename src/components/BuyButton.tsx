@@ -8,16 +8,17 @@
 import { useState } from "react";
 import type { PackId, PaidPlanId } from "@/lib/plans";
 
-type Props = { label: string; primary?: boolean; planId?: PaidPlanId; packId?: PackId; className?: string };
+// back: the page to return to after paying (the in-flow paywall), else the dashboard.
+type Props = { label: string; primary?: boolean; planId?: PaidPlanId; packId?: PackId; className?: string; back?: string };
 
-export default function BuyButton({ planId, packId, label, primary, className = "" }: Props) {
+export default function BuyButton({ planId, packId, label, primary, className = "", back }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   async function buy() {
     setBusy(true);
     setError(null);
     try {
-      const body = packId ? { packId } : { planId };
+      const body = { ...(packId ? { packId } : { planId }), ...(back ? { back } : {}) };
       const res = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const data = await res.json();
       if (!res.ok || !data.url) throw new Error(data.error || "Something went wrong.");

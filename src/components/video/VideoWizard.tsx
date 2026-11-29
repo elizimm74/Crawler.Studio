@@ -7,6 +7,7 @@
 // The video NEVER leaves the browser: we pull ~12 still frames out of it here (a hidden <video> +
 // a canvas), shrink them to JPEGs and upload only those. The AI can't watch video or hear sound.
 import { useMemo, useRef, useState } from "react";
+import { paywallFrom } from "@/lib/paywall";
 import { useRouter, useSearchParams } from "next/navigation";
 import AudiencePicker from "@/components/AudiencePicker";
 import Working from "@/components/Working";
@@ -107,6 +108,7 @@ export default function VideoWizard() {
         body: JSON.stringify({ batch, frames: names, times: frames.map((f) => f.t), duration: Math.round(duration * 10) / 10, platform }),
       });
       const started = await res.json();
+      if (paywallFrom(res.status, started)) return; // no test left / plan needed: the plans sheet opens instead
       if (!res.ok) throw new Error(started.error);
       const d = await waitForCrawl(started.crawlId);
       setCrawlId(started.crawlId);
@@ -178,6 +180,10 @@ export default function VideoWizard() {
         }),
       });
       const data = await res.json();
+      if (paywallFrom(res.status, data)) {
+        setBusy(null); // the plans sheet opens; they can buy and come straight back here
+        return;
+      }
       if (!res.ok) throw new Error(data.error);
       router.push(`/run/${data.testId}`);
     } catch (err) {

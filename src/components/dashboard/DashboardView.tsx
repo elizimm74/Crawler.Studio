@@ -22,6 +22,7 @@
 // Every number is counted from your own tests (src/lib/dashboard.ts). Empty states say so.
 // Press "N" anywhere (outside a text box) to start a new test.
 import GitHubPanel from "./GitHubPanel";
+import { openPaywall, type PaywallReason } from "@/lib/paywall";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -32,7 +33,7 @@ import RevenuePanel, { useRevenue } from "./RevenuePanel";
 import { Bar, Icon, TrendChart } from "./viz";
 import { money } from "@/lib/revenue";
 import { PLAYS } from "@/lib/playbook";
-import { subscriptionLine, summarize, type Analysis, type DashboardData } from "@/lib/dashboard";
+import { subscriptionLine, summarize, type Analysis, type DashboardData, type PlanData } from "@/lib/dashboard";
 import ManageBilling from "@/components/ManageBilling";
 import Mark from "@/components/Mark";
 import { PLANS, findPack, planName } from "@/lib/plans";
@@ -127,10 +128,22 @@ function Thumb({ a, size = "h-11 w-11" }: { a: Analysis; size?: string }) {
 }
 
 // ONE recommended action, worked out from the person's real tests and plan (never invented).
-type Step = { title: string; body: string; href: string; cta: string };
+type Step = { title: string; body: string; href: string; cta: string; paywall?: PaywallReason };
+
+// No test left to run (free test used, no plan, no paid Crawlers): new tests open the plans sheet.
+const outOfTests = (p: PlanData | undefined) => Boolean(p && !p.unlimited && !p.monthly && !((p.packs ?? 0) > 0) && p.left <= 0);
 function nextStep(d: DashboardData, latest: Analysis | undefined, running: Analysis[]): Step {
   if (running.length) return { title: "Your test is running", body: `${running[0].label} is being tested right now. Open it to watch the simulated customers come in.`, href: `/run/${running[0].id}`, cta: "Watch it run" };
   if (!latest) return { title: "Run your first test", body: "Paste a link, or add app screenshots or a video. Simulated customers tell you who would buy and why the rest leave.", href: "/onboarding", cta: "Start free test" };
+  // the free trial is done and nothing's been paid: the next step is unlocking that report
+  if (outOfTests(d.plan) && !d.plan.paid)
+    return {
+      title: "Your full report is waiting",
+      body: `You've seen the score for ${latest.label}. Unlock every fix, every simulated customer and the fix prompt, then keep testing your changes.`,
+      href: `/run/${latest.id}#unlock`,
+      cta: "Unlock the full report",
+      paywall: "locked",
+    };
   const fix = d.fixes.find((f) => f.testId === latest.id) ?? d.fixes[0];
   const site = latest.kind === "website" || latest.kind === "store";
   const retested = d.analyses.filter((a) => a.label === latest.label && a.kind === latest.kind).length > 1;
@@ -463,17 +476,40 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                     <h2 className="mt-3 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{step.title}</h2>
                     <p className="mt-2 max-w-xl text-sm text-muted">{step.body}</p>
                   </div>
-                  <div>
-                    <Link href={step.href} className="btn btn-primary h-11 px-5 text-sm">
-                      {step.cta} <span aria-hidden>→</span>
-                    </Link>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {step.paywall ? (
+                      <>
+                        <button type="button" onClick={() => openPaywall(step.paywall!)} className="btn btn-primary h-11 px-5 text-sm">
+                          {step.cta} <span aria-hidden>→</span>
+                        </button>
+                        <Link href={step.href} className="btn btn-ghost h-11 px-4 text-sm">
+                          See the preview
+                        </Link>
+                      </>
+                    ) : (
+                      <Link href={step.href} className="btn btn-primary h-11 px-5 text-sm">
+                        {step.cta} <span aria-hidden>→</span>
+                      </Link>
+                    )}
                   </div>
                 </section>
                 <section aria-label="New simulation" className="fl-panel p-5 sm:p-6">
                   <p className="fl-label">New simulation</p>
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {QUICK.map((q) => (
-                      <Link key={q.href} href={q.href} className={`dash-quickstart ${q.label === "Video or ad" ? "col-span-2" : ""}`}>
+                      <Link
+                        key={q.href}
+                        href={q.href}
+                        className={`dash-quickstart ${q.label === "Video or ad" ? "col-span-2" : ""}`}
+                        onClick={(e) => {
+                          // nothing left to run, or an ad test without Ad Analysis: show the plans sheet right here
+                          const gate: PaywallReason | null = outOfTests(data.plan) ? "no_tests" : q.icon === "play" && !data.plan.ads && !data.plan.unlimited ? "no_ads" : null;
+                          if (gate) {
+                            e.preventDefault();
+                            openPaywall(gate);
+                          }
+                        }}
+                      >
                         <Icon name={q.icon} className="h-4 w-4" /> {q.label}
                       </Link>
                     ))}

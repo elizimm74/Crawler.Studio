@@ -7,6 +7,7 @@
 // Screenshots are shrunk IN THE BROWSER (max 1568px tall, JPEG) before upload:
 // faster uploads, and that's the biggest size the AI uses anyway.
 import { useMemo, useRef, useState } from "react";
+import { paywallFrom } from "@/lib/paywall";
 import { useRouter, useSearchParams } from "next/navigation";
 import AudiencePicker from "@/components/AudiencePicker";
 import Working from "@/components/Working";
@@ -76,6 +77,7 @@ export default function AppWizard() {
         body: JSON.stringify({ batch, screens: names, screensB: namesB }),
       });
       const started = await res.json();
+      if (paywallFrom(res.status, started)) return; // no test left / plan needed: the plans sheet opens instead
       if (!res.ok) throw new Error(started.error);
       const d = await waitForCrawl(started.crawlId);
       setCrawlId(started.crawlId);
@@ -120,6 +122,10 @@ export default function AppWizard() {
         }),
       });
       const data = await res.json();
+      if (paywallFrom(res.status, data)) {
+        setBusy(null); // the plans sheet opens; they can buy and come straight back here
+        return;
+      }
       if (!res.ok) throw new Error(data.error);
       router.push(`/run/${data.testId}`);
     } catch (err) {

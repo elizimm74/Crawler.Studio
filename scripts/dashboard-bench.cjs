@@ -507,6 +507,22 @@ test("plan switch: upgrade charges the difference now and fails on a bad card; d
     ]);
     return JSON.stringify(p.map((x) => x.url)) === '["https://a-new.vercel.app","https://b2.vercel.app","https://b1.vercel.app"]' ? null : JSON.stringify(p);
   });
+  test("paywall: after paying Stripe returns to the SAME page (report / wizard), never another site", () => {
+    const S = require(path.join(lib, "stripe.js"));
+    const plan = S.paidPlan("starter");
+    const f = S.checkoutForm(plan, { id: "00000000-0000-0000-0000-000000000000" }, "https://crawler.studio", { back: "/run/abc123#unlock" });
+    const p = S.packCheckoutForm({ id: "test100", crawlers: 100, priceUsd: 9 }, { id: "00000000-0000-0000-0000-000000000000" }, "https://crawler.studio", "/app?url=https://x.com");
+    const d = S.checkoutForm(plan, { id: "00000000-0000-0000-0000-000000000000" }, "https://crawler.studio");
+    const evil = S.returnTo("//evil.com", "paid=starter", "/dashboard?paid=starter");
+    const ok =
+      f.get("success_url") === "https://crawler.studio/run/abc123?paid=starter#unlock" &&
+      f.get("cancel_url") === "https://crawler.studio/run/abc123#unlock" &&
+      p.get("success_url") === "https://crawler.studio/app?url=https://x.com&pack=test100" &&
+      d.get("success_url") === "https://crawler.studio/dashboard?paid=starter" &&
+      d.get("cancel_url") === "https://crawler.studio/pricing?cancelled=1" &&
+      evil === "/dashboard?paid=starter";
+    return ok ? null : JSON.stringify([f.get("success_url"), f.get("cancel_url"), p.get("success_url"), d.get("success_url"), evil]);
+  });
 }
 
 console.log(`\nDashboard bench: ${pass}/${total}`);

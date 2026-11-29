@@ -10,16 +10,19 @@ import { requireUser, jsonError } from "@/lib/supabase/api";
 import { createCheckout, createPackCheckout, createPortal, paidPlan, stripeEnabled } from "@/lib/stripe";
 import { findPack, launchDiscount, type Interval } from "@/lib/plans";
 import { SITE_URL } from "@/lib/config";
+import { safePath } from "@/lib/safePath";
 
 export async function POST(req: Request) {
   if (!stripeEnabled()) return jsonError("Payments aren't switched on yet.", 503);
   const auth = await requireUser();
   if (auth.error) return auth.error;
-  const body = (await req.json().catch(() => ({}))) as { planId?: string; packId?: string };
+  const body = (await req.json().catch(() => ({}))) as { planId?: string; packId?: string; back?: string };
   const pack = findPack(body.packId);
   const plan = pack ? null : paidPlan(body.planId);
   if (!pack && !plan) return jsonError("Unknown plan.");
   const interval: Interval = "month"; // monthly only: annual billing was removed
+  // the page to come back to after paying (the in-flow paywall); checked again inside stripe.ts
+  const back = typeof body.back === "string" ? safePath(body.back, "") || null : null;
   try {
     const { user, supabase } = auth;
     const { data: profile } = await supabase.from("profiles").select("stripe_customer_id").eq("id", user.id).maybeSingle();
@@ -27,7 +30,7 @@ export async function POST(req: Request) {
 
     // Pay per analysis: always allowed, even with a subscription (it tops up Crawlers).
     if (pack) {
-      const url = await createPackCheckout(pack, { id: user.id, email: user.email, customer }, SITE_URL);
+      const url = await createPackCheckout(pack, { id: user.id, email: user.email, customer }, SITE_URL, back);
       return NextResponse.json({ url });
     }
 
@@ -52,7 +55,7 @@ export async function POST(req: Request) {
     }
     const discountPercent = launchDiscount({ interval, onWaitlist, waitlistSize });
 
-    const url = await createCheckout(plan!, { id: user.id, email: user.email, customer }, SITE_URL, { discountPercent });
+    const url = await createCheckout(plan!, { id: user.id, email: user.email, customer }, SITE_URL, { discountPercent, back });
     return NextResponse.json({ url, discountPercent });
   } catch (err) {
     console.error("[checkout]", (err as Error).message);

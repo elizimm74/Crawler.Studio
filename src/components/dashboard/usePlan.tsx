@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { sizesFor, type PlanData } from "@/lib/dashboard";
 import { QUICK_CHECK, TEST_SIZES } from "@/lib/plans";
+import { openPaywall } from "@/lib/paywall";
 
 export type PlanInfo = PlanData;
 
@@ -33,9 +34,14 @@ export function StarterNote({ plan }: { plan: PlanInfo | null }) {
           Invite {needed} friends and unlock a full 100-customer test ({count} of {needed} so far). Friends count once they verify their email.
         </p>
       </div>
-      <Link href="/dashboard#invite" className="btn btn-secondary h-11 shrink-0 px-5">
-        Invite friends
-      </Link>
+      <div className="flex shrink-0 flex-wrap gap-2">
+        <button type="button" onClick={() => openPaywall("size")} className="btn btn-secondary h-11 px-5">
+          Bigger crowd
+        </button>
+        <Link href="/dashboard#invite" className="btn btn-ghost h-11 px-4">
+          Invite friends
+        </Link>
+      </div>
     </div>
   );
 }
@@ -77,9 +83,9 @@ export function SizePicker({ plan, value, onChange, video = false }: { plan: Pla
       ) : (
         <p className="mt-4 text-sm">
           You&apos;ve used this month&apos;s Crawlers.{" "}
-          <Link href="/pricing" className="underline underline-offset-2">
+          <button type="button" onClick={() => openPaywall("limit")} className="underline underline-offset-2">
             Upgrade or pay for one analysis
-          </Link>{" "}
+          </button>
           , or wait until your plan renews.
         </p>
       )}
@@ -104,9 +110,9 @@ export function AdsGate({ plan }: { plan: PlanInfo | null }) {
         Simulated viewers watch your ad or creator video frame by frame and tell you where they&apos;d swipe away. It comes
         with Growth ($49/month) and up. The free trial, Starter and pay per analysis cover websites, stores and apps.
       </p>
-      <Link href="/pricing" className="btn btn-primary mt-4 h-11 px-5">
-        See plans
-      </Link>
+      <button type="button" onClick={() => openPaywall("no_ads")} className="btn btn-primary mt-4 h-11 px-5">
+        Unlock Ad Analysis
+      </button>
     </div>
   );
 }

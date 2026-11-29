@@ -10,6 +10,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PhoneMenu from "@/components/PhoneMenu";
 import FirstTouch from "@/components/FirstTouch";
+import PaywallSheet from "@/components/PaywallSheet";
+import { stripeEnabled } from "@/lib/stripe";
 import "./globals.css";
 import { APP_NAME, SITE_URL } from "@/lib/config";
 import { currentUser } from "@/lib/supabase/server";
@@ -174,6 +176,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             <span>© {new Date().getFullYear()}</span>
           </div>
         </footer>
+        {/* the in-flow plans sheet (opens when a report is locked or a test needs a plan) */}
+        {(user || !AUTH_ENABLED) && <PaywallSheet payments={stripeEnabled()} />}
       </body>
     </html>
   );

@@ -9,13 +9,13 @@ import { jsonError } from "@/lib/supabase/api";
 export function analyzeError(message: string) {
   if (message.includes("NO_TESTS_LEFT")) {
     return NextResponse.json(
-      { error: "You've used your free test. Pick a monthly plan or pay for one analysis on the Pricing page to keep testing.", limitReached: true },
+      { error: "You've used your free test. Pick a monthly plan or pay for one analysis on the Pricing page to keep testing.", limitReached: true, paywall: "no_tests" },
       { status: 402 },
     );
   }
   if (message.includes("PLAN_NO_ADS")) {
     return NextResponse.json(
-      { error: "Ad Analysis (video, ad and creator tests) starts on the Growth plan. See the Pricing page.", limitReached: true },
+      { error: "Ad Analysis (video, ad and creator tests) starts on the Growth plan. See the Pricing page.", limitReached: true, paywall: "no_ads" },
       { status: 402 },
     );
   }

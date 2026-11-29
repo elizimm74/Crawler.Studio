@@ -3,6 +3,7 @@
 // 2 free questions per test. If something in the test was wrong (like a price
 // the crawler misread), the AI says so and we offer a fresh test with the fix.
 import { useEffect, useRef, useState } from "react";
+import { paywallFrom } from "@/lib/paywall";
 import Link from "next/link";
 import { Arrow } from "@/components/landing/UrlForm";
 
@@ -55,6 +56,7 @@ export default function AskBox({ testId, rerunHref }: { testId: string; rerunHre
         // Not answered: take the question back off the screen and put it in the box again.
         setMessages((m) => m.slice(0, -1));
         setText(q);
+        if (paywallFrom(res.status, d)) return; // locked trial report: the plans sheet opens
         if (d.limitReached) {
           setRemaining(0); // the grey "used your free questions" note says it; no second message
           return;

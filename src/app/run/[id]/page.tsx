@@ -35,6 +35,10 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
 
   useEffect(() => {
     let stopped = false;
+    // Just paid on Stripe (?paid= / ?pack=)? Stripe tells our server a few seconds later, so keep
+    // checking for up to ~40s until the full report unlocks (then stop).
+    const justPaid = /[?&](paid|pack)=/.test(window.location.search);
+    let paidTries = 0;
     async function poll() {
       try {
         const res = await fetch(`/api/tests/${id}`);
@@ -43,6 +47,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
         if (stopped) return;
         setData(json);
         if (json.status === "running") setTimeout(poll, 1500);
+        else if (justPaid && json.preview && paidTries++ < 20) setTimeout(poll, 2000);
       } catch (err) {
         if (!stopped) setError((err as Error).message);
       }

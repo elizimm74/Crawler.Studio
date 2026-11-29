@@ -38,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (row?.tier === "trial") {
     const { data: me } = await auth.supabase.rpc("my_plan");
     if (!(me as { paid?: boolean } | null)?.paid) {
-      return NextResponse.json({ error: "Unlock the full report to ask about this test.", limitReached: true }, { status: 402 });
+      return NextResponse.json({ error: "Unlock the full report to ask about this test.", limitReached: true, paywall: "locked" }, { status: 402 });
     }
   }
 
@@ -46,7 +46,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   const { data: remaining, error } = await auth.supabase.rpc("ask_test", { p_test_id: id, p_content: content });
   if (error) {
     if (error.message.includes("REPORT_LOCKED")) {
-      return NextResponse.json({ error: "Unlock the full report to ask about this test.", limitReached: true }, { status: 402 });
+      return NextResponse.json({ error: "Unlock the full report to ask about this test.", limitReached: true, paywall: "locked" }, { status: 402 });
     }
     if (error.message.includes("CHAT_LIMIT")) {
       return NextResponse.json(

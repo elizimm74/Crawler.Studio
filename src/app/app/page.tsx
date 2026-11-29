@@ -7,6 +7,7 @@
 //   4. Launch    optional extras, then start
 // "use client" means this page runs in the browser, so it can react to clicks.
 import { Suspense, useEffect, useRef, useState } from "react";
+import { paywallFrom } from "@/lib/paywall";
 import { useRouter, useSearchParams } from "next/navigation";
 import AudiencePicker from "@/components/AudiencePicker";
 import ProfileEditor from "@/components/ProfileEditor";
@@ -127,6 +128,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
         body: JSON.stringify(ideaMode ? { kind: "idea", idea } : { url: target, kind: params.get("type") === "store" ? "store" : "website" }),
       });
       const started = await res.json();
+      if (paywallFrom(res.status, started)) return; // no test left / plan needed: the plans sheet opens instead
       if (!res.ok) throw new Error(started.error);
       const data = await waitForCrawl(started.crawlId);
       setCrawl(data.crawl);
@@ -208,6 +210,10 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
         }),
       });
       const data = await res.json();
+      if (paywallFrom(res.status, data)) {
+        setBusy(null); // the plans sheet opens; they can buy and come straight back here
+        return;
+      }
       if (!res.ok) throw new Error(data.error);
       router.push(`/run/${data.testId}`);
     } catch (err) {

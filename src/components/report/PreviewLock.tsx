@@ -1,13 +1,18 @@
+"use client";
 // THE LOCKED PART of a free-trial report: what's waiting, and how to unlock it.
 // The free trial shows the score and the top reasons; paying (any plan, or paying for one analysis) unlocks the
 // full report of this same test straight away. The blurred cards are plain grey shapes, not real
 // content (the real fixes never reach the browser until they pay).
-import Link from "next/link";
+import { useEffect, useState } from "react";
 import { PACKS, PLANS } from "@/lib/plans";
+import { openPaywall } from "@/lib/paywall";
 
 export default function PreviewLock({ fixes, customers, kind = "website" }: { fixes: number; customers: number; kind?: "website" | "app" }) {
   const starter = PLANS.find((p) => p.id === "starter")!;
   const smallest = PACKS[0];
+  // back from Stripe (?paid= / ?pack=): the run page keeps checking until the report unlocks
+  const [justPaid, setJustPaid] = useState(false);
+  useEffect(() => setJustPaid(/[?&](paid|pack)=/.test(window.location.search)), []);
   const items = [
     `${fixes || "Your"} ranked fix${fixes === 1 ? "" : "es"}, each with how many customers it could win back`,
     kind === "app" ? "Screen-by-screen drop-off and paywall checks" : "Where they dropped off, and who liked it most",
@@ -47,12 +52,20 @@ export default function PreviewLock({ fixes, customers, kind = "website" }: { fi
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap items-center gap-3">
-          <Link href="/pricing" className="btn btn-primary h-11 rounded-full px-6">
-            Unlock the full report
-          </Link>
-          <p className="text-sm text-muted">
-            Starter is ${starter.priceUsd}/month, or pay ${smallest.priceUsd} for one {smallest.crawlers}-customer analysis.
-          </p>
+          {justPaid ? (
+            <p className="text-sm font-medium" role="status">
+              Thanks! Unlocking your report, this takes a few seconds…
+            </p>
+          ) : (
+            <>
+              <button type="button" onClick={() => openPaywall("locked")} className="btn btn-primary h-11 rounded-full px-6">
+                Unlock the full report
+              </button>
+              <p className="text-sm text-muted">
+                Starter is ${starter.priceUsd}/month, or pay ${smallest.priceUsd} for one {smallest.crawlers}-customer analysis.
+              </p>
+            </>
+          )}
         </div>
       </div>
     </section>

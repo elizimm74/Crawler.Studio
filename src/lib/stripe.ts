@@ -11,6 +11,7 @@
 //      invoice needs no separate handling: the subscription's status + period are enough.)
 // Keys live only in environment variables (.env.local / Vercel): STRIPE_SECRET_KEY,
 // STRIPE_WEBHOOK_SECRET. They never go to the browser and never into git.
+import { safePath } from "./safePath";
 import { createHmac, timingSafeEqual } from "crypto";
 import { PLANS, PROMO_MONTHS, type Interval, type Pack, type PaidPlanId, type Plan } from "./plans";
 
@@ -24,6 +25,17 @@ export const paidPlan = (id: unknown): PaidPlan | null => {
 
 const UUID = /^[0-9a-f-]{36}$/;
 
+// Where Stripe sends people after paying. From the in-flow paywall (a report, a wizard) we go BACK
+// to that page, with "paid=starter" / "pack=test100" added so it can say thanks and carry on.
+// Only pages on our own site (safePath), never another website.
+export function returnTo(back: string | null | undefined, tag: string, fallback: string): string {
+  if (!back) return fallback;
+  const path = safePath(back, "");
+  if (!path) return fallback;
+  const [main, hash = ""] = path.split("#");
+  return `${main}${main.includes("?") ? "&" : "?"}${tag}${hash ? `#${hash}` : ""}`;
+}
+
 // The form Stripe expects (bracket names for nested fields). Pure, so the bench can check it.
 // `customer`: the person's existing Stripe customer id, so all their invoices stay in one place.
 // Always MONTHLY (annual billing was removed 2026-11-26). `coupon`: a launch-discount coupon id (see ensureCoupon).
@@ -33,13 +45,13 @@ export function checkoutForm(
   plan: PaidPlan,
   user: { id: string; email?: string | null; customer?: string | null },
   siteUrl: string,
-  opts: { coupon?: string | null } = {},
+  opts: { coupon?: string | null; back?: string | null } = {},
 ): URLSearchParams {
   const interval: Interval = "month";
   const f = new URLSearchParams();
   f.set("mode", "subscription");
-  f.set("success_url", `${siteUrl}/dashboard?paid=${plan.id}`);
-  f.set("cancel_url", `${siteUrl}/pricing?cancelled=1`);
+  f.set("success_url", `${siteUrl}${returnTo(opts.back, `paid=${plan.id}`, `/dashboard?paid=${plan.id}`)}`);
+  f.set("cancel_url", `${siteUrl}${opts.back ? safePath(opts.back, "/pricing?cancelled=1") : "/pricing?cancelled=1"}`);
   f.set("client_reference_id", user.id);
   if (user.customer) f.set("customer", user.customer);
   else if (user.email && !user.email.endsWith("privaterelay.appleid.com")) f.set("customer_email", user.email);
@@ -77,11 +89,11 @@ export function checkoutForm(
 // A ONE-TIME payment for ONE analysis (pay per analysis, no subscription). The webhook adds that
 // many Crawlers to the balance, and the next test uses them.
 export const packProductName = (pack: Pack) => `Crawler analysis: up to ${crawlers(pack.crawlers)} simulated customers`;
-export function packCheckoutForm(pack: Pack, user: { id: string; email?: string | null; customer?: string | null }, siteUrl: string): URLSearchParams {
+export function packCheckoutForm(pack: Pack, user: { id: string; email?: string | null; customer?: string | null }, siteUrl: string, back?: string | null): URLSearchParams {
   const f = new URLSearchParams();
   f.set("mode", "payment");
-  f.set("success_url", `${siteUrl}/dashboard?pack=${pack.id}`);
-  f.set("cancel_url", `${siteUrl}/pricing?cancelled=1`);
+  f.set("success_url", `${siteUrl}${returnTo(back, `pack=${pack.id}`, `/dashboard?pack=${pack.id}`)}`);
+  f.set("cancel_url", `${siteUrl}${back ? safePath(back, "/pricing?cancelled=1") : "/pricing?cancelled=1"}`);
   f.set("client_reference_id", user.id);
   if (user.customer) f.set("customer", user.customer);
   else {
@@ -141,16 +153,16 @@ export async function createCheckout(
   plan: PaidPlan,
   user: { id: string; email?: string | null; customer?: string | null },
   siteUrl: string,
-  opts: { discountPercent?: number } = {},
+  opts: { discountPercent?: number; back?: string | null } = {},
 ): Promise<string> {
   const coupon = opts.discountPercent && opts.discountPercent > 0 ? await ensureCoupon(opts.discountPercent) : null;
-  const data = await stripe<{ url?: string }>("checkout/sessions", checkoutForm(plan, user, siteUrl, { coupon }));
+  const data = await stripe<{ url?: string }>("checkout/sessions", checkoutForm(plan, user, siteUrl, { coupon, back: opts.back }));
   if (!data.url) throw new Error("Stripe gave no checkout URL");
   return data.url;
 }
 
-export async function createPackCheckout(pack: Pack, user: { id: string; email?: string | null; customer?: string | null }, siteUrl: string): Promise<string> {
-  const data = await stripe<{ url?: string }>("checkout/sessions", packCheckoutForm(pack, user, siteUrl));
+export async function createPackCheckout(pack: Pack, user: { id: string; email?: string | null; customer?: string | null }, siteUrl: string, back?: string | null): Promise<string> {
+  const data = await stripe<{ url?: string }>("checkout/sessions", packCheckoutForm(pack, user, siteUrl, back));
   if (!data.url) throw new Error("Stripe gave no checkout URL");
   return data.url;
 }

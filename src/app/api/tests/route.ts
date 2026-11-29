@@ -127,13 +127,13 @@ async function startTest(
   if (error) {
     if (error.message.includes("LIMIT_REACHED")) {
       return NextResponse.json(
-        { error: "That's more Crawlers than you have left. Pick a smaller test, pay for one analysis, or upgrade on the Pricing page.", limitReached: true },
+        { error: "That's more Crawlers than you have left. Pick a smaller test, pay for one analysis, or upgrade on the Pricing page.", limitReached: true, paywall: "limit" },
         { status: 402 },
       );
     }
     if (error.message.includes("PLAN_NO_ADS")) {
       return NextResponse.json(
-        { error: "Ad Analysis (video, ad and creator tests) starts on the Growth plan. Pay per analysis doesn't include it. See the Pricing page.", limitReached: true },
+        { error: "Ad Analysis (video, ad and creator tests) starts on the Growth plan. Pay per analysis doesn't include it. See the Pricing page.", limitReached: true, paywall: "no_ads" },
         { status: 402 },
       );
     }
