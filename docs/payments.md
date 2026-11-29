@@ -1,30 +1,22 @@
-# Payments (Stripe): monthly plans measured in simulated customers
+# Payments (Stripe): monthly plans + pay per analysis
 
-> **2026-11-25: final pricing.** Five plans (Free trial / Starter $19 / Growth $49 / Pro $99 / Agency $199), monthly or annual, one-time Crawler packs and launch discounts. See `docs/pricing.md` (it replaces the plan details below). Stripe: add the `checkout.session.completed` webhook event for packs.
-
-
-## The plans (src/lib/plans.ts + migration 0014, keep them in sync)
-| Plan | Price | Simulated customers / month | Video + ad tests |
-|---|---|---|---|
-| Free | $0 | one 25-customer starter test (+1 full test for 3 verified invites) | no |
-| Starter | $25/month | 1,000 | no |
-| Growth | $100/month | 10,000 | yes |
-| Scale | $250/month | 30,000 | yes |
-
-Paid plans pick a test size (100, 250, 500 or 1,000). Each test uses that many customers. The allowance resets
-every billing month (it is counted from the subscription's current period start) and does not carry over.
-A test that fails on our side (status "error") doesn't count.
+**Current pricing (2026-11-27): see `src/lib/plans.ts` (the single source) and `docs/pricing.md`.**
+Free trial $0 (25 Crawlers, once) · Starter $19/mo (1,000) · Growth $49/mo (5,000, Ad Analysis) · Pro $99/mo (15,000) · Agency $199/mo (40,000) · Enterprise (form).
+Pay per analysis (one time, never expires, no Ad Analysis): 100 $9 · 250 $19 · 500 $29 · 1,000 $49. Monthly billing only (no yearly).
+1 Crawler = 1 simulated customer. The allowance resets every billing month; a plan that ended stops working at once (no gaps).
 
 ## How it works (plain English)
-1. On `/pricing`, a signed-in person taps **Subscribe**. Our server (`/api/checkout`) asks Stripe for a checkout page in **subscription** mode. The price comes from `src/lib/plans.ts` on OUR server, never the browser. Someone who already has a plan is sent to Manage billing instead (no double charges).
-2. The person pays on **Stripe's** page. Crawler never sees card details. Stripe charges the card every month by itself.
+1. A signed-in person picks a plan or a one-time analysis (pricing page, or the plans sheet that opens when they run out). Our server (`/api/checkout`) asks Stripe for a checkout page. The price comes from `src/lib/plans.ts` on OUR server, never the browser. After paying, Stripe sends them back to the SAME page they were on.
+2. They pay on **Stripe's** page. Crawler never sees card details.
 3. Stripe calls our **webhook** (`/api/stripe/webhook`). We check Stripe's signature first.
-   `customer.subscription.created / updated / deleted` -> `sync_subscription` saves the plan, the status and the billing period. An older message never overwrites a newer one. `invoice.paid` is accepted and ignored (nothing to add: the allowance is counted from the period).
-4. **Starting a test** (`start_test` in the database): checks the plan is active, the size is one of the four, it fits in what's left this month, and video/ad tests only on Growth/Scale. The browser only *asks*; the database decides.
-5. A failed payment (status past_due) blocks NEW tests until the card works; the dashboard shows "payment failed" + **Update card**.
-6. **Manage billing** (`/api/billing`) opens Stripe's customer portal: change card, invoices, cancel at the end of the paid month. Switching plans there is off: people cancel and subscribe to the other plan.
+   - `customer.subscription.created / updated / deleted` -> `sync_subscription` saves the plan, status and billing period.
+   - `checkout.session.completed` -> a one-time analysis adds its Crawlers (`record_pack`, once per payment).
+   - `invoice.paid` -> recorded for your Slack money stats.
+4. **Starting a test** (`start_test` in the database) checks the plan, the size and what's left. The browser only asks; the database decides.
+5. A failed payment (past_due) blocks NEW tests until the card works.
+6. **Manage billing** (`/api/billing`) opens Stripe's customer portal (card, invoices). **Cancel** has its own button in Settings that asks why first; access stays until the paid month ends.
 
-Files: `src/lib/stripe.ts`, `src/app/api/checkout/route.ts`, `src/app/api/billing/route.ts`, `src/app/api/stripe/webhook/route.ts`, `src/components/BuyButton.tsx`, `src/components/ManageBilling.tsx`, `src/components/dashboard/usePlan.tsx` (`SizePicker`, `AdsGate`), `supabase/migrations/0013_subscriptions.sql`, `0014_customer_plans.sql`, `0015_profile_plan_names.sql`.
+Files: `src/lib/stripe.ts`, `src/app/api/checkout/route.ts`, `src/app/api/billing/**`, `src/app/api/stripe/webhook/route.ts`, `src/components/PaywallSheet.tsx`, `src/components/CancelPlan.tsx`, migrations `0013` to `0031`.
 
 ## Switch it on (with your dad, he owns the Stripe account)
 Start in the **Sandbox / Test mode**. Test cards don't move real money.
@@ -32,13 +24,13 @@ Start in the **Sandbox / Test mode**. Test cards don't move real money.
 1. **Keys:** Stripe dashboard -> Developers -> API keys -> copy the **Secret key** (`sk_test_...`).
 2. **Webhook:** Developers -> Webhooks -> Add destination
    - URL: `https://crawler.studio/api/stripe/webhook`
-   - Events: `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted` (`invoice.paid` may stay selected; it's ignored)
+   - Events (ALL FIVE): `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `checkout.session.completed`, `invoice.paid`
    - Copy the **Signing secret** (`whsec_...`).
 3. Put them in the environment (NEVER in chat, never in git):
    - Vercel: Project -> Settings -> Environment Variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `SUPABASE_SECRET_KEY` (the webhook needs it to add tests). Then redeploy (upload the folder again).
    - On your Mac (optional): the same lines in `.env.local`.
 4. The pricing buttons change from "Coming soon" to "Subscribe".
-5. Test: subscribe with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC. The dashboard rail should show "Customers this month: 1,000 left" (Starter) and "renews ...". Then open Manage billing and cancel: it should say "cancelled, active until ...".
+5. Test: subscribe to Starter with Stripe's test card `4242 4242 4242 4242`, any future date, any CVC. The dashboard rail should show "Crawlers this month: 1,000 left" (Starter). Then buy a one-time 100-customer analysis: the rail should add "+ 100 extra Crawlers" and "renews ...". Then open Manage billing and cancel: it should say "cancelled, active until ...".
    - Failed payment test: in the portal, change the card to `4000 0000 0000 0341` (attaches, then fails when charged), then in Stripe's dashboard open the subscription and use a test clock / "advance time" to the next month.
 
 ## Before real money (Live mode)
