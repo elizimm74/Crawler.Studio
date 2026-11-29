@@ -1,18 +1,3 @@
-// THE HOME PAGE (v9, 2026-11-27: conversion redesign). ONE goal: a visitor pastes a URL and runs a
-// free simulation. Every section either pushes toward that or builds the trust needed to do it:
-//   1. Hero: the promise, the URL box ("Run simulation") + "See a sample report", what's free,
-//      the launch offer and (once there's enough) real proof numbers; the example customer card.
-//   2. The simulation diagram: the page stops on it and each scroll shows the next stage (1/4 ... 4/4).
-//   3. How it works: 3 steps, full sentences, 3 columns on desktop.
-//   4. The interactive sample report (the strongest trust asset) + the full sample report link.
-//   5. Pricing, with the free test as the highlighted default.
-//   6. A real founder spotlight.
-//   7. Honest by design (4 points, the rest folded).
-//   8. Fair questions (4 visible, the rest folded).
-//   9. The same URL box again.
-// Brand kept: concrete texture, washed denim, the big "crawler" wordmark, the persona card.
-// The long science section, personas, "what you can analyze" bento, illustrative case scenarios
-// and the second animation were removed from here; the science lives on /science.
 import Link from "next/link";
 import PhotoHero from "@/components/landing/PhotoHero";
 import ReportLab from "@/components/landing/home/ReportLab";
@@ -21,7 +6,7 @@ import Reveal from "@/components/Reveal";
 import Faq from "@/components/landing/Faq";
 import StickyRun from "@/components/landing/StickyRun";
 import { homeDemo } from "@/lib/homeDemo";
-import { PACKS, PLANS, STARTER_CUSTOMERS } from "@/lib/plans";
+import { PACKS, PLANS, STARTER_CUSTOMERS, money } from "@/lib/plans";
 import { launchState, proofStats } from "@/lib/launch";
 import { publishedCaseStudies } from "@/lib/caseStudies";
 
@@ -90,7 +75,7 @@ export default async function Home() {
           id="simulation"
           index="Live"
           name="How a simulation runs"
-          heading="A focus group that never sleeps."
+          heading="See how your customer base decides."
           hint=""
           note="Illustration. Group sizes follow Crawler's demo run, not real customers."
           scene="simulation"
@@ -118,6 +103,17 @@ export default async function Home() {
             </li>
           ))}
         </ol>
+        <div className="home-compare mt-10">
+          <div>
+            <h3 className="text-lg font-semibold">Ask ChatGPT for a review</h3>
+            <p className="mt-2 text-sm text-muted">Get one assessment of your website and suggestions for improvement.</p>
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold">Simulate your customer base with Crawler</h3>
+            <p className="mt-2 text-sm text-muted">See which customers would buy, where different groups drop off, and which fixes could win them back.</p>
+          </div>
+        </div>
+        <p className="mt-5 text-sm text-muted">You can also test mobile app screens, ads, business ideas, and connected GitHub repositories.</p>
       </section>
 
       {/* ================= 4. SAMPLE REPORT (the strongest trust asset) ================= */}
@@ -126,9 +122,9 @@ export default async function Home() {
           <div className="max-w-2xl">
             <p className="t-label">Sample report</p>
             <h2 id="report-title" className="t-h1 mt-3">
-              This is what you get back.
+              See what stops customers from buying.
             </h2>
-            <p className="mt-3 text-muted">Click through the tabs: who would buy, what stopped them, where they dropped off, and what to fix first.</p>
+
           </div>
           <Link href="/example" className="btn btn-secondary h-12 px-6">
             See the full sample report
@@ -170,7 +166,7 @@ export default async function Home() {
             <li className="price27-row">
               <span className="font-semibold">One test</span>
               <span className="text-sm text-muted">no subscription</span>
-              <span className="ml-auto font-semibold tabular-nums">from ${cheapestTest.priceUsd}</span>
+              <span className="ml-auto font-semibold tabular-nums">from {money(cheapestTest.priceUsd)}</span>
             </li>
             <li className="pt-3">
               <Link href="/pricing" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
@@ -182,7 +178,7 @@ export default async function Home() {
       </section>
 
       {/* ================= 6. A REAL FOUNDER ================= */}
-      {real.slice(0, 1).map((c) => (
+      {real.slice(0, 3).map((c) => (
         <section key={c.slug} className="home-wide pb-16 sm:pb-24" aria-label={`Founder spotlight: ${c.founder}`}>
           <Link href={`/case-studies/${c.slug}`} className="spot23 group">
             <span className="spot23-faces" aria-hidden>
@@ -192,13 +188,14 @@ export default async function Home() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={c.icon.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-icon" width={48} height={48} loading="lazy" decoding="async" />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-[#56554f]">Founder spotlight</span>
-              <span className="mt-1 block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-                {c.founder}, {c.age}, tested {c.product} with Crawler.
+            <span className="spot23-copy">
+              <span className="t-label block">Founder spotlight</span>
+              <span className="mt-2 block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
+                How {c.founder} tested {c.product}
               </span>
+              {c.crawler && <span className="mt-2 block text-sm text-muted">{c.crawler.tested}</span>}
+              <span className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Read the case study →</span>
             </span>
-            <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4">Read his story →</span>
           </Link>
         </section>
       ))}
