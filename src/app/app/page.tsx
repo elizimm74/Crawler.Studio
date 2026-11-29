@@ -32,7 +32,7 @@ import type { PlanInfo } from "@/components/dashboard/usePlan";
 function usesLine(plan: PlanInfo | null, customers: number) {
   if (!plan) return "Checking your plan…";
   if (plan.unlimited) return "Admin: no limit";
-  if (plan.monthly) return `${customers.toLocaleString("en-US")} of ${plan.monthly.left.toLocaleString("en-US")} customers left this month`;
+  if (plan.monthly || plan.packs) return `${customers.toLocaleString("en-US")} customer credits · ${((plan.monthly?.left ?? 0) + (plan.packs ?? 0)).toLocaleString("en-US")} available`;
   return plan.left > 0 ? `1 of your ${plan.left} free test${plan.left === 1 ? "" : "s"}` : "No free tests left: see Pricing";
 }
 
@@ -109,6 +109,8 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
   // The test account stays in this page's memory and is sent only to start the test.
   const [credentials, setCredentials] = useState<Credentials>({ email: "", password: "" });
   const [ownsProduct, setOwnsProduct] = useState(false);
+  const launching = useRef(false);
+  const [uncertain, setUncertain] = useState(false);
   const autoStarted = useRef(false);
   const plan = usePlan(); // how many customers this account's test gets (25 starter / 100 full)
   // a site on your computer (through a tunnel) starts as a cheap 25-customer quick check
@@ -141,7 +143,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
           ? {
               ...data.profile,
               ...(forParam ? { whoItsFor: forParam.slice(0, 400) } : {}),
-              ...(whatParam && !data.profile.whatItIs && !ideaMode ? { whatItIs: whatParam.slice(0, 600) } : {}),
+              ...(whatParam && !ideaMode ? { whatItIs: whatParam.slice(0, 600) } : {}),
               focus: focus.length ? focus : undefined,
             }
           : data.profile,
@@ -167,6 +169,24 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
 
   // Came from the landing page with ?url=...? Start right away.
   useEffect(() => {
+    const draft = window.history.state?.crawlerReview;
+    if (draft && draft.query === params.toString()) {
+      autoStarted.current = true;
+      setUrl(draft.crawl.url);
+      setCrawl(draft.crawl);
+      setProfile(draft.profile);
+      setAudience(draft.audience);
+      setSuggested(draft.suggested);
+      setPresetName(draft.presetName);
+      setSize(draft.size);
+      setIdea(draft.idea);
+      setStep(draft.step);
+      if (draft.pending) {
+        launching.current = true;
+        setUncertain(true);
+      }
+      return;
+    }
     const fromLanding = params.get("url");
     if (fromLanding && !ideaMode && !autoStarted.current) {
       autoStarted.current = true;
@@ -174,6 +194,13 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Keep corrections with this browser history entry. Never store explorer credentials.
+  useEffect(() => {
+    if (!crawl || !profile) return;
+    const draft = { query: params.toString(), crawl, profile, audience, suggested, presetName, size, step, idea, pending: launching.current };
+    history.replaceState({ ...history.state, crawlerReview: draft }, "");
+  }, [params, crawl, profile, audience, suggested, presetName, size, step, idea]);
 
   // Re-testing an idea (?from=<analysis id>): start from the words you used last time, so you can
   // change one thing and see who changes their mind.
@@ -190,7 +217,13 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
   }, []);
 
   async function launch() {
-    if (!crawl || !profile) return;
+    if (!crawl || !profile || launching.current || !plan) return;
+    launching.current = true;
+    const markPending = (pending: boolean) => {
+      const draft = history.state?.crawlerReview;
+      if (draft) history.replaceState({ ...history.state, crawlerReview: { ...draft, pending } }, "");
+    };
+    markPending(true);
     setBusy("starting");
     setError(null);
     try {
@@ -198,7 +231,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          count: fitSize(plan, size), // only a request: the database checks it against the plan
+          count: customers, // only a request: the database checks it against the plan
           crawlId: crawl.id,
           audience,
           profile: { ...profile, productType: ideaMode ? "idea" : params.get("type") === "store" ? "store" : "website" },
@@ -210,14 +243,21 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
         }),
       });
       const data = await res.json();
+      if (res.status >= 500) throw new Error("Could not confirm whether the simulation started.");
+      if (!res.ok) {
+        launching.current = false;
+        markPending(false);
+      }
       if (paywallFrom(res.status, data)) {
         setBusy(null); // the plans sheet opens; they can buy and come straight back here
         return;
       }
       if (!res.ok) throw new Error(data.error);
-      router.push(`/run/${data.testId}`);
+      if (!data.testId) throw new Error("Could not confirm the run number.");
+      router.replace(`/run/${data.testId}`);
     } catch (err) {
       setError((err as Error).message);
+      setUncertain(launching.current);
       setBusy(null);
     }
   }
@@ -276,15 +316,12 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
                 Your website
               </label>
               <div className="relative flex-1">
-                <span className="t-label field-prefix pointer-events-none absolute left-4 top-1/2 -translate-y-1/2" aria-hidden>
-                  https://
-                </span>
                 <input
                   id="site-url"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="yourstartup.com"
-                  className="field h-12 pl-20"
+                  className="field h-12"
                   inputMode="url"
                   required
                   autoFocus
@@ -299,7 +336,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
       {/* ---------- 2. Review ---------- */}
       {step === 1 && crawl && profile && (
         <section className="space-y-8">
-          <Heading n={2} title="Here's what we found" sub="Every AI customer reads this. Fix anything that's off." />
+          <Heading n={2} title="Is this your product?" sub="Every AI customer reads this. Fix anything that's off." />
           {crawl.mode === "idea" ? (
             <div className="card p-5">
               <p className="t-label">your idea</p>
@@ -335,7 +372,12 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
           </div>
           )}
           <div className="card p-6">
-            <ProfileEditor profile={profile} onChange={setProfile} />
+            <p className="t-label">{crawl.pages[0]?.title || (ideaMode ? idea.name : crawl.url)}</p>
+            <p className="mt-3 text-xl font-medium">{profile.whatItIs}</p>
+            {profile.prices.length > 0 && <p className="mt-2 text-muted">{profile.prices.join(" · ")}</p>}
+            <details className="mt-5"><summary>Edit product details</summary>
+              <div className="mt-5"><ProfileEditor profile={profile} onChange={setProfile} /></div>
+            </details>
           </div>
           <ErrorNote error={error} />
           <Nav onBack={() => setStep(0)} onNext={() => setStep(2)} nextLabel="Looks right" />
@@ -345,7 +387,11 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
       {/* ---------- 3. Audience ---------- */}
       {step === 2 && (
         <section className="space-y-8">
-          <Heading n={3} title="Who should review it?" sub="Pick a crowd. You can fine-tune every detail below." />
+          <Heading n={3} title="Who is it for?" sub="Describe your customers and choose the crowd that best represents them." />
+          {profile && <label className="block"><span className="field-label">Audience description</span>
+            <textarea className="field" rows={2} maxLength={400} value={profile.whoItsFor} onChange={e => setProfile({ ...profile, whoItsFor: e.target.value })} />
+          </label>}
+          <details><summary>Choose another crowd</summary>
           <div className="grid gap-2 sm:grid-cols-2">
             {suggested && (
               <PresetCard
@@ -380,9 +426,10 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
               />
             ))}
           </div>
+          </details>
           <details className="card group">
             <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-6 py-4">
-              <span className="font-medium">Fine-tune the audience</span>
+              <span className="font-medium">Refine audience</span>
               <span className="flex items-center gap-2 text-sm text-faint">
                 <span className="hidden sm:inline">age, budget, mindset, device</span>
                 <Chevron />
@@ -407,11 +454,12 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
       {/* ---------- 4. Launch ---------- */}
       {step === 3 && crawl && profile && (
         <section className="space-y-8">
-          <Heading n={4} title="Ready to launch" sub={ideaMode ? "Simulated customers hear your idea and decide if they'd want it." : "Optional: let an AI explorer actually use your product first."} />
+          <Heading n={4} title="Run your test" sub={ideaMode ? "Simulated customers hear your idea and decide if they'd want it." : "Optional: let an AI explorer actually use your product first."} />
           <dl className="card grid divide-y divide-line sm:grid-cols-2 sm:[&>*:nth-child(odd)]:border-r sm:[&>*:nth-child(odd)]:border-line">
             <Summary label={ideaMode ? "Idea" : "Website"} value={ideaMode ? idea.name || crawl.pages[0]?.title || "Your idea" : crawl.url.replace(/^https?:\/\//, "").replace(/\/$/, "")} />
             <Summary label="Simulated customers" value={`${customers.toLocaleString("en-US")} · ${presetName}`} />
             <Summary label="Learning about" value={profile.focus?.length ? profile.focus.map((f) => FOCUS[f].label).join(" · ") : `Would they ${profile.goal}?`} />
+            <Summary label="Audience" value={profile.whoItsFor || presetName} />
             <Summary label="Uses" value={usesLine(plan, customers)} />
           </dl>
           {ideaMode ? (
@@ -437,11 +485,13 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
           <SizePicker plan={plan} value={fitSize(plan, size)} onChange={setSize} />
           <StarterNote plan={plan} />
           <ErrorNote error={error} />
+          {uncertain && <p role="alert">Check <a className="underline" href="/tests">My tests</a> for the existing run before starting another.</p>}
+          {!plan && <p role="status">Waiting for your allowance. <button className="underline" onClick={() => window.location.reload()}>Reload</button></p>}
           <div className="flex items-center justify-between gap-4 border-t border-line pt-6">
             <button onClick={() => setStep(2)} className="btn btn-text">
               Back
             </button>
-            <button onClick={launch} disabled={busy !== null} aria-busy={busy !== null} className="btn btn-primary h-12 px-8">
+            <button onClick={launch} disabled={busy !== null || !plan || uncertain} aria-busy={busy !== null} className="btn btn-primary h-12 px-8">
               {busy === "starting" ? "Starting…" : `Run ${customers} customers`}
               {busy !== "starting" && <Arrow />}
             </button>

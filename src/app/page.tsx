@@ -2,7 +2,8 @@ import Link from "next/link";
 import OrbitalHero from "@/components/landing/OrbitalHero";
 import ReportLab from "@/components/landing/home/ReportLab";
 import Faq from "@/components/landing/Faq";
-import StickyRun from "@/components/landing/StickyRun";
+
+import { exampleWebsiteRun } from "@/lib/example";
 import { homeDemo } from "@/lib/homeDemo";
 import { PACKS, PLANS, STARTER_CUSTOMERS, money } from "@/lib/plans";
 import { launchState } from "@/lib/launch";
@@ -44,6 +45,11 @@ const HONEST_MORE: [string, string][] = [
   ["Checked for copy-paste answers", "Each report checks that customers gave different reasons and quotes, and tells you if they didn't."],
 ];
 
+// Pair the ranked recommendation with a customer who raised the objection it addresses.
+const example = exampleWebsiteRun();
+const firstFix = example.advice?.fixes[0];
+const evidence = example.stats?.objections.find(objection => firstFix?.addresses.includes(objection.category));
+
 export default async function Home() {
   const demo = homeDemo();
   const s = demo.sample;
@@ -60,12 +66,12 @@ export default async function Home() {
         <div className="orbital-wrap">
           <div className="orbital-report-intro">
             <div>
-              <p className="orbital-label">Sample report</p>
+              <p className="orbital-label">Sample report · MealMate</p>
               <h2 id="report-title">Find the moment<br />you lose them.</h2>
             </div>
-            <p>Explore a simulation of a fictional meal-planning site. See where customers hesitate and which fixes could win them back.</p>
+            <p>Before a rocket flies, its team rehearses the mission. Before your site goes live, you can rehearse the customer journey.</p>
           </div>
-          <ReportLab data={s} funnel={demo.funnel} />
+          <ReportLab data={s} funnel={demo.funnel} evidence={evidence?.examples[0]} />
           <Link href="/example" className="orbital-secondary mt-6">Open the full report <span aria-hidden="true">→</span></Link>
         </div>
       </section>
@@ -102,6 +108,29 @@ export default async function Home() {
         <p className="mt-5 text-sm text-muted">You can also test mobile app screens, ads, business ideas, and connected GitHub repositories.</p>
       </section>
 
+      {/* ================= 6. A REAL FOUNDER ================= */}
+      {real.slice(0, 3).map((c) => (
+        <section key={c.slug} className="home-wide pb-16 sm:pb-24" aria-label={`Founder spotlight: ${c.founder}`}>
+          <Link href={`/case-studies/${c.slug}`} className="spot23 group">
+            <span className="spot23-faces" aria-hidden>
+              {/* small copies of the photos: they're shown at ~64px */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.photo.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-face" width={96} height={96} loading="lazy" decoding="async" />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={c.icon.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-icon" width={48} height={48} loading="lazy" decoding="async" />
+            </span>
+            <span className="spot23-copy">
+              <span className="t-label block">Founder spotlight</span>
+              <span className="mt-2 block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
+                {c.founder} tested {c.product}
+              </span>
+              <span className="mt-2 block text-sm text-muted">{c.crawler?.changed[0] ?? c.crawler?.found[0] ?? c.glance.find((item) => item.label === "Crawler test")?.value}</span>
+              <span className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Read the case study →</span>
+            </span>
+          </Link>
+        </section>
+      ))}
+
       {/* ================= 5. PRICING (free test first) ================= */}
       <section id="pricing" className="orbital-wrap orbital-pricing scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="price-title">
         <div className="max-w-2xl">
@@ -119,7 +148,7 @@ export default async function Home() {
               One simulation with {STARTER_CUSTOMERS} customers on your website, store or app. No card. See your score and the top reasons people said no.
             </p>
             <Link href="/onboarding" className="btn btn-primary mt-6 h-12 w-full sm:w-auto sm:px-8">
-              Start free
+              Test my site
             </Link>
           </div>
           <ul className="price27-paid">
@@ -143,29 +172,6 @@ export default async function Home() {
           </ul>
         </div>
       </section>
-
-      {/* ================= 6. A REAL FOUNDER ================= */}
-      {real.slice(0, 3).map((c) => (
-        <section key={c.slug} className="home-wide pb-16 sm:pb-24" aria-label={`Founder spotlight: ${c.founder}`}>
-          <Link href={`/case-studies/${c.slug}`} className="spot23 group">
-            <span className="spot23-faces" aria-hidden>
-              {/* small copies of the photos: they're shown at ~64px */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.photo.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-face" width={96} height={96} loading="lazy" decoding="async" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={c.icon.replace(/\.jpg$/, "-thumb.jpg")} alt="" className="spot23-icon" width={48} height={48} loading="lazy" decoding="async" />
-            </span>
-            <span className="spot23-copy">
-              <span className="t-label block">Founder spotlight</span>
-              <span className="mt-2 block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">
-                How {c.founder} tested {c.product}
-              </span>
-              {c.crawler && <span className="mt-2 block text-sm text-muted">{c.crawler.tested}</span>}
-              <span className="mt-3 inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">Read the case study →</span>
-            </span>
-          </Link>
-        </section>
-      ))}
 
       {/* ================= 7. HONEST BY DESIGN ================= */}
       <section className="home-wide pb-16 sm:pb-24" aria-labelledby="honest-title">
@@ -217,14 +223,13 @@ export default async function Home() {
           <p className="mx-auto mt-5 max-w-lg">Make a free account. Your first simulation has {STARTER_CUSTOMERS} customers and needs no card.</p>
           <div id="final-start" className="relative mx-auto mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/onboarding" className="orbital-primary">
-              Start free
+              Test my site
             </Link>
           </div>
         </div>
       </section>
 
-      {/* phones: a "Start" bar within thumb reach once the hero button is off screen */}
-      <StickyRun />
+
     </div>
   );
 }

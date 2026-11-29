@@ -1,28 +1,7 @@
 "use client";
-// v24 (2026-11-26, founder: "change the colour of the dashboard and make it more useful"):
-//   colours  off-white workspace, CHARCOAL rail with white text, a WASHED-DENIM greeting banner,
-//            white cards (globals.css "v24 DASHBOARD")
-//   useful   "Do this next" (ONE recommended action worked out from your real tests: nextStep()),
-//            "Running now" (tests still in progress), quick-start tiles for every kind of test,
-//            a launch checklist that ticks itself from what you've actually done, and a Crawlers
-//            forecast ("about N more 100-customer tests").
-// The dashboard (v7, 2026-11-23, founder: "looks like AI slop, make it professional like Fastlane;
-// no site menu at the top"). A calm LIGHT workspace: white panels with hairline borders, small
-// uppercase mono labels, mono numbers in quiet stat tiles, one blue accent. The site header and
-// footer are hidden here (globals.css: body:has(.dash-app)); the rail has the logo + Settings + Sign out.
-// (Earlier v6 notes:)
-//   rail     a full-height glass sidebar flush with the left edge: you, the 5 views (a pill glides
-//            between them), quick actions, your plan (phones: a tab row)
-//   top      search your tests (⌘K or /) + ONE main button: New test
-//   overview greeting + your latest result with its 100-dot crowd, 4 count-up tiles, the REVENUE
-//            WHAT-IF (RevenuePanel: your test x your numbers x an assumption, labelled), next
-//            fixes, what keeps blocking people, recent tests
-// Glass panels follow your cursor with a soft spotlight; everything animates in and respects
-// reduced motion / "Calmer motion".
-// Every number is counted from your own tests (src/lib/dashboard.ts). Empty states say so.
-// Press "N" anywhere (outside a text box) to start a new test.
+// Account overview and run history, using the signed-in founder’s own data.
 import GitHubPanel from "./GitHubPanel";
-import { openPaywall, type PaywallReason } from "@/lib/paywall";
+import { openPaywall } from "@/lib/paywall";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -63,7 +42,7 @@ const pctOf = (a: Analysis) => (a.pct === null ? "–" : `${a.pct}%`);
 // A plain white panel with a hairline border (the Fastlane-style surface).
 function Panel({ children, className = "", label, flush = false }: { children: React.ReactNode; className?: string; label?: string; i?: number; flush?: boolean }) {
   return (
-    <section aria-label={label} className={`fl-panel ${flush ? "" : "p-5 sm:p-6"} ${className}`}>
+    <section aria-label={label} className={`fl-panel min-w-0 ${flush ? "" : "p-5 sm:p-6"} ${className}`}>
       {children}
     </section>
   );
@@ -128,44 +107,8 @@ function Thumb({ a, size = "h-11 w-11" }: { a: Analysis; size?: string }) {
 }
 
 // ONE recommended action, worked out from the person's real tests and plan (never invented).
-type Step = { title: string; body: string; href: string; cta: string; paywall?: PaywallReason };
-
 // No test left to run (free test used, no plan, no paid Crawlers): new tests open the plans sheet.
 const outOfTests = (p: PlanData | undefined) => Boolean(p && !p.unlimited && !p.monthly && !((p.packs ?? 0) > 0) && p.left <= 0);
-function nextStep(d: DashboardData, latest: Analysis | undefined, running: Analysis[]): Step {
-  if (running.length) return { title: "Your test is running", body: `${running[0].label} is being tested right now. Open it to watch the simulated customers come in.`, href: `/run/${running[0].id}`, cta: "Watch it run" };
-  if (!latest) return { title: "Run your first test", body: "Paste a link, or add app screenshots or a video. Simulated customers tell you who would buy and why the rest leave.", href: "/onboarding", cta: "Start free test" };
-  // the free trial is done and nothing's been paid: the next step is unlocking that report
-  if (outOfTests(d.plan) && !d.plan.paid)
-    return {
-      title: "Your full report is waiting",
-      body: `You've seen the score for ${latest.label}. Unlock every fix, every simulated customer and the fix prompt, then keep testing your changes.`,
-      href: `/run/${latest.id}#unlock`,
-      cta: "Unlock the full report",
-      paywall: "locked",
-    };
-  const fix = d.fixes.find((f) => f.testId === latest.id) ?? d.fixes[0];
-  const site = latest.kind === "website" || latest.kind === "store";
-  const retested = d.analyses.filter((a) => a.label === latest.label && a.kind === latest.kind).length > 1;
-  if (fix && !retested)
-    return {
-      title: `Ship fix #1: ${fix.title}`,
-      body: `It could win back about ${fix.wins} simulated customer${fix.wins === 1 ? "" : "s"}. Make the change, then re-test the same crowd to see who changes their mind.`,
-      href: site ? `/app?url=${encodeURIComponent(latest.url)}&retest=${latest.id}${latest.kind === "store" ? "&type=store" : ""}` : `/run/${latest.id}#fixes`,
-      cta: site ? "Re-test after the fix" : "Open the fixes",
-    };
-  if (!d.analyses.some((a) => a.kind === "video")) return { title: "Test the ad that sends people here", body: "Your page is only half the story. See when viewers would swipe away from your TikTok, Reel or ad, and whether they'd tap through.", href: "/onboarding?kind=video", cta: "Test a video or ad" };
-  return { title: "Try a different crowd", body: "Same product, different people. Test it on another customer mind to see who it really works for.", href: "/onboarding", cta: "New test" };
-}
-
-// Quick-start tiles: every kind of test, one tap away.
-const QUICK: { href: string; label: string; icon: string }[] = [
-  { href: "/onboarding?kind=website", label: "Website", icon: "overview" },
-  { href: "/onboarding?kind=app", label: "Mobile app", icon: "phone" },
-  { href: "/onboarding?kind=idea", label: "Idea", icon: "bolt" },
-  { href: "/onboarding?kind=video", label: "Video or ad", icon: "play" },
-];
-
 function ViewAll({ onClick, children = "View all" }: { onClick: () => void; children?: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} className="text-xs text-faint transition-colors hover:text-fg">
@@ -242,13 +185,12 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
   }, [data.analyses]);
   const planLabel = plan.unlimited ? "Admin" : plan.plan === "pack" ? "Pay per analysis" : plan.plan === "free" ? "Free trial" : `${planName(plan.plan)} plan`;
   const subLine = subscriptionLine(plan.subscription);
-  const summary = latest
-    ? `${latest.label} ${latest.delta === null ? "scored" : latest.delta > 0 ? "climbed to" : latest.delta < 0 ? "slipped to" : "held at"} ${latest.score} of ${latest.total}.${latest.blocker ? ` Biggest blocker: ${latest.blocker}.` : ""}`
-    : `Your first test is free. ${plan.customers} simulated customers try your website, app, ad or idea.`;
-
+  const newest = data.analyses[0];
+  const failed = newest?.status === "error";
+  const complete = newest?.status === "done";
   const rev = useRevenue(latest, data.fixes);
   const running = data.analyses.filter((a) => a.status !== "done" && a.status !== "error");
-  const step = nextStep(data, latest, running);
+
   // the launch checklist ticks itself from what has really happened
   const checklist: [string, boolean][] = [
     ["Run your first test", data.analyses.length > 0],
@@ -258,8 +200,6 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
     ["Save a customer mind", data.minds.length > 0],
   ];
   const ticked = checklist.filter(([, ok]) => ok).length;
-  // how far the Crawlers left go, in plain words
-  const left = plan.unlimited ? null : plan.monthly ? plan.monthly.left + (plan.packs ?? 0) : plan.packs ? plan.packs : null;
   const idx = Math.max(0, VIEWS.findIndex(([id]) => id === view));
   const initial = (data.name || "?").charAt(0).toUpperCase();
 
@@ -451,88 +391,21 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
           {/* ===== OVERVIEW ===== */}
           {view === "overview" && (
             <>
-              {/* header: greeting + one sentence from the person's latest result */}
-              {/* the greeting banner: a quiet blue-black panel (no photos: the product is the visual) */}
-              <div className="dash-banner relative flex flex-wrap items-end justify-between gap-6 overflow-hidden rounded-2xl border border-line px-6 py-8 sm:px-8 sm:py-10">
-                <div className="relative z-10 min-w-0">
-                  <p className="fl-label dash-hello">
-                    {hello}, {data.name}
-                  </p>
-                  <h1 className="mt-3 max-w-3xl text-[1.75rem] font-semibold leading-tight tracking-tight sm:text-[2.1rem]">{summary}</h1>
-                </div>
-                {!latest && (
-                  <Link href="/example" className="relative z-10 text-sm font-medium underline underline-offset-4">
-                    See an example report
+              <section className="dash-banner rounded-2xl border border-line p-6 sm:p-10">
+                <p className="fl-label">{newest ? "Latest simulation" : `${hello}, ${data.name}`}</p>
+                <h1 className="rehearsal-finding mt-4">{newest ? newest.label : "Run your first test"}</h1>
+                <p className="mt-4 max-w-xl text-muted">{!newest ? "Start with your website. Choose an audience, then review the customer count and cost before you run it." :
+                  failed ? "This simulation stopped. Open it to see the reason and recovery options." :
+                  complete ? `Completed.${newest.blocker ? ` The biggest customer objection was ${newest.blocker}.` : ""}` :
+                  "In progress. You can return here while customers review your product."}</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <Link onClick={event => { if (!newest && outOfTests(plan)) { event.preventDefault(); openPaywall("no_tests"); } }} href={newest ? `/run/${newest.id}` : "/onboarding"} className="btn btn-primary px-5">
+                    {newest ? complete ? "Read the findings" : failed ? "View failed run" : "Open progress" : "Test my site"} →
                   </Link>
-                )}
-                {trendPcts.length > 1 && (
-                  <div className="study-dashboard-trend">
-                    <p className="study-label">Recent purchase intent</p>
-                    <ol className="study-dashboard-bars" aria-label="Recent purchase intent, oldest first">
-                      {trendPcts.slice(-8).map((value, index) => (
-                        <li key={index} title={`${value}%`} style={{ "--score": `${value}%` } as React.CSSProperties}>
-                          <span className="sr-only">{value}%</span>
-                        </li>
-                      ))}
-                    </ol>
-                  </div>
-                )}
-              </div>
-
-              {/* Do this next + quick start */}
-              <div className="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-                <section aria-label="Do this next" className="fl-panel dash-next flex flex-col justify-between gap-5 p-5 sm:p-6">
-                  <div>
-                    <p className="fl-label">Do this next</p>
-                    <h2 className="mt-3 text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{step.title}</h2>
-                    <p className="mt-2 max-w-xl text-sm text-muted">{step.body}</p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3">
-                    {step.paywall ? (
-                      <>
-                        <button type="button" onClick={() => openPaywall(step.paywall!)} className="btn btn-primary h-11 px-5 text-sm">
-                          {step.cta} <span aria-hidden>→</span>
-                        </button>
-                        <Link href={step.href} className="btn btn-ghost h-11 px-4 text-sm">
-                          See the preview
-                        </Link>
-                      </>
-                    ) : (
-                      <Link href={step.href} className="btn btn-primary h-11 px-5 text-sm">
-                        {step.cta} <span aria-hidden>→</span>
-                      </Link>
-                    )}
-                  </div>
-                </section>
-                <section aria-label="New simulation" className="fl-panel p-5 sm:p-6">
-                  <p className="fl-label">New simulation</p>
-                  <div className="mt-3 grid grid-cols-2 gap-2">
-                    {QUICK.map((q) => (
-                      <Link
-                        key={q.href}
-                        href={q.href}
-                        className={`dash-quickstart ${q.label === "Video or ad" ? "col-span-2" : ""}`}
-                        onClick={(e) => {
-                          // nothing left to run, or an ad test without Ad Analysis: show the plans sheet right here
-                          const gate: PaywallReason | null = outOfTests(data.plan) ? "no_tests" : q.icon === "play" && !data.plan.ads && !data.plan.unlimited ? "no_ads" : null;
-                          if (gate) {
-                            e.preventDefault();
-                            openPaywall(gate);
-                          }
-                        }}
-                      >
-                        <Icon name={q.icon} className="h-4 w-4" /> {q.label}
-                      </Link>
-                    ))}
-                  </div>
-                  {left !== null && (
-                    <p className="mt-4 text-xs text-faint">
-                      {left.toLocaleString("en-US")} Crawlers left · about {Math.floor(left / 100)} more 100-customer test{Math.floor(left / 100) === 1 ? "" : "s"}
-                    </p>
-                  )}
-                </section>
-              </div>
-
+                  {!newest && <Link href="/example" className="btn btn-secondary px-5">See a sample report</Link>}
+                </div>
+              </section>
+              {newest && <>
               {/* connect GitHub, then send the crawlers to a repo's live site / preview in one click */}
               <GitHubPanel admin={Boolean(plan.unlimited)} />
 
@@ -543,7 +416,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                     <span className="dash-live" aria-hidden />
                     <p className="fl-label">Running now</p>
                   </div>
-                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {running.slice(0, 4).map((a) => (
                       <li key={a.id}>
                         <Link href={`/run/${a.id}`} className="flex items-center gap-3 rounded-xl border border-line p-2.5 transition-colors hover:border-line-strong">
@@ -715,6 +588,7 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                   <ViewAll onClick={() => pick("fixes")}>Get your invite link</ViewAll>
                 </div>
               )}
+              </>}
             </>
           )}
 

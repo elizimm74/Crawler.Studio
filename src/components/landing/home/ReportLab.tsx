@@ -8,11 +8,11 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { SampleData } from "@/components/landing/home/SampleReport";
 import type { FunnelRow } from "@/lib/homeDemo";
 
-const TABS = ["Purchase intent", "Objections", "Friction", "Personas", "Audience", "Recommendations"] as const;
-const VERDICT = { buy: "Would buy", maybe: "Maybe", no: "Wouldn't buy" } as const;
+const TABS = ["Signup intent", "Objections", "Friction", "Personas", "Audience", "Recommendations"] as const;
+const VERDICT = { buy: "Would sign up", maybe: "Maybe", no: "Wouldn’t sign up" } as const;
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 
-export default function ReportLab({ data, funnel }: { data: SampleData; funnel: FunnelRow[] }) {
+export default function ReportLab({ data, funnel, evidence }: { data: SampleData; funnel: FunnelRow[]; evidence?: string }) {
   const id = useId();
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const [active, setActive] = useState(0);
@@ -69,15 +69,17 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
       </div>
 
       <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className="rl-body" key={tab}>
-        {tab === "Purchase intent" && (
+        {tab === "Signup intent" && (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div>
-              <p className="rl-big">
-                {pct(data.buy, data.total)}<span>%</span>
-              </p>
-              <p className="mt-2 text-[15px] font-medium">would sign up · {data.buy} of {data.total} simulated customers</p>
+              {data.fixes[0] && <>
+                <h3 className="rehearsal-finding">{data.fixes[0].title}</h3>
+                {evidence ? <blockquote className="mt-3 text-muted">“{evidence}”<cite className="mt-1 block text-xs not-italic">Simulated customer · MealMate</cite></blockquote> : <p className="mt-3 text-muted">{data.fixes[0].problem}</p>}
+                <p className="mt-4">{data.fixes[0].change}</p>
+              </>}
             </div>
             <div>
+              <p className="mb-4 font-medium">{data.buy} of {data.total} would sign up ({pct(data.buy, data.total)}%)</p>
               <div className="rl-stack" aria-hidden>
                 <i className="is-buy" style={{ flexGrow: data.buy }} />
                 <i className="is-maybe" style={{ flexGrow: data.maybe }} />
@@ -113,7 +115,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                     {o.category}
                   </p>
                   <p className="text-sm tabular-nums text-muted">
-                    {o.count} customers · {o.pct}% of non-buyers
+                    {o.count} customers · {o.pct}% of customers who hesitated or declined
                   </p>
                 </div>
                 <div className="rl-bar mt-2" aria-hidden>
@@ -147,7 +149,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                 <p className="rl-kicker">Biggest drop</p>
                 <p className="mt-2 text-xl font-semibold tracking-tight">{worst.label}</p>
                 <p className="mt-2 text-sm text-muted">
-                  {worst.lost} of the {lostTotal} customers who didn&apos;t buy stopped here. Fix this step first.
+                  {worst.lost} of the {lostTotal} customers who didn&apos;t sign up stopped here. Fix this step first.
                 </p>
               </div>
             )}
@@ -193,7 +195,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
           <div className="grid gap-8 md:grid-cols-2">
             {data.segments.map((seg) => (
               <div key={seg.label}>
-                <p className="rl-kicker">Buy rate by {seg.label}</p>
+                <p className="rl-kicker">Signup intent by {seg.label}</p>
                 <ul className="mt-4 space-y-3">
                   {seg.rows.map((r) => (
                     <li key={r.value} className="grid grid-cols-[minmax(0,8rem)_minmax(2rem,1fr)_3.5rem] items-center gap-3 text-sm">

@@ -78,6 +78,7 @@ export default function Report({ run, demo = false }: { run: Run & { filesPrefix
         <ReportHero
           label={shownName}
           tag="free trial preview"
+          finding={top && top.category !== "none" ? { title: top.category, evidence: top.examples[0] ?? `${top.count} simulated customers raised this objection.` } : undefined}
           value={stats.buy}
           total={stats.total}
           headline={`would ${goal}`}
@@ -127,6 +128,7 @@ export default function Report({ run, demo = false }: { run: Run & { filesPrefix
       {/* ---------- 1. The answer ---------- */}
       <ReportHero
         label={shownName}
+        finding={fixes[0] ? { title: fixes[0].title, evidence: stats.objections.find(o => fixes[0].addresses?.includes(o.category))?.examples[0] || fixes[0].problem, change: fixes[0].change } : undefined}
         tag={isIdea ? "idea report" : run.profile?.productType === "store" ? "store report" : "report"}
         value={stats.buy}
         total={stats.total}
