@@ -4,17 +4,32 @@
 // feedback, audience breakdown, recommended improvements; sample data clearly labelled").
 // Six tabs, all fed by the made-up MealMate demo run (src/lib/homeDemo.ts), which is produced by
 // the REAL counting code, so the numbers add up exactly like a real report. Labelled "illustrative".
-import { useState } from "react";
+import { useId, useRef, useState, type KeyboardEvent } from "react";
 import type { SampleData } from "@/components/landing/home/SampleReport";
 import type { FunnelRow } from "@/lib/homeDemo";
 
 const TABS = ["Purchase intent", "Objections", "Friction", "Personas", "Audience", "Recommendations"] as const;
-type Tab = (typeof TABS)[number];
 const VERDICT = { buy: "Would buy", maybe: "Maybe", no: "Wouldn't buy" } as const;
 const pct = (n: number, d: number) => (d ? Math.round((n / d) * 100) : 0);
 
 export default function ReportLab({ data, funnel }: { data: SampleData; funnel: FunnelRow[] }) {
-  const [tab, setTab] = useState<Tab>("Purchase intent");
+  const id = useId();
+  const buttons = useRef<(HTMLButtonElement | null)[]>([]);
+  const [active, setActive] = useState(0);
+  const tab = TABS[active];
+
+  function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    const next = {
+      ArrowLeft: (index + TABS.length - 1) % TABS.length,
+      ArrowRight: (index + 1) % TABS.length,
+      Home: 0,
+      End: TABS.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    setActive(next);
+    buttons.current[next]?.focus();
+  }
   const [who, setWho] = useState<"all" | "buy" | "maybe" | "no">("all");
   const lostTotal = funnel.reduce((a, r) => a + r.lost, 0);
   const worst = [...funnel].sort((a, b) => b.lost - a.lost)[0];
@@ -25,38 +40,48 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
       {/* the report's own header, like the real one */}
       <div className="rl-top">
         <div className="min-w-0">
-          <p className="rl-kicker">Sample report · illustrative data</p>
-          <p className="truncate text-lg font-semibold tracking-tight">{data.host} · Run 01</p>
+          <p className="rl-kicker">Illustrative data</p>
+          <p className="truncate text-lg font-semibold tracking-tight">{data.host}</p>
         </div>
         <p className="rl-meta">
-          {data.total} simulated customers · demo site, not a real company
+          {data.total} simulated customers
         </p>
       </div>
 
       <div className="rl-tabs" role="tablist" aria-label="Sample report sections">
-        {TABS.map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} aria-controls="rl-panel" id={`rl-${t}`} onClick={() => setTab(t)} className="rl-tab">
+        {TABS.map((t, index) => (
+          <button
+            key={t}
+            ref={(button) => { buttons.current[index] = button; }}
+            role="tab"
+            type="button"
+            tabIndex={active === index ? 0 : -1}
+            aria-selected={active === index}
+            aria-controls={`${id}-panel`}
+            id={`${id}-tab-${index}`}
+            onClick={() => setActive(index)}
+            onKeyDown={(event) => moveTab(event, index)}
+            className="rl-tab"
+          >
             {t}
           </button>
         ))}
       </div>
 
-      <div id="rl-panel" role="tabpanel" aria-labelledby={`rl-${tab}`} className="rl-body" key={tab}>
+      <div id={`${id}-panel`} role="tabpanel" aria-labelledby={`${id}-tab-${active}`} tabIndex={0} className="rl-body" key={tab}>
         {tab === "Purchase intent" && (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
             <div>
               <p className="rl-big">
-                {data.buy}
-                <span>/{data.total}</span>
+                {pct(data.buy, data.total)}<span>%</span>
               </p>
-              <p className="mt-2 text-[15px] font-medium">would sign up</p>
-              <p className="mt-3 max-w-sm text-sm text-[#45443f]">Most people leave because they can&apos;t see the price or any proof. That&apos;s simulated buying intent, not a forecast of real sales.</p>
+              <p className="mt-2 text-[15px] font-medium">would sign up · {data.buy} of {data.total} simulated customers</p>
             </div>
             <div>
               <div className="rl-stack" aria-hidden>
-                <i className="is-buy" style={{ width: `${pct(data.buy, data.total)}%` }} />
-                <i className="is-maybe" style={{ width: `${pct(data.maybe, data.total)}%` }} />
-                <i className="is-no" style={{ width: `${pct(data.no, data.total)}%` }} />
+                <i className="is-buy" style={{ flexGrow: data.buy }} />
+                <i className="is-maybe" style={{ flexGrow: data.maybe }} />
+                <i className="is-no" style={{ flexGrow: data.no }} />
               </div>
               <ul className="mt-5 grid gap-3 sm:grid-cols-3">
                 {(
@@ -81,13 +106,13 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
 
         {tab === "Objections" && (
           <ul className="space-y-4">
-            {data.objections.map((o, i) => (
+            {data.objections.map((o) => (
               <li key={o.category} className="rl-row">
-                <div className="flex items-baseline justify-between gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="font-medium capitalize">
-                    <span className="rl-n">0{i + 1}</span> {o.category}
+                    {o.category}
                   </p>
-                  <p className="shrink-0 text-sm tabular-nums text-[#45443f]">
+                  <p className="text-sm tabular-nums text-[#45443f]">
                     {o.count} customers · {o.pct}% of non-buyers
                   </p>
                 </div>
@@ -105,7 +130,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
             <ol className="space-y-4">
               {funnel.map((r, i) => (
                 <li key={r.step} className="rl-row">
-                  <div className="flex items-baseline justify-between gap-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <p className="font-medium">
                       <span className="rl-n">Step {i + 1}</span> {r.label}
                     </p>
@@ -138,11 +163,11 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                 </button>
               ))}
             </div>
-            <ul className="mt-5 grid gap-3 md:grid-cols-2">
+            <ul className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
               {people.slice(0, 6).map((p, i) => (
                 <li key={i} className="rl-cell">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="truncate text-sm font-medium capitalize">{p.label}</p>
+                  <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                    <p className="break-words text-sm font-medium capitalize">{p.label}</p>
                     <span className={`rl-chip is-${p.verdict}`}>{VERDICT[p.verdict]}</span>
                   </div>
                   <p className="mt-3 text-[15px] leading-snug">&ldquo;{p.quote}&rdquo;</p>
@@ -171,8 +196,8 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
                 <p className="rl-kicker">Buy rate by {seg.label}</p>
                 <ul className="mt-4 space-y-3">
                   {seg.rows.map((r) => (
-                    <li key={r.value} className="grid grid-cols-[8rem_minmax(0,1fr)_3.5rem] items-center gap-3 text-sm">
-                      <span className="truncate capitalize">{r.value}</span>
+                    <li key={r.value} className="grid grid-cols-[minmax(0,8rem)_minmax(2rem,1fr)_3.5rem] items-center gap-3 text-sm">
+                      <span className="break-words capitalize">{r.value}</span>
                       <span className="rl-bar" aria-hidden>
                         <i style={{ width: `${Math.round(r.buyRate * 100)}%` }} />
                       </span>
@@ -212,7 +237,7 @@ export default function ReportLab({ data, funnel }: { data: SampleData; funnel: 
           </ol>
         )}
       </div>
-      <p className="rl-foot">Illustrative sample from a made-up site (MealMate), counted by Crawler&apos;s real report code. Your report uses your pages and your audience.</p>
+      <p className="rl-foot">This sample uses a fictional site. Your report uses your website and the audience you choose.</p>
     </div>
   );
 }
