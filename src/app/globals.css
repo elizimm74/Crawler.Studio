@@ -4492,8 +4492,8 @@ html[data-calm] body::after { animation: none; }
 /* the glowing monospace question (RGB split edge, like the film's title cards) */
 .mono-glow {
   font-family: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace !important;
-  font-weight: 500 !important; text-transform: uppercase; letter-spacing: 0.08em !important; color: #f4fbff !important;
-  text-shadow: -1.5px 0 rgb(255 60 90 / 0.55), 1.5px 0 rgb(158 158 158 / 0.55), 0 0 18px rgb(222 222 222 / 0.55), 0 0 42px rgb(203 203 203 / 0.25);
+  font-weight: 500 !important; text-transform: uppercase; letter-spacing: 0.08em !important; color: #ffffff !important;
+  text-shadow: 0 0 18px rgb(222 222 222 / 0.55), 0 0 42px rgb(203 203 203 / 0.25);
 }
 .mono-glow .cursor { display: inline-block; width: 0.55em; height: 1em; margin-left: 0.12em; vertical-align: -0.12em; background: currentColor; box-shadow: 0 0 12px rgb(222 222 222 / 0.7); animation: blink 1.05s steps(1) infinite; }
 @keyframes blink { 50% { opacity: 0; } }
