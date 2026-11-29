@@ -60,7 +60,7 @@ export default function TestingStatus() {
                     {" "}
                     The worker&apos;s key ends in <b>…{d.key.last4}</b> and is {d.key.length} characters long.
                     {d.key.kind && d.key.kind !== "api"
-                      ? ` It's ${d.key.kind === "admin" ? "an ADMIN key" : d.key.kind === "oauth" ? "a Claude subscription token" : "not a normal API key"}: make a normal API key (sk-ant-api…) instead.`
+                      ? ` It's ${d.key.kind === "admin" ? "an ADMIN key" : d.key.kind === "oauth" ? "a Claude subscription token" : "not a normal API key"}: make a normal API key in the console (API keys → Create key) instead.`
                       : ""}
                     {d.key.hiddenChars ? " It was pasted with extra spaces or quotes (we strip them, but check the value)." : ""}
                   </>

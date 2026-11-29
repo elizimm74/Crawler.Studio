@@ -19,13 +19,13 @@ export const anthropic = new Anthropic({ apiKey: KEY ?? null });
 // The Anthropic Console shows the same start and last characters, so the founder can compare.
 // Safe facts about the key for the worker's status row (never the key itself).
 // `kind` comes from the key's PREFIX only (the same for every key of that type, not secret):
-//   api   = sk-ant-api…   a normal API key (the only kind that works here)
+//   api   = sk-ant-api… or sk-ant-usr… a normal API key (sk-ant-usr = the newer console keys linked to a person)
 //   admin = sk-ant-admin… an Admin key (for managing the org; can't call the AI)
 //   oauth = sk-ant-oat…   a Claude subscription / Claude Code token (not an API key)
 export function aiKeyFacts(): { present: boolean; length: number; last4: string; looksLikeKey: boolean; kind: string; hiddenChars: boolean } {
   const raw = process.env.ANTHROPIC_API_KEY ?? "";
   if (!KEY) return { present: false, length: 0, last4: "", looksLikeKey: false, kind: "none", hiddenChars: false };
-  const kind = KEY.startsWith("sk-ant-api") ? "api" : KEY.startsWith("sk-ant-admin") ? "admin" : KEY.startsWith("sk-ant-oat") ? "oauth" : KEY.startsWith("sk-ant-") ? "other sk-ant" : "not an Anthropic key";
+  const kind = KEY.startsWith("sk-ant-api") || KEY.startsWith("sk-ant-usr") ? "api" : KEY.startsWith("sk-ant-admin") ? "admin" : KEY.startsWith("sk-ant-oat") ? "oauth" : KEY.startsWith("sk-ant-") ? "other sk-ant" : "not an Anthropic key";
   return {
     present: true,
     length: KEY.length,
