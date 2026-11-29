@@ -3935,3 +3935,15 @@ html .paysheet:focus,
 html .paysheet:focus-visible {
   outline: none !important;
 }
+
+/* ---------- v34 ONE QUESTION PER SCREEN: each new question slides in softly ---------- */
+.about-q {
+  animation: about-q-in 380ms var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+@keyframes about-q-in {
+  from { opacity: 0; transform: translateX(18px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about-q { animation: none; }
+}
+html[data-calm] .about-q { animation: none; }

@@ -15,8 +15,9 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
+import AboutQuestions, { ABOUT_SCREENS } from "@/components/AboutQuestions";
 import { Arrow } from "@/components/landing/UrlForm";
-import { AGES, GOALS, HEARD, ROLES, STAGES, firstTouch, type About } from "@/lib/insights";
+import { firstTouch, type About } from "@/lib/insights";
 import { CATEGORIES, type Category } from "@/lib/category";
 import { FOCUS, type FocusId } from "@/lib/productTypes";
 import { STARTER_CUSTOMERS } from "@/lib/plans";
@@ -53,9 +54,14 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
   const [about, setAbout] = useState<About>({});
   // the tile question counts as a step only when it was shown
   const first = choose ? 0 : 1;
-  const steps = (firstTime ? 3 : 2) + (choose ? 1 : 0);
-  const shown = step - first + 1; // "step N of M" as the person sees it
-  const pick = (k: keyof About, v: string) => setAbout((a) => ({ ...a, [k]: a[k] === v ? undefined : v }));
+  // ONE QUESTION PER SCREEN (2026-11-29, founder): step 2 is split into "what to learn" (part 0),
+  // "who is it for" (part 1) and "what is it" (part 2; ideas skip it, their form asks). New accounts
+  // then get the "about you" questions one by one (AboutQuestions).
+  const [part, setPart] = useState(0);
+  const parts = kind === "idea" ? 2 : 3;
+  const steps = (choose ? 1 : 0) + 1 + parts + (firstTime ? ABOUT_SCREENS : 0);
+  const [aq, setAq] = useState(0); // which about-you question is showing (step 3)
+  const shown = step === 0 ? 1 : step === 1 ? 2 - first : step === 2 ? 3 - first + part : 3 - first + parts + aq; // "step N of M" as the person sees it
   const audience = whoText.trim() || who;
   const site = kind === "website" || kind === "store";
   const autoChecked = useRef(false);
@@ -93,7 +99,7 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
     top();
     const t = window.setTimeout(top, 120); // again after the page change has settled
     return () => window.clearTimeout(t);
-  }, [step]);
+  }, [step, part]);
 
   // Came from the home page with a URL? Check it straight away.
   useEffect(() => {
@@ -350,62 +356,97 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
           aria-labelledby="ob-q2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (firstTime) setStep(3);
+            if (part < parts - 1) setPart(part + 1);
+            else if (firstTime) setStep(3);
             else void finish();
           }}
         >
-          <button type="button" onClick={() => setStep(1)} className="btn btn-text -ml-3 h-10 text-sm">
+          <button type="button" onClick={() => (part > 0 ? setPart(part - 1) : setStep(1))} className="btn btn-text -ml-3 h-10 text-sm">
             ← Back
           </button>
-          <p className="t-label mt-4">step {shown} of {steps}</p>
-          <h1 id="ob-q2" className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            What do you want to learn?
-          </h1>
-          <p className="mt-3 text-muted">Pick one or more. Simulated customers pay extra attention to these.</p>
-          <div className="mt-6 grid gap-2 sm:grid-cols-2" role="group" aria-label="What you want to learn">
-            {(Object.keys(FOCUS) as FocusId[]).map((id) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={focus.includes(id)}
-                onClick={() => toggleFocus(id)}
-                className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 text-left transition-colors ${
-                  focus.includes(id) ? "border-accent bg-accent/10" : "border-line bg-subtle hover:border-line-strong"
-                }`}
-              >
-                <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${focus.includes(id) ? "border-accent bg-accent text-white" : "border-line-strong"}`} aria-hidden>
-                  {focus.includes(id) && "✓"}
-                </span>
-                <span className="text-sm font-medium">{FOCUS[id].label}</span>
-              </button>
-            ))}
-          </div>
+          <p className="t-label mt-4">
+            step {shown} of {steps}
+            {part > 0 ? " · optional" : ""}
+          </p>
 
-          <fieldset className="mt-10">
-            <legend className="text-sm font-medium">
-              Who is it for? <span className="font-normal text-faint">optional, you can fine-tune the audience later</span>
-            </legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {WHO.map((w) => (
-                <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(who === w ? "" : w)} className="chip">
-                  {w}
-                </button>
-              ))}
+          {part === 0 && (
+            <div key="learn" className="about-q mt-6">
+              <h1 id="ob-q2" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                What do you want to learn?
+              </h1>
+              <p className="mt-3 text-muted">Pick one or more. Simulated customers pay extra attention to these.</p>
+              <div className="mt-6 grid gap-2 sm:grid-cols-2" role="group" aria-label="What you want to learn">
+                {(Object.keys(FOCUS) as FocusId[]).map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={focus.includes(id)}
+                    onClick={() => toggleFocus(id)}
+                    className={`flex min-h-14 items-center gap-3 rounded-xl border px-4 text-left transition-colors ${
+                      focus.includes(id) ? "border-accent bg-accent/10" : "border-line bg-subtle hover:border-line-strong"
+                    }`}
+                  >
+                    <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border ${focus.includes(id) ? "border-accent bg-accent text-white" : "border-line-strong"}`} aria-hidden>
+                      {focus.includes(id) && "✓"}
+                    </span>
+                    <span className="text-sm font-medium">{FOCUS[id].label}</span>
+                  </button>
+                ))}
+              </div>
+
             </div>
-            <input value={whoText} onChange={(e) => setWhoText(e.target.value.slice(0, 200))} placeholder="or in your words, e.g. college students who cook on a budget" className="field mt-3" aria-label="Describe who it is for" />
-            <input
-              value={what}
-              onChange={(e) => setWhat(e.target.value.slice(0, 200))}
-              placeholder={kind === "idea" ? "Your idea in one line, e.g. a meal planner for busy parents" : category === "clothing" || category === "ecommerce" ? "What do you sell? e.g. streetwear" : "What is it? e.g. a meal planner for busy parents"}
-              className="field mt-3"
-              aria-label="What is it"
-            />
-          </fieldset>
+          )}
 
-          <button type="submit" disabled={busy || focus.length === 0} aria-busy={busy} className="btn btn-primary mt-10 h-14 w-full text-base">
-            {busy ? "Starting…" : firstTime ? "Next" : nextLabel}
-            {!busy && <Arrow />}
-          </button>
+          {part === 1 && (
+            <div key="who" className="about-q mt-6">
+              <h1 id="ob-q2" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                Who is it for?
+              </h1>
+              <p className="mt-3 text-muted">Optional. You can fine-tune the audience before the test runs.</p>
+              <div className="mt-8 flex flex-wrap gap-2" role="group" aria-label="Who is it for">
+                {WHO.map((w) => (
+                  <button key={w} type="button" aria-pressed={who === w} onClick={() => setWho(who === w ? "" : w)} className="chip h-12 px-5 text-[15px]">
+                    {w}
+                  </button>
+                ))}
+              </div>
+              <input value={whoText} onChange={(e) => setWhoText(e.target.value.slice(0, 200))} placeholder="or in your words, e.g. college students who cook on a budget" className="field mt-4" aria-label="Describe who it is for" />
+            </div>
+          )}
+
+          {part === 2 && (
+            <div key="what" className="about-q mt-6">
+              <h1 id="ob-q2" className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                {category === "clothing" || category === "ecommerce" ? "What do you sell?" : "What is it, in one line?"}
+              </h1>
+              <p className="mt-3 text-muted">Optional. Crawler reads your product too; this just helps it get it right.</p>
+              <input
+                autoFocus
+                value={what}
+                onChange={(e) => setWhat(e.target.value.slice(0, 200))}
+                placeholder={category === "clothing" || category === "ecommerce" ? "e.g. streetwear" : "e.g. a meal planner for busy parents"}
+                className="field mt-8"
+                aria-label="What is it"
+              />
+            </div>
+          )}
+
+          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <button type="submit" disabled={busy || focus.length === 0} aria-busy={busy} className="btn btn-primary h-14 flex-1 text-base">
+              {busy ? "Starting…" : part < parts - 1 || firstTime ? "Next" : nextLabel}
+              {!busy && <Arrow />}
+            </button>
+            {part > 0 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => (part < parts - 1 ? setPart(part + 1) : firstTime ? setStep(3) : void finish())}
+                className="btn btn-ghost h-14 px-6 text-base"
+              >
+                Skip
+              </button>
+            )}
+          </div>
           <p className="mt-4 text-center text-xs text-faint">
             Nothing is used yet: you&apos;ll see a summary and confirm before the test runs. Free: 1 test with {STARTER_CUSTOMERS} simulated customers, no card.
           </p>
@@ -413,49 +454,21 @@ export default function Onboarding({ startUrl, startKind = "website", mind, pres
       )}
 
       {step === 3 && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void finish();
+        <AboutQuestions
+          about={about}
+          setAbout={setAbout}
+          offset={(choose ? 1 : 0) + 1 + parts}
+          total={steps}
+          onIndex={setAq}
+          bar={false}
+          onBack={() => {
+            setPart(parts - 1);
+            setStep(2);
           }}
-          className="mt-12"
-          aria-labelledby="ob-q3"
-        >
-          <button type="button" onClick={() => setStep(2)} className="btn btn-text -ml-3 h-10 text-sm">
-            ← Back
-          </button>
-          <p className="t-label mt-4">step {shown} of {steps} · optional · 10 seconds</p>
-          <h1 id="ob-q3" className="mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
-            Quick, about you.
-          </h1>
-          <p className="mt-3 text-muted">Tap what fits. It helps us build Crawler for people like you.</p>
-          <Choice legend="Your age" options={Object.fromEntries(AGES.map((a) => [a, a]))} value={about.age} onPick={(v) => pick("age", v)} />
-          <Choice legend="Where did you hear about Crawler?" options={HEARD} value={about.heard} onPick={(v) => pick("heard", v)} />
-          {about.heard === "other" && (
-            <input
-              value={about.heardOther ?? ""}
-              onChange={(e) => setAbout((a) => ({ ...a, heardOther: e.target.value.slice(0, 80) }))}
-              placeholder="Where? e.g. a newsletter, a Discord, a podcast"
-              className="field mt-3"
-              aria-label="Where did you hear about Crawler"
-            />
-          )}
-          <Choice legend="What describes you best?" options={ROLES} value={about.role} onPick={(v) => pick("role", v)} />
-          <Choice legend="Where is your product?" options={STAGES} value={about.stage} onPick={(v) => pick("stage", v)} />
-          <Choice legend="What do you want most?" options={GOALS} value={about.goal} onPick={(v) => pick("goal", v)} />
-          <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-            <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary h-14 flex-1 text-base">
-              {busy ? "Starting…" : nextLabel}
-              {!busy && <Arrow />}
-            </button>
-            <button type="button" disabled={busy} onClick={() => void finish(true)} className="btn btn-ghost h-14 px-6 text-base">
-              Skip
-            </button>
-          </div>
-          <p className="mt-4 text-center text-xs text-faint">
-            Crawler is for people 13 and older. We only look at these answers as totals, never sell them, and never show them publicly.
-          </p>
-        </form>
+          onFinish={() => void finish()}
+          busy={busy}
+          finishLabel={nextLabel}
+        />
       )}
     </div>
   );
