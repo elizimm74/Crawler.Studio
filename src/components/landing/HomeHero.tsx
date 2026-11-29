@@ -48,8 +48,7 @@ export default function HomeHero({ launch, starter }: { launch: LaunchState; sta
         Will your startup actually make money?<span className="cursor" aria-hidden />
       </h1>
       <p className="h40-lead subtitle">
-        Find out before you launch. Simulated customers try your site and tell you
-        <br className="hidden md:inline" /> who would pay, what stops the rest, and what to fix first.
+        Find out before you launch. Simulated customers try your site and tell you who would pay, what stops the rest, and what to fix first.
       </p>
 
       {/* the product's own input, front and centre */}

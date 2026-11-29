@@ -4534,3 +4534,4 @@ html body .hero41 .h40-card:not(#v40) { background: rgb(10 10 10 / 0.55); }
 
 /* END CARD: the logo alone in a white square */
 .endcard41 { display: inline-flex; width: 5.5rem; height: 5.5rem; align-items: center; justify-content: center; border-radius: 18px; background: #ffffff; box-shadow: 0 0 40px rgb(255 255 255 / 0.12); }
+.hero41 .h40-lead { max-width: 36rem; text-wrap: balance; }
