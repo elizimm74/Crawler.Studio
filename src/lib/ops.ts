@@ -12,7 +12,8 @@ export type OpsEvent = { id: number; kind: string; data: Record<string, unknown>
 // $1,234 or $12.50 (cents in, dollars out)
 export const usd = (cents: unknown) => {
   const c = Number(cents) || 0;
-  return `$${(c / 100).toLocaleString("en-US", { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  const a = Math.abs(c); // a loss reads "-$0.23", not "$-0.23"
+  return `${c < 0 ? "-" : ""}$${(a / 100).toLocaleString("en-US", { minimumFractionDigits: a % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 };
 const num = (n: unknown) => (Number(n) || 0).toLocaleString("en-US");
 const who = (d: Record<string, unknown>) => (d.email ? String(d.email) : "someone");
