@@ -309,6 +309,16 @@ test("money formatting", () => eq([R.money(840), R.money(12400), R.money(240000)
 // ---------- founder pulse: Slack messages + daily report ----------
 const O = require(path.join(lib, "ops.js"));
 const ev = (kind, data) => ({ id: 1, kind, data, created_at: new Date().toISOString() });
+test("Slack channels: money -> sales, people -> growth, problems -> alerts; falls back to the shared webhook", () => [
+  eq(O.channelFor("payment"), "sales", "channel"),
+  eq(O.channelFor("signup"), "growth", "channel"),
+  eq(O.channelFor("test_failed"), "alerts", "channel"),
+  eq(O.channelFor("ai_down"), "alerts", "channel"),
+  eq(O.webhookFor("sales", { SLACK_WEBHOOK_SALES: "https://a", SLACK_WEBHOOK_URL: "https://b" }), "https://a", "channel"),
+  eq(O.webhookFor("growth", { SLACK_WEBHOOK_URL: "https://b" }), "https://b", "channel"),
+  eq(O.webhookFor("alerts", {}), undefined, "none"),
+  eq(O.formatEvent(ev("ai_down", { detail: "401" })).includes("paused"), true, "ai_down"),
+].find(Boolean) ?? null);
 test("first ever payment is celebrated; amounts in dollars; email stays masked", () => {
   const t = O.formatEvent(ev("payment", { amount: 2500, plan: "starter", email: "j***@gmail.com", today: 2500, best_before: 0, all_time: 2500, all_time_before: 0, mrr: 2500 }));
   return t.includes("$25") && t.includes("first ever payment") && t.includes("j***@gmail.com") && !t.includes("record") ? null : t;

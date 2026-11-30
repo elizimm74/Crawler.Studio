@@ -98,6 +98,18 @@ export function formatEvent(e: OpsEvent): string | null {
     case "sales_request":
       lines.push(`:briefcase: *Custom volume request* from ${String(d.name ?? "someone")} (${String(d.email ?? "no email")})${d.company ? ` at ${String(d.company)}` : ""}${d.volume ? ` · wants ${String(d.volume)}` : ""}. Reply by email.`);
       break;
+    case "ai_down":
+      lines.push(`:rotating_light: *Testing is paused.* The AI key was refused (${String(d.detail ?? "no detail")}). Fix the key in Railway; customers see a friendly pause notice.`);
+      break;
+    case "ai_back":
+      lines.push(":white_check_mark: AI is working again. Testing is back on.");
+      break;
+    case "worker_offline":
+      lines.push(":rotating_light: *The test machine (worker) hasn't checked in for 15+ minutes.* Tests will wait in the queue. Check Railway.");
+      break;
+    case "worker_back":
+      lines.push(":white_check_mark: The test machine is back online.");
+      break;
     case "hello":
       lines.push(":wave: *Crawler Pulse is connected.* Sales, subscribers, sign-ups and problems will show up here, plus a daily report at 9pm.");
       break;
@@ -159,6 +171,25 @@ export function formatDigest(d: Digest): string {
   if (d.failed) watch.push(`${num(d.failed)} failed test${d.failed === 1 ? "" : "s"}`);
   if (watch.length) lines.push(`:eyes: Watch: ${watch.join(" · ")}`);
   return lines.join("\n");
+}
+
+// CHANNELS (founder: "get the channels up to track everything"). A Slack webhook posts to ONE channel,
+// so each channel has its own env var. Anything not set falls back to SLACK_WEBHOOK_URL (the old single channel).
+//   sales   #crawler-sales   money: payments, subscribers, cancels, plan changes, custom-volume requests
+//   growth  #crawler-growth  people: sign-ups, waitlist joins
+//   alerts  #crawler-alerts  problems: failed tests/analyses, AI key trouble, worker offline
+//   digest  #crawler-digest  the daily report
+export type Channel = "sales" | "growth" | "alerts" | "digest";
+export const CHANNELS: Channel[] = ["sales", "growth", "alerts", "digest"];
+const KIND_CHANNEL: Record<string, Channel> = {
+  payment: "sales", sub_new: "sales", sub_recovered: "sales", payment_failed: "sales", cancel_scheduled: "sales",
+  cancel_undone: "sales", sub_ended: "sales", plan_changed: "sales", sales_request: "sales",
+  signup: "growth", waitlist: "growth",
+  test_failed: "alerts", analysis_failed: "alerts", ai_down: "alerts", ai_back: "alerts", worker_offline: "alerts", worker_back: "alerts",
+};
+export const channelFor = (kind: string): Channel => KIND_CHANNEL[kind] ?? "sales";
+export function webhookFor(ch: Channel, env: Record<string, string | undefined> = process.env): string | undefined {
+  return env[`SLACK_WEBHOOK_${ch.toUpperCase()}`]?.trim() || env.SLACK_WEBHOOK_URL?.trim() || undefined;
 }
 
 // Post one message to the founder's Slack channel (an "incoming webhook" URL, kept secret in env).

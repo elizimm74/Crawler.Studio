@@ -41,3 +41,18 @@ Railway restarts the worker with the new variable; its log says `pulse on`.
   day (`ops_digest`). `ops_claim_events` / `ops_claim_digest` (0017) make sure nothing is posted twice.
 - The words are written by `src/lib/ops.ts` (checked by `npm run bench`).
 - Events older than a day are dropped quietly, so turning Slack on later doesn't flood your phone.
+
+## Channels (one per kind of news)
+A Slack webhook posts into ONE channel, so make four channels and one webhook each (steps 2-4 above, repeated):
+
+| Channel | Env var (Railway > worker) | What lands there |
+|---|---|---|
+| `#crawler-sales` | `SLACK_WEBHOOK_SALES` | payments, new subscribers, cancels, plan changes, failed cards, custom-volume requests |
+| `#crawler-growth` | `SLACK_WEBHOOK_GROWTH` | sign-ups and waitlist joins (with milestones) |
+| `#crawler-alerts` | `SLACK_WEBHOOK_ALERTS` | failed tests/analyses, AI key refused (testing paused), worker offline, and "back to normal" |
+| `#crawler-digest` | `SLACK_WEBHOOK_DIGEST` | the 9pm daily report |
+
+Any channel without its own variable uses `SLACK_WEBHOOK_URL`, so the old single channel keeps working.
+Run `npm run slack:test` to send one hello to each connected channel. Turn notifications on for
+`#crawler-sales` and `#crawler-alerts` on your phone; keep growth and digest quiet if you like.
+Mute one kind with `SLACK_SKIP` (e.g. `signup,waitlist`, or `ai` for the AI/worker alerts).

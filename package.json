@@ -14,7 +14,8 @@
     "worker": "node .worker-build/worker/main.js",
     "worker:dev": "npm run worker:build && node --env-file=.env.local .worker-build/worker/main.js",
     "waitlist:send": "node --env-file=.env.local scripts/send-launch-email.cjs",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit"
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "slack:test": "node --env-file=.env.local scripts/slack-test.cjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.4.0",
