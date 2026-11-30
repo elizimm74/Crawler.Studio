@@ -36,6 +36,16 @@ export default function FilmReel({ finding }: { finding: Finding | null }) {
         <p className="subtitle">Then most visitors decide in seconds, and never tell you why they didn&apos;t pay.</p>
       </div>
 
+      {/* 3b · the numbers (founder's research, 2026-11-30): keep the wording "about" until a source link is added */}
+      <div className="frame41 is-black">
+        <p className="say">
+          About <span className="glow-word">137,000</span> startups launch. Only about <span className="glow-word">10%</span> succeed.
+        </p>
+        <p className="mono-glow">
+          Will yours?<span className="cursor" aria-hidden />
+        </p>
+      </div>
+
       {/* 4 · the typed question over the astronaut */}
       <div className="frame41 film-photo">
         <Photo src="/hero/astronaut-wide.webp" pos="72% 50%" />
