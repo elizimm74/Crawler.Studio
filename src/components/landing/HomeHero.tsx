@@ -8,8 +8,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import LaunchBanner from "@/components/landing/LaunchBanner";
-import type { LaunchState } from "@/lib/launch";
 
 const KINDS = [
   { label: "Website", href: null, icon: "M3 5h18v14H3zM3 9h18" },
@@ -24,7 +22,7 @@ const Ico = ({ d }: { d: string }) => (
   </svg>
 );
 
-export default function HomeHero({ launch, starter }: { launch: LaunchState; starter: number }) {
+export default function HomeHero({ starter }: { starter: number }) {
   const router = useRouter();
   const [url, setUrl] = useState("");
   const [busy, setBusy] = useState(false);
@@ -42,7 +40,6 @@ export default function HomeHero({ launch, starter }: { launch: LaunchState; sta
           nothing of it lingers behind the next sections. The photos live in the story frames below. */}
       <div className="hero45-grid" aria-hidden />
     <section className="hero40 home-wide" aria-labelledby="hero-title">
-      <LaunchBanner state={launch} short className="h40-pill" />
       <h1 id="hero-title" className="h40-title h41-title mono-glow">
         Will your startup actually make money?<span className="cursor" aria-hidden />
       </h1>

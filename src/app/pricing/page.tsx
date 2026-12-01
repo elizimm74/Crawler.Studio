@@ -9,9 +9,7 @@
 import Link from "next/link";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
-import { LAUNCH_OFFER, PACKS, PROMO_MONTHS, STARTER_CUSTOMERS, WAITLIST_TIERS, launchDiscount, planName, waitlistPercent } from "@/lib/plans";
-import { launchState } from "@/lib/launch";
-import LaunchBanner from "@/components/landing/LaunchBanner";
+import { PACKS, STARTER_CUSTOMERS, launchDiscount, planName } from "@/lib/plans";
 import ManageBilling from "@/components/ManageBilling";
 import { stripeEnabled } from "@/lib/stripe";
 import BuyButton from "@/components/BuyButton";
@@ -58,10 +56,8 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
       waitlistSize = Number(data ?? 0);
     }
   }
-  const launch = await launchState();
   // the discount THIS visitor would get on a monthly plan (the server applies the same rule at checkout)
   const offerPercent = launchDiscount({ interval: "month", onWaitlist, waitlistSize });
-  const waitlistNow = waitlistPercent(waitlistSize);
 
   return (
     <div className="mx-auto max-w-[88rem]">
@@ -78,34 +74,6 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           No subscription? Pay once for one analysis, from ${PACKS[0].priceUsd} ↓
         </a>
       </p>
-
-      {/* the launch offer (a free 1,000-customer test for the first 100 signups), straight from the database */}
-      <div id="launch" className="mt-8 flex scroll-mt-28 flex-col items-center gap-2 text-center">
-        <LaunchBanner state={launch} />
-        {launch.phase !== "over" && launch.left > 0 && (
-          <p className="max-w-xl text-xs text-muted">
-            Dec 5 to Dec 12 (Eastern time). One per account, for accounts that confirm their email. The free test covers websites, apps and ideas (not ad
-            tests). Full rules in the <a href="/terms" className="underline underline-offset-2">Terms</a>.
-          </p>
-        )}
-      </div>
-      {/* waitlist discount: one discount per customer, never stacked */}
-      {(offerPercent > 0 || waitlistNow > 0) && (
-        <div className="offer-note mx-auto mt-6 max-w-2xl">
-          {onWaitlist ? (
-            <p>
-              <strong>Your launch offer:</strong> you&apos;re on the waitlist, so you get {offerPercent}% off your first {PROMO_MONTHS} months on a monthly plan.
-              It&apos;s applied automatically at checkout.
-            </p>
-          ) : (
-            <p>
-              <strong>On our waitlist?</strong> Sign up with the same email and get {waitlistNow}% off your first {PROMO_MONTHS} months on a monthly plan.
-              The discount grows to {WAITLIST_TIERS[WAITLIST_TIERS.length - 1].percent}% as the waitlist grows.
-            </p>
-          )}
-          <p className="mt-1 text-xs opacity-80">One discount per customer. Discounts don&apos;t stack and don&apos;t apply to pay per analysis.</p>
-        </div>
-      )}
 
       {cancelled && (
         <p role="status" className="card mx-auto mt-8 max-w-xl p-4 text-center text-sm">
@@ -217,11 +185,6 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           Your Crawlers reset every month and unused ones don&apos;t carry over. A pay-per-analysis test is paid once, never expires, and is used
           after your monthly Crawlers if you also have a plan. A test that fails on our side doesn&apos;t use any Crawlers. The free trial is one test with {STARTER_CUSTOMERS} Crawlers; upgrading
           unlocks its full report.
-        </p>
-        <p>
-          Waitlist discounts take {WAITLIST_TIERS[WAITLIST_TIERS.length - 1].percent}% or less off the first {PROMO_MONTHS} monthly payments, one per customer, and never stack.
-          The launch-week offer ({LAUNCH_OFFER.freeCustomers.toLocaleString("en-US")} free simulated customers for the first {LAUNCH_OFFER.spots} accounts with a verified email,
-          Dec 5–12) is one per person and doesn&apos;t include Ad Analysis.
         </p>
       </div>
       <p className="mx-auto mt-3 max-w-3xl text-center text-sm text-muted">

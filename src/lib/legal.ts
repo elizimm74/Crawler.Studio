@@ -12,7 +12,7 @@ export const LEGAL = {
   // MUST be a real inbox someone reads before launch (create it with the domain's email provider).
   supportEmail: "support@crawler.studio",
   updated: "November 27, 2026",
-  effective: "December 5, 2026",
+  effective: "December 1, 2026",
   // Optional: the US state whose laws apply. Leave empty and the clause is left out.
   governingLaw: "",
   minAge: 13,

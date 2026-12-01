@@ -230,16 +230,23 @@ const record = (r) => {
     if (n < 2) throw new Error(`only ${n} demo labels`);
     return `${n} labels`;
   });
-  await flow("home: the launch offer is one short line; its details are on /pricing#launch", async () => {
-    await p.goto(BASE + "/", { waitUntil: "networkidle" });
-    const pill = p.locator(".hero40 .launch-short");
-    if (await pill.count()) {
-      if ((await pill.getAttribute("href")) !== "/pricing#launch") throw new Error("launch line link");
-      await p.goto(BASE + "/pricing#launch", { waitUntil: "networkidle" });
-      await p.getByText(/One per account, for accounts that confirm their email/).waitFor();
-      return "shown";
+  await flow("no pre-launch / launch-week / Dec 5 talk on the home, pricing or terms pages", async () => {
+    for (const path of ["/", "/pricing", "/terms"]) {
+      await p.goto(BASE + path, { waitUntil: "networkidle" });
+      const t = await p.evaluate(() => document.body.innerText);
+      if (/launch week|launch-week|dec(ember)?\s*5|launch offer|first 100 (sign|account)/i.test(t)) throw new Error(`${path} still mentions the launch offer`);
     }
-    return "offer over: hidden";
+    return "clean";
+  });
+  await flow("home: the first screen is centered", async () => {
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await p.goto(BASE + "/", { waitUntil: "networkidle" });
+    const off = await p.evaluate(() => {
+      const h = document.querySelector("#hero-title").getBoundingClientRect();
+      return Math.abs((h.left + h.width / 2) - window.innerWidth / 2);
+    });
+    if (off > 24) throw new Error(`headline is ${Math.round(off)}px off center`);
+    return "centered";
   });
   await flow("home (phone): the 'Test my site' bar appears after the hero and goes to onboarding", async () => {
     const ph = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });

@@ -18,7 +18,6 @@ import Faq from "@/components/landing/Faq";
 import StickyRun from "@/components/landing/StickyRun";
 import { homeDemo } from "@/lib/homeDemo";
 import { PACKS, PLANS, STARTER_CUSTOMERS } from "@/lib/plans";
-import { launchState } from "@/lib/launch";
 import { publishedCaseStudies } from "@/lib/caseStudies";
 
 export const metadata = {
@@ -32,7 +31,6 @@ export default async function Home() {
   const demo = homeDemo();
   const s = demo.sample;
   const real = publishedCaseStudies();
-  const launch = await launchState();
   const paid = PLANS.filter((pl) => pl.priceUsd > 0);
   const cheapestTest = PACKS[0];
   const top = s.objections[0];
@@ -40,7 +38,7 @@ export default async function Home() {
   return (
     <div className="v14 home40 bleed-full">
       {/* ================= 1. HERO ================= */}
-      <HomeHero launch={launch} starter={STARTER_CUSTOMERS} />
+      <HomeHero starter={STARTER_CUSTOMERS} />
 
       {/* ================= 2. THE FILM (v41): frames you scroll through, our own photos + words ================= */}
       <FilmReel finding={top ? { count: top.count, total: s.total, category: top.category, quote: top.example } : null} />

@@ -4586,15 +4586,14 @@ html:has(.grow41), body:has(.grow41) { overflow-x: clip; }
 
 /* v45 HERO: type only. Black, a faint dot grid that fades out downward, left-aligned giant headline. */
 .hero45 { background: #000; min-height: min(100svh, 56rem); display: flex; align-items: center; }
-.hero45 .hero40 { text-align: left; align-items: flex-start; width: 100%; padding-block: clamp(4rem, 12vh, 8rem); }
-.hero45-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.2px); background-size: 28px 28px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 88%); mask-image: linear-gradient(180deg, #000 0%, transparent 88%); }
-.hero45 .h41-title { font-size: clamp(1.7rem, 5.2vw, 5rem) !important; line-height: 1.08; max-width: none; letter-spacing: 0.02em !important; text-align: left; }
+.hero45 .hero40 { text-align: center; align-items: center; width: 100%; padding-block: clamp(4rem, 12vh, 8rem); }
+.hero45-grid { -webkit-mask-image: radial-gradient(70% 70% at 50% 40%, #000 0%, transparent 100%); mask-image: radial-gradient(70% 70% at 50% 40%, #000 0%, transparent 100%); }
+.hero45 .h41-title { font-size: clamp(1.7rem, 5.2vw, 5rem) !important; line-height: 1.08; max-width: 18ch; letter-spacing: 0.02em !important; text-align: center; margin-inline: auto; }
+@media (min-width: 900px) { .hero45 .h41-title { max-width: none; } }
 @media (max-width: 639px) { .hero45 .h41-title { font-size: clamp(1.6rem, 8vw, 2.4rem) !important; } }
-.hero45 .h40-lead { margin-inline: 0; text-align: left; max-width: 34rem; }
-.hero45 .h40-box, .hero45 .h40-kinds, .hero45 .h40-cards { margin-inline: 0; }
-.hero45 .h40-kinds { justify-content: flex-start; }
+.hero45 .h40-lead { margin-inline: auto; text-align: center; max-width: 34rem; }
+.hero45 .h40-box, .hero45 .h40-kinds, .hero45 .h40-cards { margin-inline: auto; }
+.hero45 .h40-kinds { justify-content: center; }
 
 /* v46 NO BLUE, EVEN FROM THE BROWSER (founder: "NO BLUE RIGHT AT ALL").
    Browsers paint some things blue on their own: checkboxes, radios and sliders (accent-color), the highlight when

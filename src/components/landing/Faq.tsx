@@ -8,7 +8,7 @@ const QA: [string, string][] = [
   ],
   [
     "What do I get for free?",
-    "One test with 25 simulated customers on your website, store or app, no card needed. You see the score, the summary and the top reasons people said no; the ranked fixes and every customer's answers unlock when you pick a plan or pay for one analysis. In launch week (Dec 5–12), the first 100 people who sign up and verify their email get a free 1,000-customer test with the full report.",
+    "One test with 25 simulated customers on your website, store or app, no card needed. You see the score, the summary and the top reasons people said no; the ranked fixes and every customer's answers unlock when you pick a plan or pay for one analysis.",
   ],
   [
     "How accurate is it?",
