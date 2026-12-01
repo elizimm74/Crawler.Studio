@@ -7,6 +7,8 @@
 //   - the finding = the made-up MealMate sample run, counted by our real report code
 // Nothing is hidden until you scroll: every frame is ordinary content, so a fast flick never
 // lands on an empty screen.
+import ScrollGrow from "@/components/landing/ScrollGrow";
+
 type Finding = { count: number; total: number; category: string; quote?: string };
 
 const Photo = ({ src, pos = "50% 50%" }: { src: string; pos?: string }) => (
@@ -17,6 +19,7 @@ const Photo = ({ src, pos = "50% 50%" }: { src: string; pos?: string }) => (
 export default function FilmReel({ finding }: { finding: Finding | null }) {
   return (
     <section className="reel41 home-wide" aria-label="Why Crawler exists">
+      <ScrollGrow />
       {/* 1 · black: one line that glows */}
       <div className="frame41 is-black">
         <p className="say">
@@ -25,13 +28,13 @@ export default function FilmReel({ finding }: { finding: Finding | null }) {
       </div>
 
       {/* 2 · photo + subtitle */}
-      <div className="frame41 film-photo">
+      <div className="frame41 film-photo grow41">
         <Photo src="/nature/peak.webp" pos="50% 60%" />
         <p className="subtitle">You build for months. You ship in a day.</p>
       </div>
 
       {/* 3 · photo + subtitle */}
-      <div className="frame41 film-photo is-small">
+      <div className="frame41 film-photo grow41">
         <Photo src="/nature/valley.webp" pos="50% 70%" />
         <p className="subtitle">Then most visitors decide in seconds, and never tell you why they didn&apos;t pay.</p>
       </div>
@@ -47,7 +50,7 @@ export default function FilmReel({ finding }: { finding: Finding | null }) {
       </div>
 
       {/* 4 · the typed question over the astronaut */}
-      <div className="frame41 film-photo">
+      <div className="frame41 film-photo grow41">
         <Photo src="/hero/astronaut-wide.webp" pos="72% 50%" />
         <p className="mono-glow">
           What if you knew before launch day?<span className="cursor" aria-hidden />

@@ -4564,3 +4564,17 @@ html body :is(.chip[aria-pressed="true"], .seg [aria-pressed="true"], .seg [aria
   background: #f5f5f5 !important; color: #111111 !important; border-color: #f5f5f5 !important;
 }
 html body :is(.chip[aria-pressed="true"], .rl-tab[aria-selected="true"]):not(#v39):not(#v42) * { color: #111111 !important; }
+
+/* v44 SCROLL GROW (founder: "when you scroll, make the images wider and then round them off").
+   --g (0..1) is set by ScrollGrow.tsx. Width opens up first (0 -> 0.6), corners round later (0.3 -> 1).
+   Default --g: 1 = the finished picture, so no-JS / reduced motion / print look right. */
+.frame41.grow41 {
+  --g: 1;
+  width: calc(72% + 28% * min(1, var(--g) / 0.6));
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: calc(36px * max(0, (var(--g) - 0.3) / 0.7));
+}
+@media (max-width: 640px) { .frame41.grow41 { width: calc(86% + 14% * min(1, var(--g) / 0.6)); border-radius: calc(24px * max(0, (var(--g) - 0.3) / 0.7)); } }
+@media (prefers-reduced-motion: reduce) { .frame41.grow41 { width: 100%; border-radius: 28px; } }
+html[data-calm] .frame41.grow41 { width: 100%; border-radius: 28px; }
