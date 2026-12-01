@@ -1,0 +1,247 @@
+<!doctype html>
+<!--
+  CRAWLER EDIT (50s, 1920x1080). The editing STYLE of a TikTok startup edit the founder sent
+  (spaced subtitle words, huge serif "punch" words over grainy B&W photos, an engraved
+  encyclopedia drawing with labels, taped photo collages, floating tilted cards, a counter ring,
+  an oscilloscope, a digital counter, cropped giant words, an end card with slashes).
+  Built ONLY from Crawler's own material: public-domain nature photos, real Crawler screenshots,
+  our film frame, MealMate example screens, the ASCII crowd, the claw mark. No footage or people
+  from the reference. Script: our own words. Font: Bodoni Moda (SIL Open Font Licence) + Geist.
+  Pure function of time: seek(t). Beat sheet: video/promo/BEATS-edit.md
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Geist; src: url(../fonts/geist-500.ttf); font-weight: 500; }
+  @font-face { font-family: Geist; src: url(../fonts/geist-600.ttf); font-weight: 600; }
+  @font-face { font-family: GMono; src: url(../fonts/geistmono-400.ttf); }
+  @font-face { font-family: Bodoni; src: url(../fonts/bodoni-bold.woff2); font-weight: 700; font-style: normal; }
+  @font-face { font-family: Bodoni; src: url(../fonts/bodoni-italic.woff2); font-weight: 500; font-style: italic; }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #f2f2f0; font-family: Geist, sans-serif; }
+  .L { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .ph { position: absolute; inset: -6%; background-size: cover; background-position: center; filter: grayscale(1) contrast(1.25) brightness(0.5); }
+  .vig { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.8) 100%); }
+  .sub { position: absolute; font-size: 30px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; text-shadow: 0 2px 12px rgba(0,0,0,0.8); }
+  .punch { position: absolute; left: 0; right: 0; text-align: center; font-family: Bodoni; font-weight: 700; line-height: 0.9; letter-spacing: -0.02em; white-space: nowrap; text-shadow: 0 6px 40px rgba(0,0,0,0.6); }
+  .huge { position: absolute; font-family: Bodoni; font-weight: 700; white-space: nowrap; line-height: 0.82; letter-spacing: -0.03em; }
+  .tape { position: absolute; border: 10px solid #f2f2f0; background-size: cover; background-position: top center; box-shadow: 0 20px 60px rgba(0,0,0,0.7); filter: grayscale(1) contrast(1.1); }
+  .tape::after { content: ""; position: absolute; left: 50%; top: -22px; width: 120px; height: 34px; margin-left: -60px; background: rgba(230,228,220,0.75); transform: rotate(-4deg); }
+  .card3 { position: absolute; border-radius: 14px; background-size: cover; background-position: top center; box-shadow: 0 30px 90px rgba(0,0,0,0.85), 0 0 0 1px rgba(255,255,255,0.15); filter: grayscale(1) brightness(0.85); }
+  .paper { position: absolute; inset: 0; background: #e9e6de; color: #1a1a18; }
+  .lbl { position: absolute; font-family: GMono; font-size: 17px; letter-spacing: 0.04em; color: #2a2a27; }
+  .para { position: absolute; font-family: Bodoni; font-style: italic; font-weight: 500; font-size: 19px; line-height: 1.35; color: #3a3a36; width: 330px; }
+  .quote { position: absolute; left: 260px; right: 260px; top: 400px; text-align: center; font-family: Bodoni; font-style: italic; font-weight: 500; font-size: 64px; line-height: 1.15; }
+  .who { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-family: GMono; font-size: 20px; letter-spacing: 0.08em; color: #a3a3a0; text-transform: uppercase; }
+  .lcd { position: absolute; left: 610px; top: 330px; width: 700px; height: 300px; border-radius: 18px; background: #0d0f0d; box-shadow: inset 0 0 0 3px #2b2b2b, 0 30px 90px rgba(0,0,0,0.8); }
+  .lcd b { position: absolute; right: 50px; top: 40px; font-family: GMono; font-weight: 400; font-size: 170px; color: #e8e8e4; text-shadow: 0 0 22px rgba(255,255,255,0.5); }
+  .lcd i { position: absolute; left: 50px; bottom: 34px; font-style: normal; font-family: GMono; font-size: 24px; letter-spacing: 0.08em; color: #9b9b97; text-transform: uppercase; }
+  .note { position: absolute; right: 36px; bottom: 30px; font-family: GMono; font-size: 14px; letter-spacing: 0.06em; color: rgba(242,242,240,0.6); text-transform: uppercase; z-index: 5; }
+  #grain { position: absolute; inset: 0; width: 1920px; height: 1080px; z-index: 60; pointer-events: none; opacity: 0.11; mix-blend-mode: screen; }
+  #flash { position: absolute; inset: 0; z-index: 70; pointer-events: none; display: none; }
+  #ascii { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+  .search { position: absolute; left: 610px; top: 680px; width: 700px; height: 70px; border-radius: 35px; background: #f2f2f0; color: #0b0b0c; display: flex; align-items: center; gap: 18px; padding: 0 28px; box-sizing: border-box; font-family: GMono; font-size: 26px; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="grain" width="480" height="270"></canvas><div id="flash"></div></div>
+
+<script>
+/* ---------- shared bits (all declared before the first seek) ---------- */
+window.DURATION = 50;
+window.SONG_OFFSET = 0.0;              // Cat Walk from the top: its drop (19.80s) lands on "CRAWLER" at 19.8s
+const ST = document.getElementById("stage"), FLASH = document.getElementById("flash");
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+const easeIO = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function spring(t, w = 12, z = 0.7) { if (t <= 0) return 0; const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); }
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const px = (n) => n.toFixed(1) + "px";
+const N = (n) => `../../public/nature/${n}.webp`, A = (n) => `assets/${n}.jpg`, MM = (n) => `../../public/demo/mealmate-app/${n}.jpg`, CA = (n) => `../../public/demo/crawler-app/${n}.jpg`;
+const SCRATCH = ["M28 6 C 50 60, 58 140, 40 214 C 86 142, 80 58, 28 6 Z", "M80 0 C 102 60, 110 146, 92 224 C 136 148, 130 56, 80 0 Z", "M132 14 C 150 66, 156 140, 140 206 C 180 140, 176 64, 132 14 Z"];
+const SCENES = [];
+function scene(t0, t1, build, draw) { const el = document.createElement("div"); el.className = "L"; ST.insertBefore(el, document.getElementById("grain")); build(el); SCENES.push({ t0, t1, el, draw }); }
+const add = (el, html) => { el.insertAdjacentHTML("beforeend", html); return el.lastElementChild; };
+
+// a photo layer with a slow push (Ken Burns)
+function photo(el, src, extra = "") { return add(el, `<div class="ph" style="background-image:url(${src});${extra}"></div>`); }
+const vig = (el) => add(el, `<div class="vig"></div>`);
+// spaced subtitle words: each word lands at its own spot across the screen, one per beat
+function spacedBuild(el, words, y = 527) { return words.map((w, i) => add(el, `<div class="sub" style="left:${170 + i * (1580 / words.length)}px;top:${y}px">${w}</div>`)); }
+function spacedDraw(els, u, step = 0.22, delay = 0.1) { els.forEach((e, i) => (e.style.display = u >= delay + i * step ? "" : "none")); }
+// a punch word: hits big, settles
+function punchDraw(e, u, from = 1.25) { const s = spring(u, 16, 0.75); e.style.transform = `scale(${lerp(from, 1, clamp(s, 0, 1.2)).toFixed(4)})`; e.style.opacity = u < 0 ? 0 : 1; }
+
+/* ================= the scenes (each has its own clock u = t - start) ================= */
+
+// 0.0-1.3  "the best way to launch a startup"
+scene(0, 1.3, (el) => { el.p = photo(el, N("ridge")); vig(el); el.w = spacedBuild(el, ["the", "best", "way", "to", "launch", "a"]); },
+  (el, u) => { el.p.style.transform = `scale(${1 + u * 0.06})`; spacedDraw(el.w, u, 0.18, 0.05); });
+// 1.3-2.3  STARTUP punch over a taped screenshot
+scene(1.3, 2.3, (el) => { el.p = photo(el, N("valley")); vig(el); el.t = add(el, `<div class="tape" style="left:520px;top:180px;width:880px;height:560px;background-image:url(${A("home")});transform:rotate(-3deg)"></div>`); el.k = add(el, `<div class="punch" style="top:430px;font-size:260px">startup</div>`); },
+  (el, u) => { el.p.style.transform = `scale(${1.05 + u * 0.05})`; el.t.style.transform = `rotate(-3deg) scale(${1 + u * 0.04})`; punchDraw(el.k, u); });
+// 2.3-4.2  engraved page: "is to know ( the mark ) who buys" with CRAWLER outline behind
+scene(2.3, 4.2, (el) => {
+  add(el, `<div class="paper"></div>`);
+  add(el, `<div class="huge" style="left:-40px;top:700px;font-size:330px;color:transparent;-webkit-text-stroke:2px rgba(26,26,24,0.18)">CRAWLER</div>`);
+  el.m = add(el, `<svg style="position:absolute;left:810px;top:250px" width="300" height="340" viewBox="-25.6 -10.3 264 264">
+    <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1a1a18" stroke-width="2.4"/></pattern></defs>
+    <g transform="rotate(16 92 115)">${SCRATCH.map((d) => `<path d="${d}" fill="url(#hatch)" stroke="#1a1a18" stroke-width="2.5"/>`).join("")}</g></svg>`);
+  el.b1 = add(el, `<div class="punch" style="left:700px;right:auto;top:330px;font-size:190px;color:#1a1a18;font-weight:500;font-style:italic;text-shadow:none">(</div>`);
+  el.b2 = add(el, `<div class="punch" style="left:1150px;right:auto;top:330px;font-size:190px;color:#1a1a18;font-weight:500;font-style:italic;text-shadow:none">)</div>`);
+  el.w = ["is", "to", "know", "", "", "who", "buys"].map((w, i) => add(el, `<div class="sub" style="left:${150 + i * 240}px;top:250px;color:#1a1a18;text-shadow:none">${w}</div>`));
+}, (el, u) => { spacedDraw(el.w, u, 0.2); el.m.style.transform = `scale(${lerp(0.9, 1, easeOut(prog(u, 0, 1)))})`; [el.b1, el.b2].forEach((b, i) => (b.style.transform = `translateX(${px((i ? 1 : -1) * 60 * (1 - easeOut(prog(u, 0.1, 0.6))))})`)); });
+// 4.2-5.5  "before you launch." over the science page, fast push
+scene(4.2, 5.5, (el) => { el.p = photo(el, A("science"), "filter:grayscale(1) brightness(0.25) blur(6px)"); vig(el); el.w = spacedBuild(el, ["before", "you", "launch."]); },
+  (el, u) => { el.p.style.transform = `scale(${1.1 + u * 0.18})`; spacedDraw(el.w, u, 0.25); });
+// 5.5-6.6  CUSTOMERS punch, "decide in seconds"
+scene(5.5, 6.6, (el) => { el.p = photo(el, N("grass")); vig(el); el.k = add(el, `<div class="punch" style="top:360px;font-size:220px">CUSTOMERS</div>`); el.w = spacedBuild(el, ["decide", "in", "seconds."], 650); },
+  (el, u) => { el.p.style.transform = `scale(${1.08 - u * 0.04})`; punchDraw(el.k, u); spacedDraw(el.w, u, 0.2, 0.35); });
+// 6.6-8.2  "most launches die from" + 2 THINGS with a white burst
+scene(6.6, 8.2, (el) => { add(el, `<div class="paper" style="background:#dcd9d1"></div>`); el.burst = add(el, `<div style="position:absolute;left:960px;top:520px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff 0,#fff 20%,rgba(255,255,255,0.6) 40%,rgba(255,255,255,0) 70%)"></div>`);
+  el.w = ["launches", "usually", "die", "from"].map((w, i) => add(el, `<div class="sub" style="left:${200 + i * 420}px;top:230px;color:#1a1a18;text-shadow:none">${w}</div>`)); el.k = add(el, `<div class="punch" style="top:430px;font-size:230px;color:#111;text-shadow:none">2 THINGS</div>`); },
+  (el, u) => { spacedDraw(el.w, u, 0.18); const b = easeOut(prog(u, 0.75, 1.3)); el.burst.style.transform = `translate(-50%,-50%) scale(${b * 160})`; el.burst.style.opacity = 1 - b * 0.85; punchDraw(el.k, u - 0.75, 1.6); });
+// 8.2-9.8  "#1" outlined over a taped collage, "nobody gets what it does"
+scene(8.2, 9.8, (el) => {
+  add(el, `<div class="paper" style="background:#0b0b0c"></div>`);
+  el.tapes = [[A("report-top"), 160, 140, -6], [MM(1), 760, 90, 4], [A("pricing"), 1140, 300, -3], [CA(2), 520, 470, 7], [A("report-fixes"), 1230, 620, -8]].map(([s, x, y, r], i) => add(el, `<div class="tape" style="left:${x}px;top:${y}px;width:${i % 2 ? 300 : 520}px;height:${i % 2 ? 520 : 330}px;background-image:url(${s});--r:${r}deg"></div>`));
+  el.k = add(el, `<div class="punch" style="top:300px;font-size:420px;color:#f2f2f0;text-shadow:0 10px 60px rgba(0,0,0,0.95),0 0 120px rgba(0,0,0,0.8)">#1</div>`);
+  el.w = spacedBuild(el, ["nobody", "gets", "what", "it", "does."], 880);
+}, (el, u) => { el.tapes.forEach((e, i) => { const s = spring(u - i * 0.08, 14, 0.7); e.style.transform = `rotate(var(--r)) translateY(${px((1 - clamp(s)) * 900)})`; }); punchDraw(el.k, u - 0.35); spacedDraw(el.w, u, 0.16, 0.5); });
+// 9.8-11.4  "#2" cropped PRICE sliding over the leaf, "hidden until sign-up"
+scene(9.8, 11.4, (el) => { el.p = photo(el, N("leaf")); vig(el); el.n = add(el, `<div class="huge" style="left:120px;top:120px;font-size:150px">#2</div>`); el.k = add(el, `<div class="huge" style="left:0;top:330px;font-size:520px">PRICE</div>`); el.w = spacedBuild(el, ["hidden", "until", "sign-up."], 900); },
+  (el, u) => { el.p.style.transform = `scale(${1.04 + u * 0.05})`; el.k.style.transform = `translateX(${px(-80 - u * 160)})`; punchDraw(el.n, u); spacedDraw(el.w, u, 0.2, 0.4); });
+// 11.4-13.2 floating tilted cards in the dark, "and you only find out"
+scene(11.4, 13.2, (el) => { el.style.perspective = "1400px"; el.cards = [[A("report-mid"), -500, -160, 300], [A("pricing"), 420, -260, 120], [MM(7), -120, 220, 40], [A("home"), 560, 260, 260], [CA(4), -760, 300, 360]].map(([s, x, y, z], i) => add(el, `<div class="card3" style="left:${760 + x}px;top:${440 + y}px;width:${i % 2 ? 260 : 460}px;height:${i % 2 ? 460 : 290}px;background-image:url(${s})"></div>`));
+  el.cards.forEach((c, i) => (c.z = [300, 120, 40, 260, 360][i])); el.w = spacedBuild(el, ["and", "you", "only", "find", "out"]); },
+  (el, u) => { el.cards.forEach((c, i) => (c.style.transform = `translateZ(${px(c.z - 400 + u * 260)}) rotateY(${(i % 2 ? -22 : 18) + u * 6}deg) rotateX(${i % 2 ? 6 : -8}deg)`)); spacedDraw(el.w, u, 0.2, 0.3); });
+// 13.2-14.8 TOO LATE cropped, "after launch day"
+scene(13.2, 14.8, (el) => { el.p = photo(el, N("peak"), "filter:grayscale(1) contrast(1.3) brightness(0.32)"); vig(el); el.k = add(el, `<div class="huge" style="left:0;top:220px;font-size:440px">TOO LATE</div>`); el.w = add(el, `<div class="huge" style="left:760px;top:680px;font-size:110px;font-style:italic;font-weight:500">after launch day</div>`); },
+  (el, u) => { el.p.style.transform = `scale(${1.1 - u * 0.05})`; el.k.style.transform = `translateX(${px(160 - u * 220)})`; el.w.style.opacity = u > 0.45 ? 1 : 0; });
+// 14.8-17.2 anatomy diagram: the launch page as an engraving with labels
+scene(14.8, 17.2, (el) => {
+  add(el, `<div class="paper"></div>`);
+  el.svg = add(el, `<svg style="position:absolute;inset:0" width="1920" height="1080"><defs><pattern id="h2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="6" stroke="#1a1a18" stroke-width="1.6"/></pattern></defs>
+    <rect x="660" y="170" width="600" height="740" rx="14" fill="none" stroke="#1a1a18" stroke-width="4"/><line x1="660" y1="220" x2="1260" y2="220" stroke="#1a1a18" stroke-width="3"/>
+    <rect x="720" y="270" width="460" height="56" fill="url(#h2)" stroke="#1a1a18" stroke-width="2"/><rect x="720" y="345" width="330" height="24" fill="#1a1a18" opacity="0.5"/>
+    <rect x="720" y="430" width="230" height="200" fill="none" stroke="#1a1a18" stroke-width="3"/><text x="835" y="545" text-anchor="middle" font-family="Bodoni" font-size="54" font-weight="700" fill="#1a1a18">$ ??</text>
+    <rect x="980" y="430" width="200" height="200" fill="url(#h2)" stroke="#1a1a18" stroke-width="2"/>
+    <rect x="720" y="690" width="460" height="34" fill="none" stroke="#1a1a18" stroke-width="2"/><rect x="720" y="740" width="460" height="34" fill="none" stroke="#1a1a18" stroke-width="2"/><rect x="720" y="800" width="460" height="60" rx="30" fill="#1a1a18"/>
+    <g id="leaders" stroke="#1a1a18" stroke-width="2" fill="none"><path d="M720 298 L470 230"/><path d="M835 470 L470 520"/><path d="M1180 760 L1450 820"/><path d="M1180 530 L1450 380"/></g></svg>`);
+  el.lb = [[200, 210, "fig. 1 · headline", "Read in the first ten seconds. Vague words lose people here."], [200, 500, "fig. 2 · the price", "Hidden behind a sign-up, it scares the careful buyers."], [1470, 360, "fig. 3 · proof", "Reviews, faces, numbers. Missing proof reads as risk."], [1470, 800, "fig. 4 · sign-up", "Every field is a reason to leave."]].map(([x, y, h, p]) => add(el, `<div><div class="lbl" style="left:${x}px;top:${y}px">${h}</div><div class="para" style="left:${x}px;top:${y + 30}px">${p}</div></div>`));
+  el.w = add(el, `<div class="sub" style="left:0;right:0;top:960px;text-align:center;color:#1a1a18;text-shadow:none">the anatomy of a launch page</div>`);
+}, (el, u) => { el.svg.style.transform = `scale(${lerp(1.06, 1, easeOut(prog(u, 0, 2.4)))})`; el.lb.forEach((e, i) => (e.style.opacity = u > 0.3 + i * 0.35 ? 1 : 0)); el.w.style.opacity = u > 0.2 ? 1 : 0; });
+// 17.2-19.8 counter ring: 0 -> 100 simulated customers
+scene(17.2, 19.8, (el) => { el.svg = add(el, `<svg style="position:absolute;inset:0" width="1920" height="1080"><circle cx="960" cy="520" r="250" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="10"/><circle id="ring" cx="960" cy="520" r="250" fill="none" stroke="#f2f2f0" stroke-width="10" stroke-linecap="round" transform="rotate(-90 960 520)" stroke-dasharray="1571" stroke-dashoffset="1571"/></svg>`);
+  el.n = add(el, `<div style="position:absolute;left:0;right:0;top:420px;text-align:center;font-size:150px;font-weight:600;letter-spacing:-0.05em">0</div>`); el.c = add(el, `<div style="position:absolute;left:0;right:0;top:600px;text-align:center;font-size:30px;color:#a3a3a0">simulated customers</div>`); el.w = spacedBuild(el, ["so", "we", "built", "a", "crowd."], 900); },
+  (el, u) => { const p = easeIO(prog(u, 0.2, 2.2)); el.n.textContent = Math.round(p * 100); el.svg.querySelector("#ring").setAttribute("stroke-dashoffset", (1571 * (1 - p)).toFixed(1)); spacedDraw(el.w, u, 0.25, 0.3); });
+// 19.8-21.6 THE DROP: claw scratches tear across, CRAWLER punch
+scene(19.8, 21.6, (el) => { add(el, `<div class="paper" style="background:#000"></div>`);
+  el.cl = add(el, `<svg style="position:absolute;inset:0" width="1920" height="1080"><g transform="translate(960 540) rotate(16) scale(4.2) translate(-92 -115)">${SCRATCH.map((d, i) => `<path d="${d}" fill="#f2f2f0" id="cl${i}"/>`).join("")}</g></svg>`);
+  el.k = add(el, `<div class="punch" style="top:400px;font-size:300px;color:#fff;text-shadow:none;mix-blend-mode:difference">CRAWLER</div>`); },
+  (el, u) => { [0, 1, 2].forEach((i) => { const s = easeOut(prog(u, i * 0.07, i * 0.07 + 0.25)); el.cl.querySelector("#cl" + i).style.clipPath = `inset(0 0 ${((1 - s) * 100).toFixed(1)}% 0)`; }); punchDraw(el.k, u - 0.35, 1.4); });
+// 21.6-23.8 floating report cards, "100 customers visit your site"
+scene(21.6, 23.8, (el) => { el.style.perspective = "1500px"; el.cards = [[A("report-top"), -420, -40, 0, 900], [A("report-fixes"), 360, -220, -200, 620], [A("film-answer"), 340, 260, 100, 640]].map(([s, x, y, z, w]) => add(el, `<div class="card3" style="left:${960 - w / 2 + x}px;top:${540 - w * 0.31 + y}px;width:${w}px;height:${w * 0.62}px;background-image:url(${s});filter:none"></div>`));
+  el.w = spacedBuild(el, ["100", "customers", "visit", "your", "site"], 960); },
+  (el, u) => { el.cards.forEach((c, i) => (c.style.transform = `translateZ(${px(-300 + u * 160 + i * 40)}) rotateY(${[16, -20, -12][i] + u * 4}deg) rotateX(${[4, -6, 8][i]}deg)`)); spacedDraw(el.w, u, 0.22, 0.2); });
+// 23.8-26.0 the ASCII crowd walks in, "before anyone real does."
+const ACOLS = 160, AROWS = 54;
+scene(23.8, 26.0, (el) => { el.cv = add(el, `<canvas id="ascii" width="960" height="540"></canvas>`); el.w = spacedBuild(el, ["before", "anyone", "real", "does."], 960); },
+  (el, u) => { asciiScene(el.cv, 5 + u * 2.4); spacedDraw(el.w, u, 0.25, 0.2); });
+// 26.0-28.0 BUY / MAYBE / NO over MealMate screens
+scene(26.0, 28.0, (el) => { el.ph = [MM(2), MM(5), MM(7)].map((s, i) => add(el, `<div class="tape" style="left:${180 + i * 560}px;top:150px;width:420px;height:780px;background-image:url(${s});--r:${[-4, 3, -2][i]}deg;transform:rotate(var(--r))"></div>`)); add(el, `<div class="vig"></div>`);
+  el.k = ["BUY", "MAYBE", "NO"].map((w) => add(el, `<div class="punch" style="top:420px;font-size:300px">${w}</div>`)); },
+  (el, u) => { const i = Math.min(2, Math.floor(u / 0.62)); el.k.forEach((e, j) => { e.style.display = j === i ? "" : "none"; if (j === i) punchDraw(e, u - i * 0.62); }); el.ph.forEach((p, j) => (p.style.filter = `grayscale(1) brightness(${j === i ? 0.75 : 0.3})`)); });
+// 28.0-30.4 oscilloscope: "and every one tells you why"
+scene(28.0, 30.4, (el) => { el.svg = add(el, `<svg style="position:absolute;inset:0" width="1920" height="1080"><path id="wave" fill="none" stroke="#f2f2f0" stroke-width="5" style="filter:drop-shadow(0 0 10px rgba(255,255,255,0.7))"/><path id="wave2" fill="none" stroke="rgba(242,242,240,0.35)" stroke-width="3"/></svg>`); el.w = spacedBuild(el, ["and", "every", "one", "tells", "you", "why."], 330); },
+  (el, u) => { const mk = (ph, amp) => { let d = ""; for (let x = 0; x <= 1920; x += 12) { const k = x / 1920; const y = 640 + Math.sin(k * 26 + u * 9 + ph) * amp * Math.sin(k * 3.1 + ph) + Math.sin(k * 71 + u * 15) * amp * 0.25; d += (x ? " L" : "M") + x + " " + y.toFixed(1); } return d; };
+    el.svg.querySelector("#wave").setAttribute("d", mk(0, 120 + 40 * Math.sin(u * 4))); el.svg.querySelector("#wave2").setAttribute("d", mk(1.7, 70)); spacedDraw(el.w, u, 0.22, 0.15); });
+// 30.4-33.0 a customer's quote, typed in serif italic
+const Q = "“Why do I have to sign up just to see the price?”";
+scene(30.4, 33.0, (el) => { el.p = photo(el, N("valley"), "filter:grayscale(1) brightness(0.22)"); el.q = add(el, `<div class="quote"></div>`); el.who = add(el, `<div class="who">Priya, 29 · simulated customer · left at pricing</div>`); },
+  (el, u) => { el.p.style.transform = `scale(${1.04 + u * 0.03})`; el.q.textContent = Q.slice(0, Math.floor(clamp((u - 0.1) * 30, 0, Q.length))); el.who.style.opacity = u > 1.9 ? 1 : 0; });
+// 33.0-35.4 the digital counter: 23 of 100 would buy
+scene(33.0, 35.4, (el) => { el.p = photo(el, A("report-top"), "filter:grayscale(1) brightness(0.25) blur(3px)"); el.l = add(el, `<div class="lcd"><b>0</b><i>of 100 would buy</i></div>`); add(el, `<div class="note">Example run · simulated customers</div>`); },
+  (el, u) => { const n = Math.round(23 * easeOut(prog(u, 0.2, 1.4)) + (u < 1.4 ? hash(Math.floor(u * 20), 3) * 9 * (1 - prog(u, 0.2, 1.4)) : 0)); el.l.querySelector("b").textContent = String(Math.min(n, 23)).padStart(2, "0"); el.p.style.transform = `scale(${1.05 + u * 0.03})`; });
+// 35.4-37.8 fix it: "+10" cropped huge, "show the price on the homepage"
+scene(35.4, 37.8, (el) => { el.p = photo(el, N("ridge"), "filter:grayscale(1) contrast(1.3) brightness(0.35)"); vig(el); el.k = add(el, `<div class="huge" style="left:0;top:160px;font-size:560px">FIX IT</div>`); el.w = spacedBuild(el, ["show", "the", "price", "up", "front."], 880); },
+  (el, u) => { el.p.style.transform = `scale(${1.06 + u * 0.03})`; el.k.style.transform = `translateX(${px(120 - u * 180)})`; spacedDraw(el.w, u, 0.2, 0.3); });
+// 37.8-40.2 re-test with the same 100: 23 -> 31
+scene(37.8, 40.2, (el) => { el.svg = add(el, `<svg style="position:absolute;inset:0" width="1920" height="1080"><path id="g" fill="none" stroke="#f2f2f0" stroke-width="6" stroke-linecap="round"/><circle id="gd" r="12" fill="#f2f2f0"/></svg>`);
+  el.a = add(el, `<div style="position:absolute;left:220px;top:250px;font-family:Bodoni;font-weight:700;font-size:220px">23</div>`); el.b = add(el, `<div style="position:absolute;right:220px;top:110px;font-family:Bodoni;font-weight:700;font-size:260px">31</div>`);
+  el.w = spacedBuild(el, ["same", "100", "customers.", "re-tested."], 900); add(el, `<div class="note">Example run · simulated customers</div>`); },
+  (el, u) => { const p = easeIO(prog(u, 0.2, 1.8)); let d = "", last = [0, 0]; for (let i = 0; i <= 40 * p; i++) { const k = i / 40; const x = 320 + k * 1280, y = 680 - Math.pow(k, 1.6) * 330 - Math.sin(k * 19) * 10; d += (i ? " L" : "M") + x.toFixed(1) + " " + y.toFixed(1); last = [x, y]; }
+    el.svg.querySelector("#g").setAttribute("d", d); const gd = el.svg.querySelector("#gd"); gd.setAttribute("cx", last[0]); gd.setAttribute("cy", last[1]); gd.setAttribute("r", p > 0 ? 12 : 0); el.b.style.opacity = p > 0.95 ? 1 : 0; spacedDraw(el.w, u, 0.22, 0.4); });
+// 40.2-42.6 KNOW cropped, "before launch day"
+scene(40.2, 42.6, (el) => { el.p = photo(el, N("grass"), "filter:grayscale(1) contrast(1.3) brightness(0.4)"); vig(el); el.k = add(el, `<div class="huge" style="left:0;top:150px;font-size:640px">KNOW</div>`); el.w = add(el, `<div class="huge" style="left:240px;top:780px;font-size:120px;font-style:italic;font-weight:500">before launch day</div>`); },
+  (el, u) => { el.p.style.transform = `scale(${1.1 - u * 0.04})`; el.k.style.transform = `translateX(${px(-40 - u * 140)})`; el.w.style.opacity = u > 0.5 ? 1 : 0; });
+// 42.6-45.6 "the startups that last" / "are the ones that listened first."
+scene(42.6, 45.6, (el) => { el.p = photo(el, N("peak")); vig(el); el.w1 = spacedBuild(el, ["the", "startups", "that", "last"], 400); el.w2 = spacedBuild(el, ["are", "the", "ones", "that"], 640); el.k = add(el, `<div class="punch" style="top:430px;font-size:200px;font-style:italic;font-weight:500">listened first.</div>`); },
+  (el, u) => { el.p.style.transform = `scale(${1 + u * 0.04})`; spacedDraw(el.w1, u, 0.22, 0.05); spacedDraw(el.w2, u, 0.2, 1.1); el.w1.forEach((e) => { if (u > 1.0) e.style.display = "none"; }); el.w2.forEach((e) => { if (u > 2.0) e.style.display = "none"; }); punchDraw(el.k, u - 2.0); el.k.style.display = u >= 2.0 ? "" : "none"; });
+// 45.6-50 end card: claw slashes cut across "crawler.studio", then the search bar
+scene(45.6, 50.01, (el) => { add(el, `<div class="paper" style="background:#0c0c0d"></div>`);
+  el.word = add(el, `<div style="position:absolute;left:0;right:0;top:400px;text-align:center;font-size:150px;font-weight:600;letter-spacing:-0.05em">crawler<span style="color:#8c8c8a">.studio</span></div>`);
+  el.sl = add(el, `<svg style="position:absolute;inset:0" width="1920" height="1080">${[0, 1, 2].map((i) => `<line id="s${i}" x1="${700 + i * 230}" y1="${260}" x2="${560 + i * 230}" y2="${740}" stroke="#f2f2f0" stroke-width="${16 - i * 3}" stroke-linecap="round"/>`).join("")}</svg>`);
+  el.search = add(el, `<div class="search"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7" fill="none" stroke="#0b0b0c" stroke-width="2.5"/><line x1="15" y1="15" x2="21" y2="21" stroke="#0b0b0c" stroke-width="2.5"/></svg><span id="q"></span></div>`);
+  el.tag = add(el, `<div style="position:absolute;left:0;right:0;top:575px;text-align:center;font-size:30px;color:#bdbdba">Know before you launch.</div>`); },
+  (el, u) => { [0, 1, 2].forEach((i) => { const s = easeOut(prog(u, 0.35 + i * 0.08, 0.6 + i * 0.08)); const L = el.sl.querySelector("#s" + i); const len = 500; L.setAttribute("stroke-dasharray", `${len} ${len}`); L.setAttribute("stroke-dashoffset", (len * (1 - s)).toFixed(1)); L.style.opacity = u < 1.6 ? 1 : Math.max(0, 1 - (u - 1.6) * 4); });
+    el.word.style.transform = `scale(${lerp(1.06, 1, easeOut(prog(u, 0, 0.8)))})`; el.word.style.filter = `blur(${(Math.max(0, 1 - u * 2.5) * 12).toFixed(1)}px)`;
+    el.tag.style.opacity = u > 1.0 ? 1 : 0; el.search.style.transform = `translateY(${px(lerp(60, 0, spring(u - 2.0, 12, 0.8)))})`; el.search.style.opacity = u > 2.0 ? 1 : 0;
+    const s = "crawler.studio"; el.search.querySelector("#q").textContent = s.slice(0, Math.floor(clamp((u - 2.3) * 16, 0, s.length))) + (Math.floor(u * 3) % 2 ? "|" : ""); });
+
+/* ---------- the ASCII crowd (same as the loading concept) ---------- */
+const small = document.createElement("canvas"); small.width = ACOLS; small.height = AROWS; const sctx = small.getContext("2d", { willReadFrequently: true });
+const RAMP = " .`:-=+<>*xX%$&#@", gray = (v) => `rgb(${Math.round(v * 255)},${Math.round(v * 255)},${Math.round(v * 255)})`;
+const PEOPLE = Array.from({ length: 100 }, (_, i) => ({ t0: i * 0.1, lane: 150 + hash(i, 1) * 300, speed: 0.8 + hash(i, 2) * 0.5, size: 1.35 + hash(i, 3) * 0.55 }));
+function person(g, x, y, s, v, step) { g.fillStyle = gray(v); g.beginPath(); g.arc(x, y - 22 * s, 8 * s, 0, 7); g.fill(); g.beginPath(); g.roundRect(x - 8 * s, y - 12 * s, 16 * s, 22 * s, 7 * s); g.fill(); const sw = Math.sin(step) * 5 * s; g.fillRect(x - 6 * s + sw, y + 8 * s, 4 * s, 10 * s); g.fillRect(x + 2 * s - sw, y + 8 * s, 4 * s, 10 * s); }
+function asciiScene(cv, t) {
+  const actx = cv.getContext("2d");
+  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.fillStyle = "#000"; sctx.fillRect(0, 0, ACOLS, AROWS); sctx.setTransform(ACOLS / 960, 0, 0, AROWS / 540, 0, 0);
+  let inside = 0;
+  for (const p of PEOPLE) { const k = (t - p.t0) * p.speed / 3.2; if (k >= 1) { inside++; continue; } if (k < 0) continue; person(sctx, -40 + 640 * k, p.lane + (330 - p.lane) * k * k, p.size * (1 - 0.45 * k * k), 0.55 + 0.35 * k, t * 9 + p.lane); }
+  sctx.strokeStyle = gray(0.85); sctx.lineWidth = 6; sctx.beginPath(); sctx.roundRect(600, 120, 320, 330, 16); sctx.stroke();
+  sctx.fillStyle = gray(0.12 + 0.5 * inside / 100); sctx.fillRect(608, 158, 304, 284); sctx.fillStyle = gray(0.9); sctx.fillRect(616, 420, 288 * inside / 100, 14);
+  const d = sctx.getImageData(0, 0, ACOLS, AROWS).data;
+  actx.fillStyle = "#050505"; actx.fillRect(0, 0, 960, 540); actx.font = "500 9px GMono, monospace"; actx.textBaseline = "top";
+  for (let r = 0; r < AROWS; r++) for (let c = 0; c < ACOLS; c++) {
+    const v = Math.max(d[(r * ACOLS + c) * 4] / 255, 0.07 + 0.16 * (r / AROWS) + 0.05 * hash(c, r + Math.floor(t * 8)));
+    const l = Math.round(clamp(v) * (RAMP.length - 1)); if (!l) continue;
+    const g = Math.round(40 + 215 * (l / (RAMP.length - 1))); actx.fillStyle = `rgb(${g},${g},${g})`; actx.fillText(RAMP[l], c * 6, r * 10);
+  }
+}
+
+/* ---------- flashes at the big cuts + film grain ---------- */
+const FLASHES = [2.3, 6.6, 8.2, 14.8, 19.8, 26.0, 33.0, 45.6];
+const G = document.getElementById("grain").getContext("2d"), GD = G.createImageData(480, 270);
+
+function seek(t) {
+  for (const s of SCENES) { const on = t >= s.t0 && t < s.t1; s.el.style.display = on ? "block" : "none"; if (on) s.draw(s.el, t - s.t0, t); }
+  let f = 0; for (const a of FLASHES) if (t >= a && t < a + 0.16) f = Math.max(f, 1 - (t - a) / 0.16);
+  FLASH.style.display = f > 0 ? "block" : "none"; FLASH.style.background = `rgba(255,255,255,${(0.9 * f).toFixed(3)})`;
+  const seed = Math.floor(t * 24);   // grain changes 24 times a second, like film
+  for (let i = 0; i < 480 * 270; i++) { const v = hash(i % 480 + seed * 3.1, Math.floor(i / 480) + seed * 7.7) * 255; GD.data[i * 4] = GD.data[i * 4 + 1] = GD.data[i * 4 + 2] = v; GD.data[i * 4 + 3] = 255; }
+  G.putImageData(GD, 0, 0);
+}
+
+// sounds (placed by measured peak in audio.py)
+window.EVENTS = [
+  ...FLASHES.map((t) => ({ t, kind: "whoosh", g: 0.8 })),
+  ...[1.3, 5.5, 9.8, 13.2, 35.4, 40.2].map((t) => ({ t, kind: "swoosh", g: 0.7 })),
+  ...[7.35, 8.55, 9.85, 26.0, 26.62, 27.24, 44.6].map((t) => ({ t, kind: "toss", g: 0.8 })),
+  { t: 20.15, kind: "impact" },
+  ...Array.from({ length: Q.length }, (_, i) => ({ t: 30.5 + i / 30, kind: "key", v: i })),
+  ...Array.from({ length: 12 }, (_, i) => ({ t: 33.2 + i * 0.1, kind: "click", g: 0.35 })),
+  { t: 39.6, kind: "success", g: 0.7 },
+  { t: 46.0, kind: "sparkle" },
+  ..."crawler.studio".split("").map((_, i) => ({ t: 47.9 + i / 16, kind: "key", v: i + 5 })),
+];
+
+function init() { seek(0); window.ready = true; }
+window.seek = seek;
+Promise.all(["700 100px Bodoni", "italic 500 100px Bodoni", "600 40px Geist", "500 40px Geist", "10px GMono"].map((f) => document.fonts.load(f))).then(() => document.fonts.ready).then(init);
+</script>
+</body>
+</html>
