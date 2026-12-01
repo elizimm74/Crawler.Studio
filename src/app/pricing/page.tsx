@@ -1,6 +1,6 @@
 // /pricing: Crawler's FINAL pricing (founder, 2026-11-25). Everything here reads src/lib/plans.ts.
-//   1. The five plans in one section (Free trial -> Starter -> Growth -> Pro -> Agency), with a
-//      clear upgrade path. MONTHLY only (annual billing removed 2026-11-26). Growth is emphasised.
+//   1. FOUR plan cards (decluttered 2026-12-01): Free trial, Starter, Growth, and one card with a small
+//      tab bar for Pro / Agency / Enterprise. MONTHLY only. Growth is emphasised.
 //   2. A launch-offer note (the launch-week window, or a waitlist discount), worked out on the server.
 //   3. Enterprise + "Need more Crawlers?" (a request form).
 //   4. Pay per analysis: buy one test at a time, no subscription.
@@ -15,7 +15,6 @@ import { stripeEnabled } from "@/lib/stripe";
 import BuyButton from "@/components/BuyButton";
 import PricingPlans from "@/components/pricing/PricingPlans";
 import CustomVolume from "@/components/pricing/CustomVolume";
-import { Compare } from "@/components/landing/Sections";
 
 export const metadata = {
   title: "Pricing",
@@ -62,17 +61,8 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
   return (
     <div className="mx-auto max-w-[88rem]">
       <h1 className="text-center text-4xl font-bold tracking-tight sm:text-5xl">Pick your crowd</h1>
-      <p className="mx-auto mt-4 max-w-2xl text-center text-muted">
-        1 Crawler = 1 simulated customer. Start free, then pick how many Crawlers you need each month.
-        <br className="hidden sm:block" /> <strong className="font-semibold text-fg">Starter</strong> tests your website.{" "}
-        <strong className="font-semibold text-fg">Growth</strong> tests your website and your ads.{" "}
-        <strong className="font-semibold text-fg">Pro and Agency</strong> test your whole marketing.
-      </p>
-      {/* one-time payments are just as visible as the plans (founder: "emphasize the one-time fees too") */}
-      <p className="mt-5 text-center">
-        <a href="#pay-per-analysis" className="ps-once-tag !normal-case !tracking-normal px-4 py-2 text-sm">
-          No subscription? Pay once for one analysis, from ${PACKS[0].priceUsd} ↓
-        </a>
+      <p className="mx-auto mt-4 max-w-xl text-center text-muted">
+        1 Crawler = 1 simulated customer. Start free, then pick how many you need each month.
       </p>
 
       {cancelled && (
@@ -88,7 +78,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         </p>
       )}
 
-      {/* the five plans get the full screen width (the page column is too narrow for five cards) */}
+      {/* the four plan cards get the full screen width */}
       <div className="bleed-full mt-10">
         <div className="home-wide">
           <PricingPlans signedIn={signedIn} payments={payments} current={current} offerPercent={onWaitlist ? offerPercent : 0} />
@@ -194,10 +184,6 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
       </p>
       <p className="t-label mt-6 text-center">every test: simulated customers · buying intent, not real purchases · secure checkout by Stripe</p>
 
-      {/* how Crawler compares with panels and A/B tests, on a washed-black band */}
-      <div className="night18 mt-16">
-        <Compare />
-      </div>
     </div>
   );
 }

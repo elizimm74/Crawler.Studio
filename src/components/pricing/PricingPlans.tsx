@@ -1,6 +1,8 @@
 "use client";
-// THE FIVE PLANS in one section (MONTHLY only: annual billing was removed 2026-11-26), with a clear upgrade path:
-// Free trial -> Starter (your website) -> Growth (+ your ads) -> Pro (your whole funnel) -> Agency (every client).
+// FOUR CARDS (founder, 2026-12-01: "max 4 plans, a little nav bar on Agency for the higher plans"):
+// Free trial · Starter · Growth · and ONE "scale" card with a small tab bar: Pro / Agency / Enterprise.
+// Agency is picked by default; the tabs just swap what that one card shows (same buttons, same prices).
+// MONTHLY only (annual billing was removed 2026-11-26).
 // Every number comes from src/lib/plans.ts. Features that aren't built yet carry a "Soon" tag, so
 // nobody pays for something that doesn't exist yet.
 // The buttons: free -> start a test; paid -> Stripe Checkout (BuyButton), or for people who already
@@ -9,7 +11,8 @@ import Link from "next/link";
 import BuyButton from "@/components/BuyButton";
 import SwitchPlanButton from "@/components/SwitchPlanButton";
 import ManageBilling from "@/components/ManageBilling";
-import { PLANS, PROMO_MONTHS, discounted, per100Label, type PaidPlanId } from "@/lib/plans";
+import { useState } from "react";
+import { ENTERPRISE, PLANS, PROMO_MONTHS, discounted, per100Label, type PaidPlanId, type Plan } from "@/lib/plans";
 
 type Props = {
   signedIn: boolean; // signed in, or accounts are switched off (local dev)
@@ -19,31 +22,86 @@ type Props = {
 };
 
 const n = (x: number) => x.toLocaleString("en-US");
-const PATH = ["Try it", "Your website", "+ Your ads", "Your whole funnel", "Every client"];
+// the higher plans live behind the tab bar on the 4th card
+const SCALE_IDS = ["pro", "agency"];
+type ScaleTab = "pro" | "agency" | "enterprise";
+const SCALE_TABS: { id: ScaleTab; label: string }[] = [
+  { id: "pro", label: "Pro" },
+  { id: "agency", label: "Agency" },
+  { id: "enterprise", label: "Enterprise" },
+];
 
-export default function PricingPlans({ signedIn, payments, current, offerPercent }: Props) {
-  const currentPlan = PLANS.find((p) => p.id === current && p.priceUsd > 0);
+export default function PricingPlans(props: Props) {
+  const { current } = props;
+  // someone already on Pro sees Pro first; everyone else sees Agency
+  const [tab, setTab] = useState<ScaleTab>(current === "pro" ? "pro" : "agency");
+  const main = PLANS.filter((p) => !SCALE_IDS.includes(p.id));
+  const scale = PLANS.find((p) => p.id === tab);
 
   return (
     <div>
-      {/* the upgrade path, lined up with the cards (big screens) */}
-      <ol className="price-path mt-2 hidden xl:grid" aria-label="Upgrade path">
-        {PATH.map((step, k) => (
-          <li key={step} className={k === 2 ? "is-hot" : ""}>
-            <i aria-hidden />
-            <span>{step}</span>
-          </li>
+      <div className="mt-7 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {main.map((p) => (
+          <PlanCard key={p.id} p={p} {...props} />
         ))}
-      </ol>
+        <PlanCard key="scale" p={scale ?? null} {...props}>
+          {/* the little nav bar: switch between the higher-volume plans */}
+          <div className="tier-seg mb-5" role="radiogroup" aria-label="Higher-volume plans">
+            {SCALE_TABS.map((t) => (
+              <button key={t.id} type="button" role="radio" aria-checked={tab === t.id} onClick={() => setTab(t.id)}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+        </PlanCard>
+      </div>
 
-      <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {PLANS.map((p) => {
-          const free = p.priceUsd === 0;
-          const hot = p.id === "growth";
-          const monthly = p.priceUsd;
-          const isCurrent = current === p.id;
-          return (
-            <section key={p.id} className={`plan-card relative flex flex-col rounded-3xl border p-6 ${hot ? "plan-rec" : "border-line"}`} aria-labelledby={`plan-${p.id}`}>
+      <p className="mt-6 text-center text-sm text-muted">
+        Just one test? <a href="#pay-per-analysis" className="underline underline-offset-4 hover:text-fg">Pay once, from $9</a>
+      </p>
+    </div>
+  );
+}
+
+// One plan card. `p = null` = the Enterprise tab (custom pricing, a contact button).
+function PlanCard({ p, signedIn, payments, current, offerPercent, children }: Props & { p: Plan | null; children?: React.ReactNode }) {
+  const currentPlan = PLANS.find((x) => x.id === current && x.priceUsd > 0);
+  if (!p) {
+    return (
+      <section className="plan-card relative flex flex-col rounded-3xl border border-line p-6" aria-labelledby="plan-enterprise">
+        {children}
+        <p id="plan-enterprise" className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">
+          {ENTERPRISE.name}
+        </p>
+        <h2 className="mt-3 text-xl xl:min-h-[2.5em] font-semibold leading-tight tracking-tight">Need more Crawlers?</h2>
+        <p className="mt-1.5 text-sm text-muted xl:min-h-[2.9em]">More than 40,000 a month, or something custom.</p>
+        <p className="mt-5 flex items-baseline gap-1">
+          <span className="text-4xl font-bold tracking-tight">Custom</span>
+        </p>
+        <p className="mt-1 min-h-4 text-xs text-faint">Priced to your volume</p>
+        <div className="plan-cta mt-5">
+          <a href="#custom" className="btn btn-secondary w-full rounded-full">
+            Contact us
+          </a>
+        </div>
+        <ul className="mt-6 space-y-2.5 text-sm">
+          {ENTERPRISE.features.map((f) => (
+            <li key={f} className="flex gap-2.5">
+              <Tick />
+              <span>{f}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  const free = p.priceUsd === 0;
+  const hot = p.id === "growth";
+  const monthly = p.priceUsd;
+  const isCurrent = current === p.id;
+  return (
+            <section className={`plan-card relative flex flex-col rounded-3xl border p-6 ${hot ? "plan-rec" : "border-line"}`} aria-labelledby={`plan-${p.id}`}>
+              {children}
               {/* "Most popular" / "Highest volume" floats on the card's top edge */}
               {p.badge && <span className={`plan-flag ${hot ? "" : "is-quiet"}`}>{p.badge}</span>}
               <p id={`plan-${p.id}`} className="text-[13px] font-semibold uppercase tracking-[0.1em] text-muted">
@@ -122,17 +180,6 @@ export default function PricingPlans({ signedIn, payments, current, offerPercent
                 )}
               </ul>
             </section>
-          );
-        })}
-      </div>
-
-      <p className="mt-6 text-center text-sm text-muted">
-        <a href="#custom" className="underline-offset-4 hover:text-fg hover:underline">
-          Need more Crawlers?
-        </a>{" "}
-        Enterprise volumes and pay per analysis are below.
-      </p>
-    </div>
   );
 }
 

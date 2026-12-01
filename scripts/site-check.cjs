@@ -260,19 +260,27 @@ const record = (r) => {
       await ph.close();
     }
   });
-  await flow("pricing: 5 monthly plans (no annual), pay per analysis, enterprise, same numbers as the code", async () => {
+  await flow("pricing: 4 cards max (Pro/Agency/Enterprise behind a tab bar), no annual, pay per analysis, enterprise, same numbers as the code", async () => {
     await p.goto(BASE + "/pricing", { waitUntil: "networkidle" });
-    for (const t of ["25 Crawlers", "1,000 Crawlers", "5,000 Crawlers", "15,000 Crawlers", "40,000 Crawlers", "$1.90 per 100 Crawlers", "Ad Analysis unlocked", "No Ad Analysis", "Most popular", "Need more Crawlers?", "Just need one test?", "Pay per analysis", "Compare plans", "renew automatically"]) await p.getByText(t, { exact: false }).first().waitFor({ timeout: 3000 });
+    for (const t of ["25 Crawlers", "1,000 Crawlers", "5,000 Crawlers", "40,000 Crawlers", "$1.90 per 100 Crawlers", "Ad Analysis unlocked", "No Ad Analysis", "Most popular", "Need more Crawlers?", "Just need one test?", "Pay per analysis", "Compare plans", "renew automatically"]) await p.getByText(t, { exact: false }).first().waitFor({ timeout: 3000 });
     const price = () => p.locator(".plan-card").evaluateAll((cards) => cards.map((c) => c.textContent.match(/\$\s*([\d.]+)\s*(one time|\/ month)/)?.[1]));
     const monthly = (await price()).join(",");
-    if (monthly !== "0,19,49,99,199") throw new Error(`monthly prices on cards: ${monthly}`);
+    if ((await p.locator(".plan-card").count()) !== 4) throw new Error("there should be exactly 4 plan cards");
+    if (monthly !== "0,19,49,199") throw new Error(`monthly prices on cards: ${monthly}`);
+    await p.getByRole("radio", { name: "Pro" }).click();
+    await p.getByText("15,000 Crawlers").first().waitFor({ timeout: 3000 });
+    if ((await price()).join(",") !== "0,19,49,99") throw new Error("Pro tab didn't switch the card");
+    await p.getByRole("radio", { name: "Enterprise" }).click();
+    await p.locator(".plan-card").getByText("Custom", { exact: true }).waitFor({ timeout: 3000 });
+    await p.getByRole("radio", { name: "Agency" }).click();
     if (await p.getByRole("button", { name: /Annual/ }).count()) throw new Error("an Annual toggle is still on the page");
     if (await p.getByText(/billed yearly|annual/i).count()) throw new Error("the page still mentions annual billing");
     const per = await p.locator(".pack-card").evaluateAll((cards) => cards.map((c) => c.textContent.match(/([\d,]+) customers\$(\d+)/)?.slice(1).join("=")));
     if (per.join(",") !== "100=9,250=19,500=29,1,000=49") throw new Error(`pay-per-analysis cards: ${per.join(",")}`);
-    await p.getByRole("link", { name: "Need more Crawlers?" }).click();
+    await p.getByRole("radio", { name: "Enterprise" }).click();
+    await p.locator(".plan-card").getByRole("link", { name: "Contact us" }).click();
     await p.locator("#custom-form, #custom").first().waitFor({ timeout: 3000 });
-    return "monthly prices, no annual, 4 pay-per-analysis sizes, custom volume";
+    return "4 cards, scale tabs switch Pro/Agency/Enterprise, no annual, 4 pay-per-analysis sizes, custom volume";
   });
   await flow("sample report: fix tracker saves a status (demo: in this browser)", async () => {
     await p.goto(BASE + "/example", { waitUntil: "networkidle" });

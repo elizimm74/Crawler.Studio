@@ -4612,3 +4612,15 @@ html body textarea:-webkit-autofill, html body select:-webkit-autofill {
 html body a:not([class]) { color: inherit; }
 html body :is(a, button, input, select, textarea, summary, [tabindex]):focus { outline-color: rgb(255 255 255 / 0.85); }
 html { color-scheme: dark; scrollbar-color: #4a4a4a #0d0d0d; }
+
+/* ---------- PRICING v6 (2026-12-01): the tab bar on the 4th plan card (Pro / Agency / Enterprise) ---------- */
+html body .tier-seg:not(#v39):not(#v42) {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px;
+  border-radius: 999px; padding: 4px; background: rgb(127 127 127 / 0.14);
+}
+html body .tier-seg:not(#v39):not(#v42) button {
+  min-height: 36px; border-radius: 999px; border: 0; background: transparent;
+  font-size: 13px; font-weight: 650; color: var(--fg-muted); transition: background 200ms, color 200ms;
+}
+html body .tier-seg:not(#v39):not(#v42) button:hover { color: var(--fg); }
+html body .tier-seg:not(#v39):not(#v42) button[aria-checked="true"] { background: var(--fg); color: var(--bg); }
