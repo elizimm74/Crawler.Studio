@@ -109,8 +109,8 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
               <p className="text-xs text-faint">one-time · ${((pk.priceUsd / pk.crawlers) * 100).toFixed(2)} per 100 customers</p>
               <div className="plan-cta mt-6">
                 {!payments ? (
-                  <span className="btn btn-ghost w-full cursor-default rounded-full text-faint" aria-disabled>
-                    Coming soon
+                  <span className="btn btn-secondary w-full cursor-default rounded-full opacity-60" aria-disabled>
+                    Pay for this test
                   </span>
                 ) : signedIn ? (
                   <BuyButton packId={pk.id} label="Pay for this test" />
@@ -130,7 +130,6 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         <h2 id="compare-title" className="text-center text-3xl font-bold tracking-tight">
           Compare plans
         </h2>
-        <p className="mt-3 text-center text-muted">&ldquo;Soon&rdquo; means it&apos;s on our roadmap and not available yet.</p>
         <p className="t-label mt-6 sm:hidden" aria-hidden>
           swipe the table sideways →
         </p>
@@ -189,19 +188,15 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
 }
 
 // ---------- the comparison table (true today, or tagged "soon") ----------
-type CellValue = boolean | string | { soon: string | true };
-const SOON = { soon: true as const };
+type CellValue = boolean | string;
 const COMPARE: [string, CellValue[]][] = [
   ["Crawlers per month", ["1,000", "5,000", "15,000", "40,000"]],
   ["Website, store and app analysis", [true, true, true, true]],
   ["Purchase intent", [true, true, true, true]],
   ["Objections and ranked fixes", [true, true, true, true]],
   ["Ad Analysis (video, ad and creator tests)", [false, true, true, true]],
-  ["Advanced ad testing", [false, "Basic", { soon: "Full" }, { soon: "Full" }]],
   ["Simulation processing", ["Standard", "Standard", "Priority", "Highest priority"]],
   ["Analysis history", ["Standard", "Standard", "Standard", "Expanded"]],
-  ["Multiple brands and projects", [false, false, { soon: "Limited" }, SOON]],
-  ["Team workspaces", [false, false, false, SOON]],
 ];
 
 function Cell({ v }: { v: CellValue }) {
@@ -217,11 +212,5 @@ function Cell({ v }: { v: CellValue }) {
         —
       </span>
     );
-  if (typeof v === "string") return <span>{v}</span>;
-  return (
-    <span className="text-faint">
-      {v.soon === true ? "Included" : v.soon}
-      <span className="soon-tag">Soon</span>
-    </span>
-  );
+  return <span>{v}</span>;
 }

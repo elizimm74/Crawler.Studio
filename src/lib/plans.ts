@@ -18,7 +18,7 @@
 
 export type PlanId = "free" | "starter" | "growth" | "pro" | "agency";
 export type PaidPlanId = Exclude<PlanId, "free">;
-export type Feature = { text: string; soon?: boolean }; // soon = not built yet, shown as "Coming soon"
+export type Feature = { text: string; soon?: boolean }; // soon = not built yet (2026-12-01: none are listed any more; founder: no "coming soon" anywhere)
 export type Plan = {
   id: PlanId;
   name: string;
@@ -100,8 +100,6 @@ export const PLANS: Plan[] = [
       { text: "Customer objections, ranked" },
       { text: "Advanced persona targeting" },
       { text: "Detailed conversion reports" },
-      { text: "Ad-to-landing-page analysis", soon: true },
-      { text: "Product and pricing comparisons", soon: true },
     ],
     badge: "Most popular",
   },
@@ -117,11 +115,6 @@ export const PLANS: Plan[] = [
     includes: "Everything in Growth, plus:",
     features: [
       { text: "Priority simulation processing" },
-      { text: "Advanced Ad Analysis", soon: true },
-      { text: "Multiple ad variations compared", soon: true },
-      { text: "Detailed audience segmentation", soon: true },
-      { text: "Competitor website comparisons", soon: true },
-      { text: "Advanced reports and exports", soon: true },
     ],
   },
   {
@@ -137,11 +130,6 @@ export const PLANS: Plan[] = [
     features: [
       { text: "Highest processing priority" },
       { text: "Expanded analysis history" },
-      { text: "Multiple brands and projects", soon: true },
-      { text: "Team workspaces", soon: true },
-      { text: "Client-ready reports", soon: true },
-      { text: "Bulk website and ad analysis", soon: true },
-      { text: "Advanced audience customization", soon: true },
     ],
     badge: "Highest volume",
   },

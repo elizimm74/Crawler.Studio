@@ -45,9 +45,7 @@ export default function GitHubImport({
           <GitHubMark /> Set up GitHub (one time)
         </a>
       </div>
-    ) : (
-      <p className="text-sm text-muted">Connecting GitHub is coming very soon. Until then, start a simulation with your website&apos;s address.</p>
-    );
+    ) : null; // not set up yet: say nothing to customers (founder: no "coming soon" anywhere)
   }
   if (!state.connected)
     return inline ? (

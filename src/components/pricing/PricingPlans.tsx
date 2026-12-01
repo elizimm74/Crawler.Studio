@@ -135,8 +135,8 @@ function PlanCard({ p, signedIn, payments, current, offerPercent, children }: Pr
                     Start
                   </Link>
                 ) : !payments ? (
-                  <span className="btn btn-ghost w-full cursor-default rounded-full text-faint" aria-disabled>
-                    Coming soon
+                  <span className="btn btn-secondary w-full cursor-default rounded-full opacity-60" aria-disabled>
+                    {hot ? "Get Growth" : `Choose ${p.name}`}
                   </span>
                 ) : isCurrent ? (
                   <span className="btn btn-ghost w-full cursor-default rounded-full" aria-disabled>
@@ -164,11 +164,10 @@ function PlanCard({ p, signedIn, payments, current, offerPercent, children }: Pr
               {p.includes && <p className="mt-6 text-sm font-semibold">{p.includes}</p>}
               <ul className={`${p.includes ? "mt-3" : "mt-6"} space-y-2.5 text-sm`}>
                 {p.features.map((f) => (
-                  <li key={f.text} className={`flex gap-2.5 ${f.soon ? "text-faint" : ""}`}>
-                    <Tick soon={f.soon} />
+                  <li key={f.text} className="flex gap-2.5">
+                    <Tick />
                     <span>
                       {f.text}
-                      {f.soon && <span className="soon-tag">Soon</span>}
                     </span>
                   </li>
                 ))}
@@ -183,9 +182,9 @@ function PlanCard({ p, signedIn, payments, current, offerPercent, children }: Pr
   );
 }
 
-function Tick({ soon }: { soon?: boolean }) {
+function Tick() {
   return (
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`mt-px shrink-0 ${soon ? "text-faint" : "tick-green"}`} aria-hidden>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="tick-green mt-px shrink-0" aria-hidden>
       <path d="M5 12.5l4.5 4.5L19 7" />
     </svg>
   );

@@ -143,7 +143,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           ) : (
             <>
               <h2 id="cs-test-title" className="mt-3 text-2xl font-semibold tracking-tight">
-                Full results coming soon.
+                Results are being written up.
               </h2>
               <p className="mt-3 text-muted">
                 {c.plan.some((st) => st.status === "done")

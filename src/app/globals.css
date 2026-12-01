@@ -4662,3 +4662,37 @@ html body .foot40:not(#v47) { background-image: var(--ascii); background-size: 4
 }
 .ascii-mark { display: block; }
 .status-banner { z-index: 80 !important; }
+.gh-panel:has(> .gh-body:empty) { display: none; }
+
+/* ---------- PLANS SHEET v3 (2026-12-01, founder sent ChatGPT's "Upgrade your plan") ----------
+   Centered title, a pill switch, two big rounded cards (the right one lifted + a size picker in its
+   corner), button above the price, a short icon list. Black + white only (no blue). */
+@media (min-width: 640px) { html body .paysheet2:not(#v39):not(#v42) { width: min(66rem, calc(100vw - 2rem)); } }
+.paysheet2 .paysheet-body { position: relative; padding: 3.75rem 1.25rem 1.75rem; }
+@media (min-width: 640px) { .paysheet2 .paysheet-body { padding: 2.75rem 2.5rem 2rem; } }
+.ps2-x { position: absolute !important; top: 1rem; left: 1rem; }
+html body .ps2-seg:not(#v39):not(#v42) {
+  display: inline-flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.06);
+}
+html body .ps2-seg:not(#v39):not(#v42) button {
+  min-height: 34px; padding: 0 14px; border-radius: 999px; border: 0; background: transparent;
+  font-size: 14px; font-weight: 500; color: rgb(255 255 255 / 0.75); transition: background 180ms, color 180ms;
+}
+html body .ps2-seg.ps2-seg-lg:not(#v39):not(#v42) button { min-height: 44px; padding: 0 26px; font-size: 15px; }
+html body .ps2-seg:not(#v39):not(#v42) button:hover { color: #fff; }
+html body .ps2-seg:not(#v39):not(#v42) button[aria-checked="true"] { background: #0b0b0b; color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 2px 8px rgb(0 0 0 / 0.4); }
+html body .ps2-card:not(#v39):not(#v42) {
+  display: flex; flex-direction: column; border-radius: 28px; padding: 1.75rem;
+  background: rgb(255 255 255 / 0.015); border: 1px solid rgb(255 255 255 / 0.1); color: #f5f5f5;
+}
+@media (min-width: 640px) { html body .ps2-card:not(#v39):not(#v42) { padding: 2rem 2.1rem 2.25rem; } }
+html body .ps2-card.ps2-hot:not(#v39):not(#v42) {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 70%);
+  border-color: rgb(255 255 255 / 0.28); box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.8);
+}
+.ps2-card .ps-sub { color: #a3a3a3; }
+.ps2-card li { font-size: 15px; color: #e5e5e5; }
+.ps2-card li svg { color: #d4d4d4; }
+html body .ps2-card.ps2-hot:not(#v39):not(#v42) .btn-primary { background: #fff; color: #0b0b0b; }
+@media (max-width: 767px) { .ps2-hot { order: -1; } }

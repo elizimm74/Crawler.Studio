@@ -8,12 +8,13 @@ import GitHubImport, { GitHubMark } from "@/components/GitHubImport";
 export default function GitHubPanel({ admin }: { admin: boolean }) {
   const router = useRouter();
   return (
-    <section aria-label="GitHub" className="fl-panel p-5 sm:p-6">
+    <section aria-label="GitHub" className="gh-panel fl-panel p-5 sm:p-6">
       <div className="flex items-center gap-2">
         <GitHubMark />
         <p className="fl-label">Your GitHub repos</p>
       </div>
-      <div className="mt-4">
+      {/* empty while GitHub isn't set up (or still loading): the whole panel hides (CSS .gh-panel) */}
+      <div className="gh-body mt-4">
         <GitHubImport
           inline
           admin={admin}

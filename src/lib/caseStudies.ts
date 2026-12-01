@@ -81,7 +81,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       { label: "Type", value: "Basketball app" },
       { label: "Traction", value: "+150 in sports rankings · 10k+ a month (reported)" },
       { label: "Crawler test", value: "Mobile app: onboarding and paywall" },
-      { label: "Status", value: "Tested with Crawler · results coming soon" },
+      { label: "Status", value: "Tested with Crawler" },
     ],
     plan: [
       { title: "Collect the screens", body: "Rubin adds screenshots of Handle Lab's onboarding and paywall, in order. Crawler never logs into the app.", status: "done" },
