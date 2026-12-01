@@ -24,8 +24,20 @@ Looked at 2 frames per second on contact sheets (139 frames).
 
 ## 2. Our film: Crawler (crawler.studio), dark mode
 Your brief's structure, made from Crawler's own product. One continuous 2D take: every scene is made out of the one before it (shape changes, no fades or cuts).
-- **Song:** Mixkit "Cat Walk" (default), measured at **112.06 BPM** (not 130), so 1 beat = 0.535s and 32 beats = **17.1s**. The bass fills in at **19.80s** in the song = the drop. The film starts 12 beats earlier, at song time **13.375s**.
+- **Song:** Mixkit "Cat Walk" (default), measured at **112.06 BPM** (not 130), so 1 beat = 0.535s. The film is **56 beats = 30.0s**: a 24-beat prologue + the 32-beat main story. The film starts on the song's first beat (**0.525s**), and the bass fills in at **19.80s** in the song = the drop, which lands on main beat 12 (film 19.3s).
 - **Look:** dark canvas `#0b0b0c`, white UI `#f2f2f0`, Geist only. The "Apple Intelligence" glow is **monochrome silver-white**, because the site's rule is black and white only (no blue/orange/yellow). Say if you want colour back for the film.
+
+### Prologue (added for the 30s version): startups fail and succeed, Crawler catches it
+All startups are **fictional**, and the frame says so ("Fictional startups · simulated results").
+
+| Film beats | Time | Scene |
+|---|---|---|
+| 0-6 | 0-3.2s | "Every day, startups launch." rises; 12 launch cards pop in (name, one line, a status pill, an empty chart) |
+| 6-12 | 3.2-6.4s | The charts draw. 4 rise ("1,240 sign-ups", "312 paying"…) and get a white edge; 8 fall and **fold shut** to "Shut down". "Most fail. Few find out why." |
+| 12-18 | 6.4-9.6s | **Rewind**: the failed cards spring back open and their charts un-draw ("Before launch"). "Crawler catches it **before** launch." The claw mark sweeps in and stops on each failed card; a tag pops ("Price hidden", "Signup wall", "No proof"…), then a rising chart draws and the pill says "Fixed" |
+| 18-24 | 9.6-12.85s | The headline leaves; the other cards part as the camera pushes into **MealMate**, whose card becomes the glowing composer while the mark flies down and becomes its send button (shared elements). The main story starts on the exact same frame |
+
+### Main story (main beats; add 24 for film beats, add 12.85s for film time)
 
 | Beats | Time | Scene | Status |
 |---|---|---|---|
@@ -42,6 +54,6 @@ Your brief's structure, made from Crawler's own product. One continuous 2D take:
 node video/film/render-film.cjs --stills 1,3.3  # quick stills -> video/film/out/stills/
 node video/film/render-film.cjs                 # 60fps, 8 blended sub-frames -> out/film-silent.mp4 + out/events.json
 python3 video/film/audio.py                     # each sound placed by its measured peak, -14 LUFS -> out/film-audio.wav
-ffmpeg -i video/film/out/film-silent.mp4 -i video/film/out/film-audio.wav -c:v copy -c:a aac -shortest video/film/out/crawler-film.mp4
+ffmpeg -i video/film/out/film-silent.mp4 -i video/film/out/film-audio.wav -c:v copy -c:a aac -shortest video/film/out/crawler-film-30s.mp4
 ```
-The full 17.1s film takes about 17 minutes to render in the cloud (8,200 screenshots).
+The full 30s film takes about 30 minutes to render in the cloud (14,400 screenshots).

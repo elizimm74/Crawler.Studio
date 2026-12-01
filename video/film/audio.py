@@ -49,7 +49,7 @@ for ev in info["events"]:
     if ev["kind"] == "key":
         place(keys[ev["v"] % len(keys)], ev["t"], 0.32 * 10 ** (rng.uniform(-3, 1) / 20))
     else:
-        clip, g = fx[ev["kind"]]; place(clip, ev["t"], g)
+        clip, g = fx[ev["kind"]]; place(clip, ev["t"], g * ev.get("g", 1))  # optional per-event loudness
 
 mix = mix[:int(dur * SR)]
 mix[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))[:, None]  # soft tail on the end card

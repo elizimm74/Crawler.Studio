@@ -97,6 +97,27 @@
   #word { position: absolute; left: 0; top: 0; font-size: 150px; font-weight: 600; letter-spacing: -0.055em; color: #0b0b0c; line-height: 170px; white-space: nowrap; }
   .small { position: absolute; left: 0; width: 1920px; overflow: hidden; height: 44px; text-align: center; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 44px; }
   .small > div { position: relative; }
+
+  /* ---- prologue: fictional startups launch, most fail, Crawler catches it ---- */
+  #pro { position: absolute; left: 0; top: 0; z-index: 5; }
+  .pc { position: absolute; width: 300px; height: 170px; border-radius: 18px; background: #151517; border: 1px solid rgba(255,255,255,0.08); box-sizing: border-box; overflow: hidden; transform-origin: 50% 50%; }
+  .pc-in { position: absolute; inset: 0; }
+  .pc-ic { position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 8px; background: #2a2a2d; color: #f2f2f0; font-size: 14px; font-weight: 600; line-height: 28px; text-align: center; }
+  .pc-name { position: absolute; left: 54px; top: 14px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; line-height: 28px; color: #f2f2f0; }
+  .pc-pill { position: absolute; right: 14px; top: 15px; width: 132px; height: 26px; border-radius: 13px; background: #1f1f22; overflow: hidden; }
+  .pc-pill > div { position: absolute; left: 0; right: 0; top: 0; height: 26px; line-height: 26px; text-align: center; font-size: 12px; font-weight: 600; color: #a8a8a5; white-space: nowrap; }
+  .pc-pill.win { background: #f2f2f0; } .pc-pill.win > div { color: #0b0b0c; }
+  .pc-line { position: absolute; left: 16px; top: 52px; font-size: 13px; color: #8d8d8a; white-space: nowrap; }
+  .pc-chart { position: absolute; left: 20px; top: 92px; }
+  .pc-tag { position: absolute; right: 14px; bottom: 14px; height: 28px; padding: 0 12px; border-radius: 14px; background: #f2f2f0; color: #0b0b0c; font-size: 13px; font-weight: 600; line-height: 28px; white-space: nowrap; transform-origin: 100% 100%; }
+  .pc-chips { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; }
+  #proHead { position: absolute; left: 0; width: 1920px; height: 96px; overflow: hidden; }
+  #proHead > div { position: absolute; left: 0; right: 0; top: 0; height: 96px; line-height: 96px; text-align: center; font-size: 66px; font-weight: 600; letter-spacing: -0.045em; color: #f2f2f0; white-space: nowrap; }
+  #proHead b { font-weight: 600; color: #ffffff; text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: 10px; }
+  #proNote { position: absolute; left: 0; width: 1920px; height: 32px; overflow: hidden; }
+  #proNote > div { position: absolute; left: 0; right: 0; text-align: center; font-size: 17px; color: #6f6f6c; line-height: 32px; }
+  #scan { position: absolute; left: 0; top: 0; z-index: 7; border-radius: 50%; background: #f2f2f0; }
+  #scan svg { position: absolute; left: 50%; top: 50%; }
 </style>
 </head>
 <body>
@@ -127,6 +148,8 @@
     </div>
 
     <div id="nextMask" class="abs"><div id="next" class="abs">Ask about another product…<i></i></div></div>
+    <div id="pro"><div id="proHead" style="top:112px"></div><div id="proNote" style="top:900px"><div>Fictional startups · simulated results</div></div></div>
+    <div id="scan"><svg id="scanClaws" width="40" height="40" viewBox="-25.6 -10.3 264 264"></svg><svg id="scanArrow" width="26" height="26" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="#0b0b0c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
     <div id="flood" class="abs"><div id="floodIn"><div id="deck"></div><div id="floodText" class="lines" style="color:#0b0b0c"></div></div></div>
     <div id="chosenWrap" class="abs"></div>
 
@@ -157,9 +180,10 @@
 const BPM = 112.06;                 // measured tempo of Mixkit "Cat Walk"
 const B = 60 / BPM;                 // one beat in seconds (0.5354)
 const beat = (n) => n * B;
-const T_SEND = beat(6);             // the send press
-window.SONG_OFFSET = 13.375;        // song time at film time 0 (its drop, 19.80s, lands on film beat 12)
-window.DURATION = 32 * B + 0.02;    // 32 beats = 17.13s
+const T_SEND = beat(6);             // the send press (in the main story's own clock)
+const PRE = beat(24);               // the prologue: 24 beats (12.85s) before the main story
+window.SONG_OFFSET = 13.375 - PRE;  // = 0.525s, the song's first beat. Its drop (19.80s) still lands on the main story's beat 12
+window.DURATION = PRE + 32 * B + 0.02; // 56 beats = 29.98s
 const LINES = ["Would people actually buy", "from mealmate.app, and what", "would stop them?"];
 
 // Logo: the three claw scratches (same shapes as src/components/Mark.tsx)
@@ -328,7 +352,7 @@ function renderLines(el, counts, cur, caret) {
 }
 
 // ---------- seek(t): the whole picture at time t ----------
-function seek(t) {
+function seekMain(t) {
   // camera
   const [z, cx, cy] = camera(t);
   E.world.style.transform = `translate(${px(960 - cx * z)}, ${px(540 - cy * z)}) scale(${z.toFixed(5)})`;
@@ -549,6 +573,215 @@ function seek(t) {
   sm("s1", 30.9); sm("s2", 31.2);
 }
 
+
+// =====================================================================================
+// PROLOGUE (film beats 0-24): 12 FICTIONAL startups launch. Most fail, a few win.
+// Then we rewind: Crawler's mark sweeps over the ones that failed and tags what stopped
+// their customers, before launch. The MealMate card becomes the composer, the mark becomes
+// its send button, and the main story (above, seekMain) takes over at film time PRE.
+// =====================================================================================
+const STARTUPS = [
+  { n: "Loopnote", l: "Voice notes that summarise themselves", tag: "Unclear value" },
+  { n: "Gymbit", l: "Workout plans in 30 seconds", win: "1,240 sign-ups" },
+  { n: "Tidyhive", l: "A chores app for roommates", tag: "Signup wall" },
+  { n: "Parcelo", l: "Send parcels from your phone", tag: "Hidden shipping" },
+  { n: "Snackdash", l: "Late-night snack delivery", tag: "Slow first screen" },
+  { n: "MealMate", l: "Meal plans for busy parents", tag: "Price hidden" },
+  { n: "Quillo", l: "An AI journal for writers", win: "312 paying" },
+  { n: "Sproutly", l: "Plant care reminders", tag: "No proof" },
+  { n: "Brightbook", l: "A study planner for students", win: "2,900 waitlist" },
+  { n: "Ticketfox", l: "Resell event tickets safely", tag: "Too many steps" },
+  { n: "Driftwell", l: "Sleep sounds that adapt", tag: "Vague headline" },
+  { n: "Pennyplan", l: "Budgeting for teens", win: "870 sign-ups" },
+];
+const GRID = { x0: 315, y0: 275, w: 300, h: 170, gx: 330, gy: 200 };
+const MEAL = 5;
+const SCAN_ORDER = [0, 2, 3, 7, 5, 4, 9, 10];        // a snake through the failed cards
+const stopAt = (k) => beat(13.2 + k * 0.63);          // when the mark reaches its k-th card
+function chartPath(pts) { return "M" + pts.map((p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(" L"); }
+STARTUPS.forEach((c, i) => {
+  c.i = i; c.col = i % 4; c.row = Math.floor(i / 4);
+  c.x = GRID.x0 + c.col * GRID.gx; c.y = GRID.y0 + c.row * GRID.gy;
+  const r = rng(100 + i);
+  // falling line for the ones that fail; rising line for the winners and for the fixed ones
+  const fall = [], rise = [];
+  for (let k = 0; k <= 7; k++) {
+    const x = k * (260 / 7);
+    fall.push([x, 52 - Math.min(26, k * 9) + Math.max(0, k - 3) * 11 + (r() - 0.5) * 6]);
+    rise.push([x, 52 - k * 6.6 - (r() - 0.5) * 5]);
+  }
+  fall.forEach((p) => (p[1] = clamp(p[1], 4, 56))); rise.forEach((p) => (p[1] = clamp(p[1], 4, 56)));
+  c.order = SCAN_ORDER.indexOf(i);
+  const pills = c.win ? ["Launching", c.win] : ["Launching", "Shut down", "Before launch", "Fixed"];
+  const el = document.createElement("div");
+  el.className = "pc";
+  el.innerHTML = `<div class="pc-in"><div class="pc-ic">${c.n[0]}</div><div class="pc-name">${c.n}</div>` +
+    `<div class="pc-pill">${pills.map((x) => `<div>${x}</div>`).join("")}</div><div class="pc-line">${c.l}</div>` +
+    `<svg class="pc-chart" width="260" height="60"><path class="pf" pathLength="1" d="${chartPath(c.win ? rise : fall)}" fill="none" stroke="${c.win ? "#f2f2f0" : "#6f6f6c"}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1"/>` +
+    (c.win ? "" : `<path class="px" pathLength="1" d="${chartPath(rise)}" fill="none" stroke="#f2f2f0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="1 1"/>`) + `</svg>` +
+    (c.tag ? `<div class="pc-tag">${c.tag}</div>` : "") + `</div>` +
+    (i === MEAL ? `<div class="pc-chips"><div id="plus2" class="abs" style="left:40px;bottom:24px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.14);color:#a3a3a0;font-size:24px;line-height:36px;text-align:center;box-sizing:border-box">+</div><div class="abs" style="left:90px;bottom:24px;height:38px;padding:0 16px;border-radius:19px;background:#1f1f22;color:#a3a3a0;font-size:16px;line-height:38px">100 simulated customers</div></div>` : "");
+  document.getElementById("pro").appendChild(el);
+  c.el = el; c.inner = el.querySelector(".pc-in"); c.pill = el.querySelector(".pc-pill"); c.pills = [...c.pill.children];
+  c.pf = el.querySelector(".pf"); c.px = el.querySelector(".px"); c.tagEl = el.querySelector(".pc-tag"); c.chips = el.querySelector(".pc-chips");
+  // when each pill label arrives
+  c.pillTimes = c.win ? [-1, beat(9.6) + i * 0.04] : [-1, beat(10.2) + c.order * 0.07, beat(12.1), stopAt(c.order) + 0.35];
+});
+document.getElementById("scanClaws").innerHTML = markSvg("#0b0b0c");
+const HEADS = [
+  { t: beat(0.4), html: "Every day, startups launch." },
+  { t: beat(8.6), html: "Most fail. Few find out why." },
+  { t: beat(12.6), html: "Crawler catches it <b>before</b> launch." },
+];
+document.getElementById("proHead").innerHTML = HEADS.map((h) => `<div>${h.html}</div>`).join("");
+const HEAD_OUT = beat(19.4);
+const PRO_CAM = [
+  { t0: 0, t1: beat(12), a: [0.86, 960, 560], b: [0.95, 960, 560], ease: easeInOutSine },          // launch + fail: one slow push
+  { t0: beat(12), t1: beat(19), a: [0.95, 960, 560], b: [1.0, 975, 560], ease: easeInOutSine },    // the catch: keep drifting in
+  { t0: beat(19.4), t1: beat(23.6), a: [1.0, 975, 560], b: [2.35, 960, 560], ease: easeInOutCubic }, // into MealMate (= main story's first camera key)
+];
+function proCamera(t) {
+  let st = PRO_CAM[0].a;
+  for (const k of PRO_CAM) {
+    if (t < k.t0) break;
+    const q = k.ease(prog(t, k.t0, k.t1));
+    st = [Math.exp(lerp(Math.log(k.a[0]), Math.log(k.b[0]), q)), lerp(k.a[1], k.b[1], q), lerp(k.a[2], k.b[2], q)];
+  }
+  return st;
+}
+// Labels that slide up through a mask: each arrives from below, the next pushes it out the top
+function stackLabels(els, times, t, h) {
+  els.forEach((el, i) => {
+    const tin = times[i], tnext = times[i + 1];
+    const inn = tin < 0 ? 1 : spring(t - tin, 14, 0.85);
+    const out = tnext === undefined ? 0 : easeInCubic(prog(t, tnext, tnext + 0.22));
+    el.style.transform = `translateY(${px(h * (1 - inn) - h * out)})`;
+  });
+}
+function mixColor(a, b, q) {
+  const pa = a.match(/\w\w/g).map((x) => parseInt(x, 16)), pb = b.match(/\w\w/g).map((x) => parseInt(x, 16));
+  return "#" + pa.map((v, i) => Math.round(lerp(v, pb[i], q)).toString(16).padStart(2, "0")).join("");
+}
+const SCAN = document.getElementById("scan"), SCAN_CLAWS = document.getElementById("scanClaws"), SCAN_ARROW = document.getElementById("scanArrow");
+const STAGE = document.getElementById("stage");
+
+function prologue(t) {
+  const [z, cx, cy] = proCamera(t);
+  E.world.style.transform = `translate(${px(960 - cx * z)}, ${px(540 - cy * z)}) scale(${z.toFixed(5)})`;
+  // the main story's pieces wait off stage; the window appears once it fills the whole view
+  E.comp.style.display = "none"; E.send.style.display = "none";
+  document.getElementById("win").style.display = z >= 1.62 ? "" : "none";
+  STAGE.style.background = mixColor("0b0b0c", "111113", clamp((z - 1.0) / 0.6));
+
+  // headline + note
+  stackLabels([...document.querySelectorAll("#proHead > div")], HEADS.map((h) => h.t), t, 96);
+  const ho = easeInCubic(prog(t, HEAD_OUT, HEAD_OUT + 0.3));
+  document.getElementById("proHead").style.transform = `translateY(${px(-110 * ho)})`;
+  const ni = spring(t - beat(1.6), 12, 0.9), no = easeInCubic(prog(t, HEAD_OUT, HEAD_OUT + 0.3));
+  document.querySelector("#proNote > div").style.transform = `translateY(${px(32 * (1 - ni) + 32 * no)})`;
+
+  const flee = easeInCubic(prog(t, beat(19.4), beat(21.4)));
+  const meal = STARTUPS[MEAL];
+  const mcx = meal.x + 150, mcy = meal.y + 85;
+  const morph = easeInOutCubic(prog(t, beat(19.8), beat(23.2)));
+
+  for (const c of STARTUPS) {
+    // pop in, staggered
+    const pop = spring(t - beat(1.2) - c.i * 0.09, 13, 0.62);
+    // the launch chart draws
+    const draw = easeInOutCubic(prog(t, beat(6) + c.i * 0.05, beat(9.6) + c.i * 0.05));
+    let h = GRID.h, rewind = 0, fixDraw = 0;
+    if (!c.win) {
+      const fold = spring(t - beat(10.2) - c.order * 0.07, 11, 0.8);
+      const unfold = spring(t - beat(12.1) - (7 - c.order) * 0.05, 11, 0.75);
+      h = GRID.h - (GRID.h - 56) * fold * (1 - unfold);   // folds shut to its top row, then springs back open
+      rewind = easeInOutCubic(prog(t, beat(12), beat(12.9)));
+      const ts = stopAt(c.order);
+      const tg = spring(t - ts, 16, 0.55);
+      c.tagEl.style.transform = `scale(${Math.max(tg, 0.0001).toFixed(4)})`;
+      fixDraw = easeOutCubic(prog(t, ts + 0.1, ts + 0.95));
+      c.px.style.strokeDashoffset = (1 - fixDraw).toFixed(4);
+    } else {
+      // winners: white edge once their number lands
+      const w = clamp(spring(t - c.pillTimes[1], 12, 0.9));
+      c.el.style.borderColor = `rgba(255,255,255,${(0.08 + 0.5 * w).toFixed(3)})`;
+      c.pill.className = "pc-pill" + (w > 0.02 ? " win" : "");
+    }
+    c.pf.style.strokeDashoffset = (1 - draw * (1 - rewind)).toFixed(4);
+    stackLabels(c.pills, c.pillTimes, t, 26);
+
+    let x = c.x, y = c.y, w = GRID.w, rad = 18, sc = Math.max(pop, 0.0001);
+    if (c.i === MEAL) {
+      // MealMate becomes the composer: same box, new contents
+      x = lerp(c.x, COMP.x, morph); y = lerp(c.y, COMP.y, morph); w = lerp(GRID.w, COMP.w, morph);
+      h = lerp(h, COMP.h, morph); rad = lerp(18, COMP.r, morph);
+      c.el.style.borderColor = `rgba(255,255,255,${(0.08 * (1 - morph)).toFixed(3)})`;
+      c.el.style.zIndex = 3;
+      c.inner.style.transform = `translateY(${px(-230 * easeInCubic(prog(t, beat(19.6), beat(20.5))))})`;
+      c.chips.style.transform = `translateY(${px(lerp(96, 0, spring(t - beat(22.3), 12, 0.9)))})`;
+    } else {
+      // everyone else parts to make room as the camera pushes in
+      const dx = c.x + 150 - mcx, dy = c.y + 85 - mcy, dl = Math.hypot(dx, dy) || 1;
+      x += (dx / dl) * 1400 * flee; y += (dy / dl) * 1400 * flee;
+    }
+    c.el.style.left = px(x); c.el.style.top = px(y); c.el.style.width = px(w); c.el.style.height = px(h);
+    c.el.style.borderRadius = px(rad);
+    c.el.style.transform = `scale(${sc.toFixed(4)})`;
+  }
+
+  // the glow grows out of the composer's edge in the last beat
+  const gs = 26 * clamp(spring(t - beat(22.5), 9, 0.95));
+  const R = { x: lerp(meal.x, COMP.x, morph), y: lerp(meal.y, COMP.y, morph), w: lerp(GRID.w, COMP.w, morph), h: lerp(GRID.h, COMP.h, morph) };
+  E.glow.style.display = gs < 0.05 ? "none" : "";
+  box(E.glow, R.x - gs, R.y - gs, R.w + gs * 2, R.h + gs * 2);
+  E.glow.style.borderRadius = px(COMP.r + gs);
+  E.cone.style.filter = `blur(${(22 * gs / 26 + 0.01).toFixed(2)}px)`; E.cone.style.inset = px(gs * 0.55);
+  E.ring.style.inset = px(gs - 1.5);
+
+  // Crawler's mark: sweeps in, stops on each failed card, then flies down to become the send button
+  const pts = SCAN_ORDER.map((i) => [STARTUPS[i].x + 150, STARTUPS[i].y + 112]);
+  let sx = -140, sy = 380;
+  const enter = easeInOutCubic(prog(t, beat(12.4), stopAt(0)));
+  sx = lerp(-140, pts[0][0], enter); sy = lerp(380, pts[0][1], enter) - 60 * Math.sin(Math.PI * enter);
+  for (let k = 1; k < pts.length; k++) {
+    const q = easeInOutCubic(prog(t, stopAt(k - 1) + 0.12, stopAt(k)));
+    if (q > 0) { sx = lerp(pts[k - 1][0], pts[k][0], q); sy = lerp(pts[k - 1][1], pts[k][1], q) - 36 * Math.sin(Math.PI * q); }
+  }
+  const home = easeInOutCubic(prog(t, beat(19.0), beat(23.2)));
+  const last = pts[pts.length - 1];
+  if (home > 0) { sx = lerp(last[0], SEND0.x, home); sy = lerp(last[1], SEND0.y, home) - 160 * Math.sin(Math.PI * home); }
+  // a tap on each card it stops at
+  let tap = 0;
+  SCAN_ORDER.forEach((_, k) => { const d = t - stopAt(k); if (d >= 0 && d < 0.5) tap += Math.exp(-9 * d) * Math.cos(28 * d); });
+  const sd = lerp(64, SEND0.d, home) * (t < beat(12.4) ? 0 : 1);
+  SCAN.style.display = sd <= 0 ? "none" : "";
+  SCAN.style.width = px(sd); SCAN.style.height = px(sd);
+  SCAN.style.transform = `translate(${px(sx - sd / 2)}, ${px(sy - sd / 2)}) scale(${(1 - 0.12 * tap).toFixed(4)})`;
+  const toArrow = easeInOutCubic(prog(t, beat(22.4), beat(23.4)));
+  SCAN_CLAWS.style.transform = `translate(-50%, -50%) scale(${Math.max(1 - toArrow, 0.0001).toFixed(4)})`;
+  SCAN_ARROW.style.transform = `translate(-50%, -50%) scale(${Math.max(toArrow, 0.0001).toFixed(4)})`;
+}
+
+// prologue sounds (film time), then the main story's sounds shifted by PRE
+window.EVENTS = [
+  ...[1.4, 2.2, 3.0].map((b) => ({ t: beat(b), kind: "toss", g: 0.7 })),   // the cards pop in
+  { t: beat(9.6), kind: "success", g: 0.5 },                               // the winners' numbers land
+  { t: beat(10.4), kind: "whoosh", g: 0.7 },                               // the failed cards fold shut
+  { t: beat(12.2), kind: "swoosh" },                                       // rewind
+  ...SCAN_ORDER.map((_, k) => ({ t: stopAt(k), kind: "toss", g: 0.8 })),   // a tag on each card
+  { t: beat(21.5), kind: "whoosh", g: 0.8 },                               // the push into MealMate
+  ...window.EVENTS.map((e) => ({ ...e, t: e.t + PRE })),
+];
+
+function seek(t) {
+  seekMain(Math.max(t - PRE, 0));
+  if (t < PRE) { prologue(t); document.getElementById("pro").style.display = ""; return; }
+  // the main story: hand over (same boxes, same colours), and keep the window's colour
+  // behind everything until the pull-back reveals the canvas around it
+  document.getElementById("pro").style.display = "none"; SCAN.style.display = "none";
+  E.comp.style.display = ""; E.glow.style.display = ""; document.getElementById("win").style.display = "";
+  STAGE.style.background = t - PRE < T_SEND ? "#111113" : "#0b0b0c";
+}
 
 function init() {
   // measure the longest line so the bubble hugs the text
