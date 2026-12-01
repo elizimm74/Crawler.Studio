@@ -1,0 +1,254 @@
+<!doctype html>
+<!--
+  LOADING SCREEN IDEAS (ASCII texture), for the founder to pick from.
+  Open: /brand/loading-concepts/  (add ?sheet=1 for the 2x2 video layout)
+  How it works: each concept draws a simple picture (shapes) into a TINY hidden canvas,
+  one pixel per character cell, then every cell becomes a character whose "weight"
+  matches its brightness ( . : - = + x X $ & # @ ). That's what gives the textured look.
+  Everything is computed from the time t, so the preview video is frame-exact.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Loading ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root { --bg: #0b0b0c; --fg: #f2f2f0; --muted: #a3a3a0; --faint: #6f6f6c; --line: rgba(255,255,255,0.09); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: Geist, system-ui, sans-serif; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 56px 16px 96px; }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); font-weight: 600; letter-spacing: -0.04em; margin: 0 0 8px; }
+  .lead { color: var(--muted); max-width: 60ch; margin: 0 0 40px; line-height: 1.5; }
+  .grid { display: grid; gap: 28px; }
+  @media (min-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } }
+  .card { position: relative; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: #050505; }
+  .screen { position: relative; aspect-ratio: 16 / 9; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  /* scanlines + vignette = the "screen" texture */
+  .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0 2px, rgba(0,0,0,0.28) 2px 3px),
+                radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); }
+  .hud { position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 18px; z-index: 2; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+    font-family: "Geist Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .hud b { color: var(--fg); font-weight: 500; text-shadow: 0 0 12px rgba(255,255,255,0.45); }
+  .hud .big { font-size: 28px; letter-spacing: -0.02em; text-transform: none; }
+  .log { position: absolute; top: 16px; right: 18px; z-index: 2; width: 42%; font-family: "Geist Mono", ui-monospace, monospace; font-size: 11px; line-height: 1.7; color: var(--faint); text-align: right; white-space: nowrap; overflow: hidden; }
+  .log div:last-child { color: var(--fg); text-shadow: 0 0 10px rgba(255,255,255,0.4); }
+  .info { padding: 16px 18px 20px; border-top: 1px solid var(--line); }
+  .info h2 { margin: 0 0 4px; font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .info p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .info .where { margin-top: 8px; color: var(--faint); font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; }
+  .tag { font-family: "Geist Mono", monospace; font-size: 11px; color: var(--faint); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px; display: block; }
+  /* 2x2 video sheet */
+  body.sheet .wrap { max-width: none; padding: 0; width: 1920px; height: 1080px; }
+  body.sheet h1, body.sheet .lead, body.sheet .info, body.sheet .tag { display: none; }
+  body.sheet .grid { grid-template-columns: 1fr 1fr; gap: 0; }
+  body.sheet .card { border-radius: 0; border: 0; border-right: 1px solid #000; border-bottom: 1px solid #000; }
+  body.sheet .name { display: block; }
+  .name { display: none; position: absolute; top: 16px; left: 18px; z-index: 3; font-family: "Geist Mono", monospace; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg); }
+  @media (prefers-reduced-motion: reduce) { .screen::after { background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,0.55) 100%); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="tag">Crawler · loading screen ideas</span>
+  <h1>Customers walking in.</h1>
+  <p class="lead">Four ideas for the screens people see while Crawler reads their site and runs the test, in the ASCII texture you sent. Black and white only. All numbers are example numbers.</p>
+  <div class="grid">
+    <article class="card"><div class="screen"><span class="name">01 · Walking in</span><canvas id="c1" width="960" height="540"></canvas>
+      <div class="hud"><span>Visiting <b>mealmate.app</b></span><span><b class="big" id="n1">0</b> / 100 inside</span></div></div>
+      <div class="info"><h2>01 · Walking in</h2><p>Simulated customers walk across the screen and into your website. The page fills up as each one gets inside; at 100 it lights up and the report opens.</p><div class="where">Where: the run page while the test runs</div></div></article>
+
+    <article class="card"><div class="screen"><span class="name">02 · Reading the page</span><canvas id="c2" width="960" height="540"></canvas>
+      <div class="log" id="log2"></div>
+      <div class="hud"><span id="s2">Reading the first screen</span><span><b class="big" id="n2">0%</b></span></div></div>
+      <div class="info"><h2>02 · Reading the page</h2><p>Your page drawn in characters. A bright line scans down it and locks onto each part (headline, prices, sign-up) as Crawler reads it.</p><div class="where">Where: "Reading your site" in the wizard</div></div></article>
+
+    <article class="card"><div class="screen"><span class="name">03 · The crowd</span><canvas id="c3" width="960" height="540"></canvas>
+      <div class="log" id="log3"></div>
+      <div class="hud"><span>Simulated customers deciding</span><span><b class="big" id="n3">0</b> / 100 done</span></div></div>
+      <div class="info"><h2>03 · The crowd</h2><p>100 people in a grid. Each one lights up when their simulation finishes, and a live log says what they did ("left at pricing").</p><div class="where">Where: the run page (real progress, real log lines)</div></div></article>
+
+    <article class="card"><div class="screen"><span class="name">04 · The mark</span><canvas id="c4" width="960" height="540"></canvas>
+      <div class="hud"><span id="s4">Waking up 100 customers</span><span><b class="big" id="n4">0%</b></span></div></div>
+      <div class="info"><h2>04 · The mark</h2><p>Character static slowly settles into the Crawler claw marks as the work finishes. The quietest one: good for short waits.</p><div class="where">Where: page loads, sign-in, short waits</div></div></article>
+  </div>
+</div>
+
+<script>
+// ---------- the ASCII renderer ----------
+const RAMP = " .`:-=+<>*xX%$&#@";            // light -> heavy characters
+const CW = 6, CH = 10;                      // one character cell, in canvas pixels
+const W = 960, H = 540, COLS = Math.floor(W / CW), ROWS = Math.floor(H / CH);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+// cheap repeatable noise
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+function makeAscii(canvas, scene) {
+  const ctx = canvas.getContext("2d");
+  const small = document.createElement("canvas"); small.width = COLS; small.height = ROWS;
+  const sctx = small.getContext("2d", { willReadFrequently: true });
+  const LEVELS = RAMP.length;
+  const buckets = Array.from({ length: LEVELS }, () => []);
+  return function draw(t) {
+    // 1) the scene, drawn in normal 960x540 coordinates onto the tiny canvas
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.fillStyle = "#000"; sctx.fillRect(0, 0, COLS, ROWS);
+    sctx.setTransform(COLS / W, 0, 0, ROWS / H, 0, 0);
+    scene(sctx, t);
+    const px = sctx.getImageData(0, 0, COLS, ROWS).data;
+    // 2) every cell -> a character; a faint textured field everywhere (like the reference)
+    for (const b of buckets) b.length = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+      const i = (r * COLS + c) * 4;
+      let v = px[i] / 255;
+      const field = 0.07 + 0.16 * (r / ROWS) + 0.05 * hash(c, r + Math.floor(t * 8));
+      v = Math.max(v, field) + (hash(c * 3, r * 7 + Math.floor(t * 20)) - 0.5) * 0.04; // tiny flicker
+      const l = Math.round(clamp(v) * (LEVELS - 1));
+      if (l > 0) buckets[l].push(c, r);
+    }
+    ctx.fillStyle = "#050505"; ctx.fillRect(0, 0, W, H);
+    ctx.font = "500 9px 'Geist Mono', ui-monospace, monospace";
+    ctx.textBaseline = "top";
+    for (let l = 1; l < LEVELS; l++) {
+      const b = buckets[l]; if (!b.length) continue;
+      const g = Math.round(40 + 215 * Math.pow(l / (LEVELS - 1), 0.9));
+      ctx.fillStyle = `rgb(${g},${g},${Math.round(g * 0.97)})`;
+      ctx.shadowColor = l > LEVELS * 0.75 ? "rgba(255,255,255,0.55)" : "transparent";
+      ctx.shadowBlur = l > LEVELS * 0.75 ? 8 : 0;
+      const ch = RAMP[l];
+      for (let k = 0; k < b.length; k += 2) ctx.fillText(ch, b[k] * CW, b[k + 1] * CH);
+    }
+    ctx.shadowBlur = 0;
+  };
+}
+const gray = (v) => `rgb(${Math.round(v * 255)},${Math.round(v * 255)},${Math.round(v * 255)})`;
+function person(g, x, y, s, v, step = 0) {
+  g.fillStyle = gray(v);
+  g.beginPath(); g.arc(x, y - 22 * s, 8 * s, 0, Math.PI * 2); g.fill();          // head
+  g.beginPath(); g.roundRect(x - 8 * s, y - 12 * s, 16 * s, 22 * s, 7 * s); g.fill(); // body
+  const sw = Math.sin(step) * 5 * s;                                             // legs swing
+  g.fillRect(x - 6 * s + sw, y + 8 * s, 4 * s, 10 * s); g.fillRect(x + 2 * s - sw, y + 8 * s, 4 * s, 10 * s);
+}
+function site(g, x, y, w, h, v, glow = 0) {
+  g.strokeStyle = gray(v); g.lineWidth = 6;
+  g.beginPath(); g.roundRect(x, y, w, h, 16); g.stroke();
+  g.fillStyle = gray(v * 0.8); g.fillRect(x, y + 30, w, 4);
+  [x + 18, x + 36, x + 54].forEach((cx) => { g.beginPath(); g.arc(cx, y + 15, 5, 0, 7); g.fill(); });
+  g.fillStyle = gray(0.12 + glow * 0.75); g.fillRect(x + 8, y + 38, w - 16, h - 46);
+}
+
+// ---------- 01 · walking in ----------
+const LOOP1 = 14;
+const people1 = Array.from({ length: 100 }, (_, i) => ({ t0: i * 0.1, lane: 150 + hash(i, 1) * 300, speed: 0.8 + hash(i, 2) * 0.5, size: 1.35 + hash(i, 3) * 0.55 }));
+const DOOR = { x: 600, y: 330 };
+function scene1(g, T) {
+  const t = T % LOOP1; let inside = 0;
+  for (const p of people1) {
+    const k = (t - p.t0) * p.speed / 3.2;
+    if (k >= 1) { inside++; continue; }
+    if (k < 0) continue;
+    const e = k;
+    const x = -40 + (DOOR.x + 40) * e, y = p.lane + (DOOR.y - p.lane) * e * e;
+    person(g, x, y, p.size * (1 - 0.45 * e * e), 0.55 + 0.35 * e, t * 9 + p.lane);
+  }
+  const fill = inside / 100, done = clamp((t - 11.6) / 0.6);
+  site(g, 600, 120, 320, 330, 0.85, fill * 0.5 + done * 0.5);
+  g.fillStyle = gray(0.9); g.fillRect(616, 420, 288 * fill, 14);              // progress bar inside the site
+  g.fillStyle = gray(0.35 + 0.4 * fill); [178, 210, 242].forEach((yy, i) => g.fillRect(630, yy, [220, 160, 190][i], 12));
+  if (done > 0) { g.strokeStyle = gray(done); g.lineWidth = 16; g.beginPath(); g.moveTo(720, 300); g.lineTo(752, 334); g.lineTo(812, 262); g.stroke(); }
+  document.getElementById("n1").textContent = inside;
+}
+
+// ---------- 02 · reading the page ----------
+const LOOP2 = 9;
+const PARTS = [
+  { y0: 70, y1: 190, name: "Headline", log: "headline read: \"Meal plans in 10 minutes\"" },
+  { y0: 210, y1: 360, name: "Prices", log: "pricing found: price hidden until sign-up" },
+  { y0: 380, y1: 480, name: "Sign-up", log: "sign-up: 4 fields, card asked first" },
+];
+function scene2(g, T) {
+  const t = T % LOOP2; const scan = clamp(t / 7.2);
+  const y = 50 + scan * 450;
+  // the page
+  g.fillStyle = gray(0.55); g.fillRect(200, 95, 420, 34); g.fillRect(200, 140, 300, 34);
+  g.fillStyle = gray(0.3); g.fillRect(200, 186, 260, 10);
+  for (let i = 0; i < 3; i++) { g.strokeStyle = gray(0.45); g.lineWidth = 5; g.beginPath(); g.roundRect(200 + i * 190, 225, 170, 120, 12); g.stroke(); g.fillStyle = gray(0.5); g.fillRect(230 + i * 190, 260, 80, 22); }
+  g.fillStyle = gray(0.4); [395, 425, 455].forEach((yy) => g.fillRect(200, yy, 360, 16)); g.fillStyle = gray(0.7); g.fillRect(580, 440, 150, 34);
+  // the scan band
+  const band = g.createLinearGradient(0, y - 60, 0, y + 6);
+  band.addColorStop(0, "rgba(255,255,255,0)"); band.addColorStop(1, "rgba(255,255,255,0.85)");
+  g.fillStyle = band; g.fillRect(150, y - 60, 660, 66);
+  // brackets lock on to each part once read
+  const log = [];
+  PARTS.forEach((p) => {
+    const lk = clamp((y - p.y1) / 40);
+    if (lk <= 0) return;
+    log.push(p.log);
+    const pad = 22 * (1 - ease(lk)) + 6, L = 28;
+    g.strokeStyle = gray(0.95); g.lineWidth = 6;
+    const x0 = 180 - pad, x1 = 790 + pad, a = p.y0 - pad, b = p.y1 + pad;
+    [[x0, a, 1, 1], [x1, a, -1, 1], [x0, b, 1, -1], [x1, b, -1, -1]].forEach(([cx, cy, sx, sy]) => { g.beginPath(); g.moveTo(cx + sx * L, cy); g.lineTo(cx, cy); g.lineTo(cx, cy + sy * L); g.stroke(); });
+  });
+  document.getElementById("n2").textContent = Math.round(scan * 100) + "%";
+  const cur = PARTS.find((p) => y < p.y1 + 40);
+  document.getElementById("s2").textContent = cur ? "Reading: " + cur.name.toLowerCase() : "Read. Building your customers";
+  document.getElementById("log2").innerHTML = log.map((l) => `<div>${l}</div>`).join("");
+}
+
+// ---------- 03 · the crowd ----------
+const LOOP3 = 12;
+const VERDICT = (i) => (hash(i, 9) < 0.23 ? "would buy" : hash(i, 9) < 0.46 ? "maybe" : ["left at pricing", "left at the headline", "left at sign-up"][Math.floor(hash(i, 4) * 3)]);
+const WHO = ["busy parent", "student", "skeptic", "early adopter", "price-sensitive", "impulse buyer"];
+const ORDER3 = Array.from({ length: 100 }, (_, i) => i).sort((a, b) => hash(a, 5) - hash(b, 5));
+const doneAt = {}; ORDER3.forEach((i, k) => (doneAt[i] = 0.4 + k * 0.095));
+function scene3(g, T) {
+  const t = T % LOOP3; let done = 0; const log = [];
+  for (let i = 0; i < 100; i++) {
+    const c = i % 20, r = Math.floor(i / 20);          // 5 rows of 20, under the log
+    const x = 44 + c * 46.5, y = 230 + r * 50;
+    const d = t - doneAt[i];
+    let v = 0.2;
+    if (d >= 0) { done++; const v2 = VERDICT(i); v = v2 === "would buy" ? 1 : v2 === "maybe" ? 0.62 : 0.36; }
+    else if (d > -0.5) v = 0.2 + 0.5 * (0.5 + 0.5 * Math.sin(t * 30));   // thinking
+    const pop = d >= 0 && d < 0.3 ? 1 + 0.35 * Math.sin((d / 0.3) * Math.PI) : 1;
+    person(g, x, y, 1.1 * pop, v);
+  }
+  ORDER3.slice(0, done).slice(-7).forEach((i) => log.push(`#${String(i + 1).padStart(3, "0")} · ${WHO[i % 6]} · ${VERDICT(i)}`));
+  document.getElementById("n3").textContent = done;
+  document.getElementById("log3").innerHTML = log.map((l) => `<div>${l}</div>`).join("");
+}
+
+// ---------- 04 · the mark ----------
+const LOOP4 = 8;
+const SCRATCH = [new Path2D("M28 6 C 50 60, 58 140, 40 214 C 86 142, 80 58, 28 6 Z"), new Path2D("M80 0 C 102 60, 110 146, 92 224 C 136 148, 130 56, 80 0 Z"), new Path2D("M132 14 C 150 66, 156 140, 140 206 C 180 140, 176 64, 132 14 Z")];
+function scene4(g, T) {
+  const t = T % LOOP4; const p = ease(clamp(t / 5.6));
+  // static that thins out as the mark forms
+  for (let i = 0; i < 900 * (1 - p); i++) { g.fillStyle = gray(0.25 + hash(i, Math.floor(t * 12)) * 0.6); g.fillRect(hash(i, 2 + Math.floor(t * 12)) * W, hash(i, 3 + Math.floor(t * 12)) * H, 9, 13); }
+  g.save(); g.translate(480, 270); g.rotate((16 * Math.PI) / 180); g.scale(1.45, 1.45); g.translate(-92, -115);
+  g.fillStyle = gray(0.15 + 0.85 * p); SCRATCH.forEach((s, k) => { if (p > k * 0.12) g.fill(s); });
+  g.restore();
+  document.getElementById("n4").textContent = Math.round(p * 100) + "%";
+  document.getElementById("s4").textContent = p < 0.35 ? "Waking up 100 customers" : p < 0.75 ? "Giving each one a mind" : p < 1 ? "Almost ready" : "Ready";
+}
+
+// ---------- run ----------
+const draws = [["c1", scene1], ["c2", scene2], ["c3", scene3], ["c4", scene4]].map(([id, s]) => makeAscii(document.getElementById(id), s));
+window.seekAll = (t) => draws.forEach((d) => d(t));
+if (new URLSearchParams(location.search).get("sheet")) document.body.classList.add("sheet");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.fonts.load("500 11px 'Geist Mono'").finally(() => {
+  window.ready = true;
+  if (new URLSearchParams(location.search).get("record")) { seekAll(0); return; }
+  if (still) { seekAll(11); return; }                       // one finished-looking frame
+  const start = performance.now();
+  const loop = () => { seekAll((performance.now() - start) / 1000); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
