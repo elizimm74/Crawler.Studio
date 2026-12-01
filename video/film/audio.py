@@ -12,7 +12,8 @@ def env(x, ms=5):
     m = np.abs(x).mean(1); k = int(SR * ms / 1000); return np.convolve(m, np.ones(k) / k, "same")
 def peak(x): return int(np.argmax(env(x)))
 
-info = json.load(open(os.path.join(O, "events.json"))); dur = info["duration"]
+NAME = os.environ.get("NAME", "film")  # which film: "film" or e.g. "promo"
+info = json.load(open(os.path.join(O, "events.json" if NAME == "film" else NAME + "-events.json"))); dur = info["duration"]
 n = int(dur * SR) + SR
 mix = np.zeros((n, 2), np.float32)
 
@@ -53,9 +54,9 @@ for ev in info["events"]:
 
 mix = mix[:int(dur * SR)]
 mix[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))[:, None]  # soft tail on the end card
-raw = os.path.join(O, "film-audio-raw.wav")
+raw = os.path.join(O, NAME + "-audio-raw.wav")
 with wave.open(raw, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)
     w.writeframes((np.clip(mix, -1, 1) * 32767).astype(np.int16).tobytes())
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", str(SR), os.path.join(O, "film-audio.wav")], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", "loudnorm=I=-14:TP=-1:LRA=11", "-ar", str(SR), os.path.join(O, NAME + "-audio.wav")], check=True)
 print("keys cut:", len(keys), "| peaks (ms):", {k: round(peak(c) / SR * 1000) for k, (c, _) in fx.items()})

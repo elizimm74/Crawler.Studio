@@ -1,0 +1,398 @@
+<!doctype html>
+<!--
+  CRAWLER PROMO (34s, 1920x1080). Same FORMAT and pacing as a reference launch video the
+  founder sent (counter hook, spaced subtitles, typed captions with tile-glitch cuts, scramble
+  "Until now.", pixel logo, inline-image sentence, product shots, pixel dissolve, wall + toasts,
+  3D carousel, progress card + graph, end card). EVERY picture is Crawler's own: public-domain
+  nature photos (public/nature), real screenshots of the Crawler site, our earlier film, the
+  ASCII loading scene. No footage, logo or words from the reference.
+  Everything is a pure function of time inside seek(t). Beat sheet: video/promo/BEATS.md
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Geist; src: url(../fonts/geist-400.ttf); font-weight: 400; }
+  @font-face { font-family: Geist; src: url(../fonts/geist-500.ttf); font-weight: 500; }
+  @font-face { font-family: Geist; src: url(../fonts/geist-600.ttf); font-weight: 600; }
+  @font-face { font-family: GMono; src: url(../fonts/geistmono-400.ttf); }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #000; color: #f2f2f0; font-family: Geist, sans-serif; }
+  .L { position: absolute; inset: 0; display: none; overflow: hidden; }
+  .bg { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: grayscale(1) contrast(1.15) brightness(0.55); }
+  .vig::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 35%, rgba(0,0,0,0.75) 100%); }
+  .sub { position: absolute; top: 527px; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
+  .typed { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; text-shadow: 0 1px 10px rgba(0,0,0,0.7); }
+  .cur { display: inline-block; width: 14px; height: 30px; margin-left: 6px; vertical-align: -5px; background: #f2f2f0; }
+  #flash { position: absolute; inset: 0; z-index: 50; pointer-events: none; display: none; }
+  #tiles { position: absolute; inset: 0; z-index: 40; display: none; }
+  #tiles div { position: absolute; width: 640px; height: 360px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
+  #dots { position: absolute; inset: 0; z-index: 45; display: none; }
+  /* S1 counter */
+  #num { position: absolute; left: 0; right: 0; top: 140px; text-align: center; font-size: 640px; font-weight: 600; letter-spacing: -0.06em; line-height: 800px;
+         background: url(../../public/nature/ridge.webp) center/cover; -webkit-background-clip: text; background-clip: text; color: transparent; filter: grayscale(1) contrast(1.25) brightness(1.5); }
+  .side { position: absolute; top: 505px; font-size: 54px; font-weight: 500; color: #d9d9d6; letter-spacing: -0.02em; }
+  /* S6 */
+  #hope { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 150px; font-weight: 600; letter-spacing: -0.05em; text-shadow: 0 0 40px rgba(255,255,255,0.35); }
+  #hopeSub { position: absolute; left: 0; right: 0; top: 345px; text-align: center; font-size: 24px; color: #cfcfcc; }
+  #until { position: absolute; left: 0; right: 0; top: 505px; text-align: center; font-size: 56px; font-weight: 500; letter-spacing: -0.02em; }
+  /* S8 logo */
+  #pix { position: absolute; inset: 0; }
+  #pix i { position: absolute; width: 11px; height: 11px; background: #f2f2f0; border-radius: 2px; }
+  #logoWord { position: absolute; top: 470px; font-size: 140px; font-weight: 600; letter-spacing: -0.055em; white-space: nowrap; line-height: 140px; }
+  .glowB { position: absolute; left: -10%; right: -10%; bottom: -380px; height: 600px; background: radial-gradient(ellipse at center, rgba(255,255,255,0.22), rgba(255,255,255,0) 65%); }
+  /* S9 sentence */
+  #sent { position: absolute; left: 0; right: 0; top: 490px; display: flex; justify-content: center; align-items: center; gap: 20px; font-size: 44px; font-weight: 500; letter-spacing: -0.025em; }
+  #sent span { display: inline-block; overflow: hidden; height: 100px; line-height: 100px; }
+  #sent span > b { display: inline-block; font-weight: 500; }
+  #sent .img { width: 180px; height: 100px; border-radius: 14px; background: url(assets/home.jpg) left top/cover; box-shadow: 0 0 0 1px rgba(255,255,255,0.2); }
+  /* product shots */
+  .shot { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.12); background-size: cover; background-position: center top; }
+  /* customer cards */
+  .cc { position: absolute; width: 330px; height: 440px; border-radius: 26px; overflow: hidden; box-sizing: border-box; padding: 28px; }
+  .cc h3 { margin: 0; font-size: 34px; line-height: 1.02; font-weight: 600; letter-spacing: -0.04em; }
+  .cc p { margin: 14px 0 0; font-size: 19px; line-height: 1.35; }
+  .cc small { position: absolute; left: 28px; bottom: 24px; font-size: 15px; font-weight: 600; padding: 6px 14px; border-radius: 16px; }
+  /* toasts */
+  .toast { position: absolute; width: 520px; height: 84px; border-radius: 18px; background: rgba(18,18,20,0.86); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1); display: flex; align-items: center; gap: 16px; padding: 0 20px; box-sizing: border-box; transform-origin: 0 50%; }
+  .toast .ic { width: 44px; height: 44px; border-radius: 12px; background: #f2f2f0; display: grid; place-items: center; flex: none; }
+  .toast b { display: block; font-size: 17px; font-weight: 600; }
+  .toast span { font-size: 16px; color: #bdbdba; }
+  #wall { position: absolute; left: -200px; top: -40px; display: grid; grid-template-columns: repeat(12, 220px); gap: 10px; }
+  #wall div { height: 280px; border-radius: 10px; background-size: cover; background-position: center top; filter: grayscale(1) brightness(0.55) contrast(1.1); }
+  /* carousel */
+  #ring { position: absolute; left: 960px; top: 540px; transform-style: preserve-3d; }
+  .fc { position: absolute; left: -170px; top: -230px; width: 340px; height: 460px; border-radius: 24px; box-sizing: border-box; padding: 30px; backface-visibility: hidden; }
+  .fc .n { font-family: GMono; font-size: 15px; letter-spacing: 0.08em; opacity: 0.7; }
+  .fc h3 { margin: 18px 0 0; font-size: 34px; line-height: 1.05; font-weight: 600; letter-spacing: -0.035em; }
+  .fc .w { position: absolute; left: 30px; bottom: 28px; font-size: 56px; font-weight: 600; letter-spacing: -0.04em; }
+  .fc .w small { display: block; font-size: 15px; font-weight: 500; letter-spacing: 0; opacity: 0.7; }
+  /* re-test card */
+  #rt { position: absolute; width: 400px; height: 520px; border-radius: 22px; background: #f2f2f0; color: #0b0b0c; box-sizing: border-box; padding: 30px; transform-origin: 50% 50%; box-shadow: 0 40px 140px rgba(0,0,0,0.7); }
+  #rt h3 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; }
+  #rt .host { margin-top: 4px; font-size: 17px; color: #6b6b68; }
+  #rt .thumb { margin-top: 20px; height: 150px; border-radius: 14px; background: url(assets/home.jpg) left top/cover; }
+  .ck { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; font-size: 17px; line-height: 1.3; }
+  .ck i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c8c8c5; box-sizing: border-box; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; color: #fff; }
+  .ck.on i { background: #0b0b0c; border-color: #0b0b0c; }
+  #graph { position: absolute; left: 0; top: 0; }
+  #glab { position: absolute; font-size: 22px; font-weight: 600; text-align: right; }
+  #glab small { display: block; font-size: 14px; font-weight: 500; color: #8c8c8a; }
+  #note { position: absolute; right: 36px; bottom: 30px; z-index: 30; font-family: GMono; font-size: 14px; letter-spacing: 0.06em; color: rgba(242,242,240,0.55); text-transform: uppercase; display: none; }
+  /* end */
+  #endLogo { position: absolute; left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 96px; font-weight: 600; letter-spacing: -0.05em; }
+  #endLogo span { color: #8c8c8a; }
+  #endTag { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-size: 26px; color: #d9d9d6; }
+  #endTag b { font-weight: 500; color: #fff; text-shadow: 0 0 18px rgba(255,255,255,0.5); }
+  #ascii { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- S1 counter -->
+  <div id="s1" class="L"><div class="side" style="left:110px">For</div><div id="num">22</div><div id="years" class="side" style="right:110px">years</div></div>
+  <!-- S2 spaced subtitles over photos -->
+  <div id="s2" class="L vig"><div class="bg" id="s2bg"></div><div id="s2w"></div></div>
+  <!-- typed scenes -->
+  <div id="s3" class="L vig"><div class="bg" style="background-image:url(assets/home.jpg);filter:grayscale(1) brightness(0.3) blur(7px)"></div><div class="typed" id="ty3"></div></div>
+  <div id="s4" class="L vig"><div class="bg" style="background-image:url(../../public/nature/valley.webp)"></div><div id="money"></div><div class="typed" id="ty4"></div></div>
+  <div id="s5" class="L vig"><div class="bg" style="background-image:url(../../public/nature/leaf.webp)"></div><div class="typed" id="ty5"></div></div>
+  <!-- S6 And hoping -->
+  <div id="s6" class="L vig"><div class="bg" style="background-image:url(../../public/nature/peak.webp);filter:grayscale(1) contrast(1.2) brightness(0.45)"></div><div id="hope">And hoping</div><div id="hopeSub"></div></div>
+  <!-- S7 Until now -->
+  <div id="s7" class="L"><div id="until"></div></div>
+  <!-- S8 pixel logo -->
+  <div id="s8" class="L"><div class="glowB"></div><div id="pix"></div><div id="logoWord"></div></div>
+  <!-- S9 sentence with an inline picture -->
+  <div id="s9" class="L"><div class="glowB" style="opacity:0.5"></div><div id="sent"></div></div>
+  <!-- S10 product UI -->
+  <div id="s10" class="L"><div class="glowB" style="opacity:0.6"></div><div class="shot" id="ui" style="background-image:url(assets/film-answer.jpg)"></div></div>
+  <!-- S11 cards -->
+  <div id="s11" class="L"><div class="glowB" style="opacity:0.7"></div><div id="cards"></div></div>
+  <!-- S12 we simulate -->
+  <div id="s12" class="L vig"><div class="bg" id="s12bg" style="background-image:url(../../public/nature/grass.webp)"></div><div id="s12w"></div></div>
+  <!-- S14 find what stops them -->
+  <div id="s14" class="L"><div class="glowB" style="opacity:0.5"></div><div class="shot" id="rep"></div><div id="s14w"></div></div>
+  <!-- S15 ascii crowd -->
+  <div id="s15" class="L"><canvas id="ascii" width="960" height="540"></canvas><div class="typed" id="rank" style="top:930px"></div></div>
+  <!-- S16 wall + toasts -->
+  <div id="s16" class="L"><div id="wall"></div><div id="toasts"></div></div>
+  <!-- S17 carousel -->
+  <div id="s17" class="L" style="perspective:1700px"><div class="glowB" style="opacity:0.7"></div><div id="ring"></div></div>
+  <!-- S18 re-test card + graph -->
+  <div id="s18" class="L"><div class="glowB" style="opacity:0.9"></div>
+    <svg id="graph" width="1920" height="1080"><path id="gline" d="" fill="none" stroke="#f2f2f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path id="garea" d="" fill="url(#gfill)"/><circle id="gdot" r="9" fill="#f2f2f0"/>
+      <defs><linearGradient id="gfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.18"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs></svg>
+    <div id="glab"></div>
+    <div id="rt"><h3>Re-test</h3><div class="host">mealmate.app</div><div class="thumb"></div>
+      <div class="ck" id="ck1"><i>✓</i><div>Price shown on the homepage</div></div>
+      <div class="ck" id="ck2"><i>✓</i><div>Same 100 simulated customers</div></div>
+      <div class="ck" id="ck3"><i>✓</i><div>Re-test finished</div></div></div>
+  </div>
+  <!-- S19 end card -->
+  <div id="s19" class="L"><div class="glowB" style="opacity:0.9;bottom:-300px"></div><div id="endLogo"><svg id="endMark" width="110" height="110" viewBox="-25.6 -10.3 264 264"></svg><div>crawler<span>.studio</span></div></div><div id="endTag"></div></div>
+
+  <div id="tiles"></div><div id="dots"></div><div id="flash"></div>
+  <div id="note">Example run · simulated customers</div>
+</div>
+
+<script>
+/* ---------- declared before the first seek() ---------- */
+window.DURATION = 34;
+window.SONG_OFFSET = 8.55;     // Cat Walk's drop (19.80s) lands on the logo at 11.25s
+const $ = (id) => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+const easeIO = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+function spring(t, w = 12, z = 0.7) { if (t <= 0) return 0; const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); }
+const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+const px = (n) => n.toFixed(1) + "px";
+const SCRATCH = ["M28 6 C 50 60, 58 140, 40 214 C 86 142, 80 58, 28 6 Z", "M80 0 C 102 60, 110 146, 92 224 C 136 148, 130 56, 80 0 Z", "M132 14 C 150 66, 156 140, 140 206 C 180 140, 176 64, 132 14 Z"];
+const markSvg = (fill) => `<g transform="rotate(16 92 115)" fill="${fill}">${SCRATCH.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+$("endMark").innerHTML = markSvg("#f2f2f0");
+
+// scene windows [id, start, end]; outside them a scene is hidden (this format is cut-based)
+const SCENES = [["s1", 0, 1.25], ["s2", 1.25, 4.0], ["s3", 4.0, 5.25], ["s4", 5.25, 6.75], ["s5", 6.75, 8.35], ["s6", 8.35, 10.0], ["s7", 10.0, 11.0],
+  ["s8", 11.0, 13.0], ["s9", 13.0, 15.0], ["s10", 15.0, 16.75], ["s11", 16.75, 17.75], ["s12", 17.75, 18.95], ["s14", 18.95, 20.5], ["s15", 20.5, 22.25],
+  ["s16", 22.25, 24.75], ["s17", 24.75, 26.5], ["s18", 26.5, 30.0], ["s19", 30.0, 34.1]];
+const FLASHES = [[3.72, 0.22, "white"], [8.25, 0.2, "white"], [11.0, 0.28, "vignette"], [12.78, 0.22, "invert"], [16.72, 0.2, "white"]];
+const TILES = [4.0, 5.25, 6.75];          // grid glitch cuts between the typed captions
+const DOTS = 18.75;                       // pixel dissolve
+
+// ---- S2: spaced subtitle words ----
+const S2BG = [[1.25, "../../public/nature/valley.webp"], [1.8, "../../public/nature/leaf.webp"], [2.3, "../../public/nature/grass.webp"], [2.8, "../../public/nature/peak.webp"], [3.3, "../../public/nature/ridge.webp"]];
+const S2LINES = [{ t: 1.35, words: ["launching", "a", "startup", "meant"] }, { t: 2.75, words: ["guessing", "what", "people", "want."] }];
+function spacedWords(el, lines, t) {
+  let html = "";
+  for (let li = 0; li < lines.length; li++) {
+    const L = lines[li], next = lines[li + 1];
+    if (t < L.t || (next && t >= next.t)) continue;
+    L.words.forEach((w, i) => { if (t >= L.t + i * 0.24) html += `<div class="sub" style="left:${150 + i * (1620 / L.words.length)}px">${w}</div>`; });
+  }
+  el.innerHTML = html;
+}
+// ---- typed captions ----
+const TYPED = { ty3: [4.15, "Building the website."], ty4: [5.4, "Paying for ads."], ty5: [6.9, "Asking friends if it's good."] };
+function typed(el, t0, text, t) { const n = Math.floor(clamp((t - t0) * 17, 0, text.length)); el.innerHTML = text.slice(0, n) + (Math.floor(t * 3) % 2 === 0 || n < text.length ? '<span class="cur"></span>' : ""); }
+const MONEY = Array.from({ length: 14 }, (_, i) => ({ x: 160 + hash(i, 1) * 1600, y: 160 + hash(i, 2) * 760, v: ["$120", "$310", "$75", "$540", "$1,200", "$96", "$240", "$48", "$420", "$188", "$62", "$900", "$150", "$33"][i], s: 18 + hash(i, 3) * 16 }));
+// ---- S7 scramble ----
+const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789";
+function scramble(text, p, t) { return text.split("").map((c, i) => (c === " " || i / text.length < p ? c : GLYPHS[Math.floor(hash(i, Math.floor(t * 24)) * GLYPHS.length)])).join(""); }
+// ---- S8 pixel logo: squares sampled from the claw mark ----
+const PIX = [];
+(() => {
+  const c = document.createElement("canvas"); c.width = 264; c.height = 264; const g = c.getContext("2d");
+  g.translate(25.6, 10.3); g.translate(92, 115); g.rotate((16 * Math.PI) / 180); g.translate(-92, -115);
+  g.fillStyle = "#fff"; SCRATCH.forEach((d) => g.fill(new Path2D(d)));
+  const data = g.getImageData(0, 0, 264, 264).data;
+  for (let y = 0; y < 264; y += 12) for (let x = 0; x < 264; x += 12) if (data[(y * 264 + x) * 4 + 3] > 128) PIX.push({ x, y, k: PIX.length });
+  $("pix").innerHTML = PIX.map(() => "<i></i>").join("");
+})();
+const PIXEL_EL = [...$("pix").children];
+// ---- S9 sentence ----
+const SENT = [["Paste", 13.05], ["the", 13.55], ["@img", 13.05], ["website", 13.95], ["you", 14.25], ["want", 14.45], ["tested,", 14.65]];
+$("sent").innerHTML = SENT.map(([w]) => (w === "@img" ? `<span><b class="img"></b></span>` : `<span><b>${w}</b></span>`)).join("");
+const SENT_EL = [...$("sent").children].map((s) => s.firstChild);
+// ---- S11 cards ----
+const CARDS = [
+  { h: "Priya, 29", p: "“Why do I have to sign up just to see the price?”", v: "Won't buy", dark: ["#161618", "#f2f2f0"], light: ["#e9e9e6", "#0b0b0c"] },
+  { h: "Leo, 22", p: "“If it's under $5 a month, I'm in. Is it?”", v: "Maybe", dark: ["#f2f2f0", "#0b0b0c"], light: ["#1a1a1c", "#f2f2f0"] },
+  { h: "", p: "", v: "", photo: "../../public/nature/valley.webp" },
+  { h: "Maya, 34", p: "“Saves my Sunday planning. Signing up.”", v: "Would buy", dark: ["#3a3a3d", "#f2f2f0"], light: ["#cfcfcc", "#0b0b0c"] },
+];
+$("cards").innerHTML = CARDS.map((c, i) => `<div class="cc" id="cc${i}" style="left:${300 + i * 345}px;top:320px">${c.photo ? "" : `<h3>${c.h}</h3><p>${c.p}</p><small>${c.v}</small>`}</div>`).join("");
+// ---- S12 / S14 spaced words ----
+const S12LINES = [{ t: 17.85, words: ["We", "simulate", "your", "customers"] }];
+const S14LINES = [{ t: 19.3, words: ["Find", "what", "stops", "them", "buying"] }];
+const REP = [[18.95, "assets/report-top.jpg"], [19.45, "assets/report-fixes.jpg"], [19.95, "assets/report-mid.jpg"]];
+// ---- S16 wall ----
+const WALL_IMG = ["assets/report-top.jpg", "../../public/demo/mealmate-app/1.jpg", "../../public/nature/ridge.webp", "assets/pricing.jpg", "../../public/demo/crawler-app/2.jpg", "assets/report-fixes.jpg", "../../public/nature/leaf.webp", "../../public/demo/mealmate-app/7.jpg", "assets/home.jpg", "../../public/demo/crawler-app/4.jpg", "assets/science.jpg", "../../public/nature/peak.webp"];
+$("wall").innerHTML = Array.from({ length: 48 }, (_, i) => `<div style="background-image:url(${WALL_IMG[(i * 5 + Math.floor(i / 12)) % WALL_IMG.length]})"></div>`).join("");
+const TOASTS = [[22.55, 620, 140, "crawler", "23 of 100 said they'd sign up"], [22.95, 1180, 300, "Fix #1", "Show the price: could win back about 4"], [23.35, 300, 560, "crawler", "Your re-test is ready"], [23.75, 1000, 760, "Fix #2", "Add proof next to the button"]];
+$("toasts").innerHTML = TOASTS.map(([, x, y, a, b], i) => `<div class="toast" id="to${i}" style="left:${x}px;top:${y}px"><div class="ic"><svg width="30" height="30" viewBox="-25.6 -10.3 264 264">${markSvg("#0b0b0c")}</svg></div><div><b>${a}</b><span>${b}</span></div></div>`).join("");
+// ---- S17 carousel ----
+const FC = [["01", "Say what it does in one line", "+10"], ["02", "Add proof next to the button", "+10"], ["03", "Show the price on the homepage", "+4"], ["04", "Cut the sign-up to 2 fields", "+3"], ["05", "Say who it's for", "+2"], ["06", "One button, not three", "+2"], ["07", "Show a real week of meals", "+2"], ["08", "Answer 'is it free?'", "+1"]];
+$("ring").innerHTML = FC.map(([n, h, w], i) => `<div class="fc" id="fc${i}" style="background:${["#f2f2f0", "#1a1a1c", "#3a3a3d", "#d9d9d6"][i % 4]};color:${i % 4 === 0 || i % 4 === 3 ? "#0b0b0c" : "#f2f2f0"}"><div class="n">FIX ${n}</div><h3>${h}</h3><div class="w">${w}<small>could win back (of 100)</small></div></div>`).join("");
+// ---- S18 graph ----
+const GPTS = Array.from({ length: 9 }, (_, i) => [900 + i * 110, 820 - (i < 3 ? i * 12 : 24 + Math.pow(i - 2, 1.5) * 30) - hash(i, 7) * 14]);
+// ---- S15 ascii (the "walking in" loading scene) ----
+const ACOLS = 160, AROWS = 54, CW = 6, CH = 10, RAMP = " .`:-=+<>*xX%$&#@";
+const actx = $("ascii").getContext("2d"), small = document.createElement("canvas"); small.width = ACOLS; small.height = AROWS;
+const sctx = small.getContext("2d", { willReadFrequently: true });
+const gray = (v) => `rgb(${Math.round(v * 255)},${Math.round(v * 255)},${Math.round(v * 255)})`;
+function person(g, x, y, s, v, step) { g.fillStyle = gray(v); g.beginPath(); g.arc(x, y - 22 * s, 8 * s, 0, 7); g.fill(); g.beginPath(); g.roundRect(x - 8 * s, y - 12 * s, 16 * s, 22 * s, 7 * s); g.fill(); const sw = Math.sin(step) * 5 * s; g.fillRect(x - 6 * s + sw, y + 8 * s, 4 * s, 10 * s); g.fillRect(x + 2 * s - sw, y + 8 * s, 4 * s, 10 * s); }
+const PEOPLE = Array.from({ length: 100 }, (_, i) => ({ t0: i * 0.1, lane: 150 + hash(i, 1) * 300, speed: 0.8 + hash(i, 2) * 0.5, size: 1.35 + hash(i, 3) * 0.55 }));
+function asciiScene(t) {
+  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.fillStyle = "#000"; sctx.fillRect(0, 0, ACOLS, AROWS); sctx.setTransform(ACOLS / 960, 0, 0, AROWS / 540, 0, 0);
+  let inside = 0;
+  for (const p of PEOPLE) { const k = (t - p.t0) * p.speed / 3.2; if (k >= 1) { inside++; continue; } if (k < 0) continue; person(sctx, -40 + 640 * k, p.lane + (330 - p.lane) * k * k, p.size * (1 - 0.45 * k * k), 0.55 + 0.35 * k, t * 9 + p.lane); }
+  sctx.strokeStyle = gray(0.85); sctx.lineWidth = 6; sctx.beginPath(); sctx.roundRect(600, 120, 320, 330, 16); sctx.stroke();
+  sctx.fillStyle = gray(0.12 + 0.5 * inside / 100); sctx.fillRect(608, 158, 304, 284); sctx.fillStyle = gray(0.9); sctx.fillRect(616, 420, 288 * inside / 100, 14);
+  const d = sctx.getImageData(0, 0, ACOLS, AROWS).data;
+  actx.fillStyle = "#050505"; actx.fillRect(0, 0, 960, 540); actx.font = "500 9px GMono, monospace"; actx.textBaseline = "top";
+  for (let r = 0; r < AROWS; r++) for (let c = 0; c < ACOLS; c++) {
+    let v = Math.max(d[(r * ACOLS + c) * 4] / 255, 0.07 + 0.16 * (r / AROWS) + 0.05 * hash(c, r + Math.floor(t * 8)));
+    const l = Math.round(clamp(v) * (RAMP.length - 1)); if (!l) continue;
+    const gv = Math.round(40 + 215 * (l / (RAMP.length - 1))); actx.fillStyle = `rgb(${gv},${gv},${gv})`; actx.fillText(RAMP[l], c * CW, r * CH);
+  }
+}
+
+// ================= seek(t) =================
+function seek(t) {
+  for (const [id, a, b] of SCENES) $(id).style.display = t >= a && t < b ? "block" : "none";
+
+  // S1: For 22 -> 94 -> 100 years
+  $("num").textContent = t < 0.25 ? "22" : t < 0.5 ? "94" : "100";
+  $("num").style.backgroundPosition = `${50 + t * 8}% ${40 + t * 10}%`;
+  $("years").style.opacity = t >= 0.7 ? 1 : 0;
+  $("num").style.transform = `scale(${1 + t * 0.04})`;
+
+  // S2
+  const bg2 = S2BG.filter(([s]) => t >= s).pop();
+  if (bg2) { $("s2bg").style.backgroundImage = `url(${bg2[1]})`; $("s2bg").style.transform = `scale(${1 + (t - bg2[0]) * 0.05})`; }
+  spacedWords($("s2w"), S2LINES, t);
+
+  // typed captions + money
+  for (const [id, [t0, text]] of Object.entries(TYPED)) typed($(id), t0, text, t);
+  $("money").innerHTML = MONEY.map((m, i) => { const a = clamp((t - 5.45 - i * 0.05) * 3); return a <= 0 ? "" : `<div style="position:absolute;left:${m.x}px;top:${(m.y - (t - 5.4) * 40).toFixed(1)}px;font-size:${m.s}px;color:rgba(242,242,240,${(0.65 * a).toFixed(2)})">${m.v}</div>`; }).join("");
+
+  // S6: "And hoping" + typed "people would buy it..."
+  $("hope").style.transform = `translateY(${px(lerp(30, 0, easeOut(prog(t, 8.4, 8.9))))})`;
+  typed($("hopeSub"), 9.0, "people would buy it...", t);
+
+  // S7: scramble -> "Until now."
+  $("until").textContent = t < 10.15 ? scramble("C3912 QFpF", 0, t) : scramble("Until now.", prog(t, 10.15, 10.6), t);
+
+  // S8: pixels fly in to form the mark; the word unscrambles beside it
+  const MX = 650, MY = 400, S = 1.1;
+  PIX.forEach((p, i) => {
+    const k = easeOut(prog(t, 11.25 + hash(i, 4) * 0.55, 11.25 + hash(i, 4) * 0.55 + 0.6));
+    const sx = hash(i, 5) * 1920, sy = hash(i, 6) * 1080;
+    const x = lerp(sx, MX + p.x * S, k), y = lerp(sy, MY + p.y * S, k);
+    const e = PIXEL_EL[i];
+    e.style.transform = `translate(${px(x)}, ${px(y)})`;
+    e.style.opacity = t < 11.25 + hash(i, 4) * 0.55 ? 0 : 0.35 + 0.65 * k;
+    e.style.background = t >= 12.78 ? "#0b0b0c" : "#f2f2f0";
+  });
+  $("logoWord").style.left = "980px";
+  $("logoWord").textContent = t < 11.7 ? "" : scramble("crawler", prog(t, 11.7, 12.45), t);
+  $("logoWord").style.color = t >= 12.78 ? "#0b0b0c" : "#f2f2f0";
+  $("s8").style.background = t >= 12.78 ? "#f2f2f0" : "#000";
+
+  // S9: sentence with the inline picture
+  SENT.forEach(([, a], i) => { SENT_EL[i].style.transform = `translateY(${px(lerp(100, 0, spring(t - a, 13, 0.85)))})`; });
+
+  // S10: the product, zooming in
+  const z10 = easeIO(prog(t, 15.0, 16.75));
+  const w10 = lerp(1500, 2300, z10), h10 = w10 * 9 / 16;
+  Object.assign($("ui").style, { width: px(w10), height: px(h10), left: px(960 - w10 * lerp(0.5, 0.62, z10)), top: px(540 - h10 * lerp(0.5, 0.42, z10)) });
+
+  // S11: cards rise in, then swap to their light versions
+  CARDS.forEach((c, i) => {
+    const el = $("cc" + i); const r = spring(t - 16.8 - i * 0.06, 12, 0.8);
+    el.style.transform = `translateY(${px(lerp(120, 0, r))})`;
+    const light = t >= 17.45;
+    if (c.photo) { el.style.background = `url(${c.photo}) center/cover`; el.style.filter = light ? "grayscale(1) brightness(1.25)" : "grayscale(1) brightness(0.8)"; }
+    else { const [bg, fg] = light ? c.light : c.dark; el.style.background = bg; el.style.color = fg; const sm = el.querySelector("small"); sm.style.background = fg; sm.style.color = bg; }
+  });
+
+  // S12 + S14 spaced words, S14 screenshots
+  $("s12bg").style.transform = `scale(${1.05 + (t - 17.75) * 0.08})`;
+  spacedWords($("s12w"), S12LINES, t);
+  const rep = REP.filter(([s]) => t >= s).pop();
+  if (rep) { const z = (t - rep[0]) * 0.06; Object.assign($("rep").style, { backgroundImage: `url(${rep[1]})`, width: "1400px", height: "875px", left: "260px", top: "102px", transform: `scale(${1 + z})` }); }
+  spacedWords($("s14w"), S14LINES, t);
+
+  // S15: ASCII crowd walks into the site; "and rank" -> "every fix"
+  if (t >= 20.5 && t < 22.25) asciiScene(6 + (t - 20.5) * 2.2);
+  $("rank").textContent = t < 21.4 ? (t >= 20.65 ? "and rank" : "") : "every fix.";
+  $("rank").style.fontSize = t < 21.4 ? "30px" : "52px";
+
+  // S16: the wall drifts, toasts pop in
+  $("wall").style.transform = `translate(${px(-(t - 22.25) * 40)}, ${px(-(t - 22.25) * 14)})`;
+  TOASTS.forEach(([a], i) => { const r = spring(t - a, 14, 0.62); $("to" + i).style.transform = `scale(${Math.max(r, 0.0001).toFixed(4)})`; });
+
+  // S17: 3D carousel turns to bring "Show the price" to the front
+  const turn = lerp(-0.8, 2, easeIO(prog(t, 24.75, 26.4)));
+  FC.forEach((_, i) => {
+    const ang = ((i - turn) * 40 * Math.PI) / 180;
+    $("fc" + i).style.transform = `translate3d(${px(Math.sin(ang) * 760)}, 0, ${px(Math.cos(ang) * 520 - 520)}) rotateY(${(ang * 180 / Math.PI * -0.6).toFixed(2)}deg)`;
+    $("fc" + i).style.opacity = Math.cos(ang) < -0.2 ? 0 : 1;
+  });
+
+  // S18: re-test card, checks tick, then it steps aside for the graph
+  const rtIn = spring(t - 26.55, 10, 0.85), aside = easeIO(prog(t, 27.9, 28.6));
+  Object.assign($("rt").style, { left: px(lerp(760, 430, aside)), top: px(lerp(320, 280, aside)), transform: `scale(${(lerp(0.85, 1, rtIn) * lerp(1, 0.86, aside)).toFixed(4)})` });
+  ["ck1", "ck2", "ck3"].forEach((id, i) => $(id).classList.toggle("on", t >= 27.0 + i * 0.35));
+  const gp = easeIO(prog(t, 28.4, 29.8)), npts = 1 + gp * (GPTS.length - 1);
+  const full = Math.floor(npts - 1), frac = npts - 1 - full;          // how far along the line has drawn
+  const pts = GPTS.slice(0, full + 1);
+  if (frac > 0 && full + 1 < GPTS.length) pts.push([lerp(GPTS[full][0], GPTS[full + 1][0], frac), lerp(GPTS[full][1], GPTS[full + 1][1], frac)]);
+  const d = pts.length > 1 ? "M" + pts.map((p) => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L") : "";
+  $("gline").setAttribute("d", t >= 28.4 ? d : "");
+  $("garea").setAttribute("d", t >= 28.4 && pts.length > 1 ? d + ` L${pts[pts.length - 1][0].toFixed(1)} 880 L900 880 Z` : "");
+  const last = pts[pts.length - 1] || GPTS[0];
+  $("gdot").setAttribute("cx", last[0]); $("gdot").setAttribute("cy", last[1]); $("gdot").setAttribute("r", t >= 28.4 ? 9 : 0);
+  $("glab").innerHTML = gp > 0.6 ? `23 → 31 said yes<small>after the fix (example)</small>` : "";
+  Object.assign($("glab").style, { right: "70px", top: px(last[1] - 70) });
+
+  // S19: end card
+  const eb = easeOut(prog(t, 30.15, 30.9));
+  $("endLogo").style.filter = `blur(${((1 - eb) * 14).toFixed(2)}px)`; $("endLogo").style.opacity = eb;
+  $("endLogo").style.transform = `scale(${lerp(1.08, 1, eb).toFixed(4)})`;
+  const tag = "Know before you launch.";
+  const tn = Math.floor(clamp((t - 30.7) * 26, 0, tag.length));
+  $("endTag").innerHTML = tag.slice(0, Math.min(tn, 16)) + `<b>${tag.slice(16, tn)}</b>`;
+
+  // labels on example numbers
+  $("note").style.display = (t >= 15 && t < 30) ? "block" : "none";
+
+  // flashes
+  const F = $("flash"); F.style.display = "none";
+  for (const [a, len, kind] of FLASHES) if (t >= a && t < a + len) {
+    const k = 1 - prog(t, a, a + len);
+    F.style.display = "block";
+    F.style.background = kind === "vignette" ? `radial-gradient(ellipse at center, rgba(255,255,255,${k}) 30%, rgba(80,80,80,${k * 0.8}) 100%)` : kind === "invert" ? "transparent" : `rgba(255,255,255,${(0.95 * k).toFixed(3)})`;
+  }
+  // tile glitch
+  const T = $("tiles"); T.style.display = "none";
+  for (const a of TILES) if (t >= a - 0.12 && t < a + 0.2) {
+    T.style.display = "block";
+    const f = Math.floor(t * 20);
+    T.innerHTML = Array.from({ length: 9 }, (_, i) => { const h = hash(i, f); const bg = h < 0.25 ? "rgba(255,255,255,0.92)" : h < 0.45 ? "rgba(255,255,255,0.35)" : h < 0.7 ? "rgba(0,0,0,0.85)" : "transparent"; return `<div style="left:${(i % 3) * 640}px;top:${Math.floor(i / 3) * 360}px;background:${bg}"></div>`; }).join("");
+  }
+  // pixel dissolve
+  const D = $("dots");
+  if (t >= DOTS && t < DOTS + 0.5) {
+    D.style.display = "block";
+    const u = (t - DOTS) / 0.5;
+    let html = "";
+    for (let i = 0; i < 48 * 27; i++) { const h = hash(i, 3); const on = u < 0.5 ? h < u * 2 : h > (u - 0.5) * 2; if (on && hash(i, 8) < 0.55) html += `<i style="position:absolute;left:${(i % 48) * 40}px;top:${Math.floor(i / 48) * 40}px;width:${hash(i, 9) < 0.5 ? 14 : 22}px;height:${hash(i, 9) < 0.5 ? 14 : 22}px;background:rgba(242,242,240,${(0.4 + 0.6 * hash(i, 10)).toFixed(2)})"></i>`; }
+    D.innerHTML = html;
+  } else D.style.display = "none";
+}
+
+// sound events for audio.py (placed by each effect's measured peak)
+window.EVENTS = [
+  { t: 0.0, kind: "impact", g: 0.6 }, { t: 0.25, kind: "toss" }, { t: 0.5, kind: "toss" },
+  ...[3.72, 8.25, 16.72].map((t) => ({ t, kind: "whoosh" })),
+  ...TILES.map((t) => ({ t, kind: "click" })),
+  ...Object.values(TYPED).flatMap(([t0, text]) => text.split("").map((_, i) => ({ t: t0 + i / 17, kind: "key", v: i }))),
+  ..."people would buy it...".split("").map((_, i) => ({ t: 9.0 + i / 17, kind: "key", v: i + 3 })),
+  { t: 11.25, kind: "impact" }, { t: 12.78, kind: "swoosh" },
+  ...SENT.filter(([w]) => w !== "@img").map(([, a]) => ({ t: a, kind: "toss", g: 0.5 })),
+  { t: 15.0, kind: "fill", g: 0.6 }, { t: 18.75, kind: "swoosh" },
+  ...TOASTS.map(([a]) => ({ t: a, kind: "toss", g: 0.8 })),
+  { t: 24.8, kind: "whoosh", g: 0.8 },
+  ...[27.0, 27.35, 27.7].map((t) => ({ t, kind: "click", g: 0.7 })), { t: 29.6, kind: "success", g: 0.7 },
+  { t: 30.2, kind: "sparkle" },
+];
+
+function init() { seek(0); window.ready = true; }
+window.seek = seek;
+Promise.all([document.fonts.load("600 40px Geist"), document.fonts.load("500 40px Geist"), document.fonts.load("10px GMono")]).then(() => document.fonts.ready).then(init);
+</script>
+</body>
+</html>
