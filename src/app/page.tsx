@@ -12,9 +12,9 @@
 import Link from "next/link";
 import HomeHero from "@/components/landing/HomeHero";
 import FilmReel from "@/components/landing/FilmReel";
-import Mark from "@/components/Mark";
 import ReportLab from "@/components/landing/home/ReportLab";
 import Faq from "@/components/landing/Faq";
+import AsciiMark from "@/components/ascii/AsciiMark";
 import StickyRun from "@/components/landing/StickyRun";
 import { homeDemo } from "@/lib/homeDemo";
 import { PACKS, PLANS, STARTER_CUSTOMERS } from "@/lib/plans";
@@ -139,15 +139,15 @@ export default async function Home() {
       </section>
 
       {/* ================= 6. FAIR QUESTIONS ================= */}
-      <section className="home-wide pb-16 sm:pb-24">
+      <section id="faq" className="home-wide scroll-mt-24 pb-16 sm:pb-24">
         <Faq visible={4} />
       </section>
 
       {/* ================= 7. THE SAME ACTION AS THE HERO (Rork style: a title and one pill) ================= */}
       <section className="home-wide sec40 text-center" aria-labelledby="final-title">
-        {/* the end card: the logo alone in a white square (like the film's last frame) */}
-        <span className="endcard41 mb-10" aria-hidden>
-          <Mark size={52} fill="#000000" />
+        {/* the end card: the claw logo "printed" in text characters (founder's video, 04 · The mark) */}
+        <span className="mb-6 inline-block" aria-hidden>
+          <AsciiMark size={260} />
         </span>
         <h2 id="final-title" className="h2-40">
           Know before you launch.

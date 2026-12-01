@@ -215,7 +215,7 @@ const record = (r) => {
     return `${ctas.length} primary buttons; ${screens.toFixed(1)} screens`;
   });
   await flow("home: the full-report link and the final 'Test my site' button are there", async () => {
-    await p.locator('a[href="/example"]').first().waitFor();
+    await p.locator('a[href="/example"]:visible').first().waitFor();
     const fin = p.locator('#final-start a[href="/onboarding"]');
     if ((await fin.innerText()).trim() !== "Test my site") throw new Error("final button text");
   });

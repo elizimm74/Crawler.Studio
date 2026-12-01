@@ -80,12 +80,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                   <NavLink href="/pricing">Pricing</NavLink>
                 </>
               ) : (
-                <>
-                  <NavLink href="/case-studies">Case studies</NavLink>
-                  <NavLink href="/example">Sample report</NavLink>
-                  <NavLink href="/science">Science</NavLink>
-                  <NavLink href="/pricing">Pricing</NavLink>
-                </>
+                <span aria-hidden />
               )}
             </nav>
             <div className="flex items-center justify-end gap-1 text-sm">
@@ -100,8 +95,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 </>
               ) : (
                 <>
+                  {/* signed out: a quiet top bar (founder, 2026-12-01): FAQ · Sign in · Start. Pricing,
+                      Science, Case studies and the sample report live in the footer + phone menu. */}
+                  <Link href="/#faq" className="btn btn-text hidden h-10 text-sm sm:inline-flex">
+                    FAQ
+                  </Link>
                   {AUTH_ENABLED && (
-                    <Link href="/signin" className="btn btn-text hidden h-10 text-sm sm:inline-flex">
+                    <Link href="/signin" className="btn btn-secondary hidden h-10 px-5 text-sm sm:inline-flex">
                       Sign in
                     </Link>
                   )}

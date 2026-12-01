@@ -8,6 +8,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import AsciiMark from "@/components/ascii/AsciiMark";
 
 const KINDS = [
   { label: "Website", href: null, icon: "M3 5h18v14H3zM3 9h18" },
@@ -40,6 +41,10 @@ export default function HomeHero({ starter }: { starter: number }) {
           nothing of it lingers behind the next sections. The photos live in the story frames below. */}
       <div className="hero45-grid" aria-hidden />
     <section className="hero40 home-wide" aria-labelledby="hero-title">
+      {/* the claw logo in text characters (founder's "loading ideas" video) */}
+      <div className="mx-auto mb-2 w-fit" aria-hidden>
+        <AsciiMark size={150} grid={false} />
+      </div>
       <h1 id="hero-title" className="h40-title h41-title mono-glow">
         Will your startup actually make money?<span className="cursor" aria-hidden />
       </h1>
