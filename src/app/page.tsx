@@ -98,7 +98,7 @@ export default async function Home() {
           <h2 id="price-title" className="h2-40">
             Your first test is free.
           </h2>
-          <p className="mt-4 text-lg text-muted">Then a monthly plan, or pay once for a single test.</p>
+          <p className="mt-4 text-lg text-muted">Then pay once from ${cheapestTest.priceUsd} with no renewal, or pick a monthly plan for more volume.</p>
         </div>
         <div className="price27 mt-10">
           <div className="price27-free">
@@ -112,6 +112,12 @@ export default async function Home() {
             </Link>
           </div>
           <ul className="price27-paid">
+            {/* pay once listed FIRST (2026-12-01): the cheapest way in after the free test */}
+            <li className="price27-row">
+              <span className="font-semibold">One test</span>
+              <span className="text-sm text-muted">pay once, no renewal</span>
+              <span className="ml-auto font-semibold tabular-nums">from ${cheapestTest.priceUsd}</span>
+            </li>
             {paid.map((pl) => (
               <li key={pl.id} className="price27-row">
                 <span className="font-semibold">{pl.name}</span>
@@ -124,11 +130,6 @@ export default async function Home() {
                 </span>
               </li>
             ))}
-            <li className="price27-row">
-              <span className="font-semibold">One test</span>
-              <span className="text-sm text-muted">pay once, no subscription</span>
-              <span className="ml-auto font-semibold tabular-nums">from ${cheapestTest.priceUsd}</span>
-            </li>
             <li className="pt-3">
               <Link href="/pricing" className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4">
                 Compare plans →

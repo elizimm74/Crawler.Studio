@@ -113,19 +113,19 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
 
   return (
     <div className="space-y-4">
-      {/* GitHub first: most indie hackers and developers already have it open. */}
+      {/* Google first (2026-12-01): one click for most people, the fastest way past the form. */}
+      <button onClick={() => oauth("google")} type="button" className="btn btn-primary w-full">
+        <GoogleMark /> Continue with Google
+      </button>
+      {/* Apple's rules: a black button with the white Apple logo. */}
+      <button onClick={() => oauth("apple")} type="button" className="btn w-full bg-[#000000] text-white hover:opacity-85">
+        <AppleMark /> Continue with Apple
+      </button>
       {GITHUB_LOGIN && (
         <button onClick={() => oauth("github")} type="button" className="btn btn-secondary w-full">
           <GitHubMark /> Continue with GitHub
         </button>
       )}
-      {/* Apple's rules: a black button with the white Apple logo. */}
-      <button onClick={() => oauth("apple")} type="button" className="btn w-full bg-[#000000] text-white hover:opacity-85">
-        <AppleMark /> Continue with Apple
-      </button>
-      <button onClick={() => oauth("google")} type="button" className="btn btn-ghost w-full">
-        <GoogleMark /> Continue with Google
-      </button>
       <div className="t-label flex items-center gap-4">
         <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
       </div>
@@ -162,7 +162,7 @@ export default function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             {message}
           </p>
         )}
-        <button disabled={busy} aria-busy={busy} className="btn btn-primary w-full">
+        <button disabled={busy} aria-busy={busy} className="btn btn-secondary w-full">
           {busy ? "One sec…" : mode === "signup" ? "Create account" : "Sign in"}
         </button>
         {mode === "signin" && (

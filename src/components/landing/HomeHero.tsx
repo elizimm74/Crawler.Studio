@@ -9,6 +9,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import AsciiMark from "@/components/ascii/AsciiMark";
+import { PACKS } from "@/lib/plans";
+
+const ONE_TEST = PACKS[0].priceUsd; // the pay-once price shown next to the free test
 
 const KINDS = [
   { label: "Website", href: null, icon: "M3 5h18v14H3zM3 9h18" },
@@ -49,7 +52,7 @@ export default function HomeHero({ starter }: { starter: number }) {
         Will your startup actually make money?<span className="cursor" aria-hidden />
       </h1>
       <p className="h40-lead subtitle">
-        Find out before you launch. Simulated customers try your site and tell you who would pay, what stops the rest, and what to fix first.
+        Get a sign-up estimate, the top reason people leave, and the first fix. Try it free, or pay once from ${ONE_TEST}.
       </p>
 
       {/* the product's own input, front and centre */}
@@ -67,7 +70,9 @@ export default function HomeHero({ starter }: { starter: number }) {
           className="h40-input"
         />
         <div className="flex items-center justify-between gap-3">
-          <p className="hidden text-xs text-faint sm:block">{starter} simulated customers free · No card needed</p>
+          <p className="hidden text-xs text-faint sm:block">
+            {starter} customers free · <Link href="/pricing#pay-per-analysis" className="underline underline-offset-2">or one test from ${ONE_TEST}, no renewal</Link>
+          </p>
           <button type="submit" disabled={busy} aria-busy={busy} className="btn btn-primary ml-auto h-11 px-6 text-sm">
             Test my site
             <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
@@ -76,7 +81,9 @@ export default function HomeHero({ starter }: { starter: number }) {
           </button>
         </div>
       </form>
-      <p className="mt-3 text-xs text-faint sm:hidden">{starter} simulated customers free · No card needed</p>
+      <p className="mt-3 text-xs text-faint sm:hidden">
+        {starter} customers free · <Link href="/pricing#pay-per-analysis" className="underline underline-offset-2">or one test from ${ONE_TEST}, no renewal</Link>
+      </p>
 
       {/* what else you can test (Rork's iPhone / Android / Web row) */}
       <div className="h40-kinds" role="group" aria-label="What you can test">

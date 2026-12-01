@@ -157,7 +157,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
 const FOOTER: [string, (readonly [string, string])[]][] = [
   ["Product", [["Sample report", "/example"], ["Pricing", "/pricing"], ["Free paywall checker", "/tools/paywall-checker"]]],
-  ["Trust", [["The science", "/science"], ["Accuracy", "/accuracy"], ["Case studies", "/case-studies"]]],
+  ["Trust", [["The science", "/science"], ["Accuracy", "/accuracy"], ["Case studies", "/case-studies"], ["One-page summary", "/one-pager"]]],
   ["Legal", [["Terms", "/terms"], ["Privacy", "/privacy"], ["Refunds", "/refunds"]]],
 ];
 

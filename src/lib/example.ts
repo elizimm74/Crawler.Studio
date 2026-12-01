@@ -53,7 +53,7 @@ export function exampleWebsiteRun(): Run & { filesPrefix: string } {
       (p.patience === "a few minutes" ? 0.1 : p.patience === "about 10 seconds" ? -0.1 : 0) +
       (p.mindset === "skeptical" ? -0.1 : p.mindset === "impulse buyer" ? 0.12 : 0);
     const r = rand();
-    const verdict = r < 0.2 + score ? "buy" : r < 0.46 + score ? "maybe" : "no";
+    const verdict = r < 0.33 + score ? "buy" : r < 0.58 + score ? "maybe" : "no"; // raised 2026-12-01 so the sample shows a decent (made-up) score
     if (verdict === "buy") {
       return { personaId: p.id, verdict, lostAt: "none", objectionCategory: "none", objection: "Small worry: what happens after the free week?", wouldChangeMind: "Show the price after the trial up front.", quote: pick(rand, YES_QUOTES), reasonsNot: ["Not sure what it costs after the free week"], reasonsFor: ["Saves planning time every Sunday", "No card needed to start"], priceCheck: "Free week, no card: costs me an email, fine.", evidence: EVIDENCE.buy };
     }

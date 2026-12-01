@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { currentUser, supabaseServer } from "@/lib/supabase/server";
 import { AUTH_ENABLED } from "@/lib/supabase/config";
-import { PACKS, STARTER_CUSTOMERS, launchDiscount, planName } from "@/lib/plans";
+import { PACKS, PLANS, STARTER_CUSTOMERS, launchDiscount, planName } from "@/lib/plans";
 import ManageBilling from "@/components/ManageBilling";
 import { stripeEnabled } from "@/lib/stripe";
 import BuyButton from "@/components/BuyButton";
@@ -62,7 +62,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
     <div className="mx-auto max-w-[88rem]">
       <h1 className="text-center text-4xl font-bold tracking-tight sm:text-5xl">Pick your crowd</h1>
       <p className="mx-auto mt-4 max-w-xl text-center text-muted">
-        1 Crawler = 1 simulated customer. Start free, then pick how many you need each month.
+        Start with a free {STARTER_CUSTOMERS}-customer test, or pay once from ${PACKS[0].priceUsd} with no renewal. 1 Crawler = 1 simulated customer.
       </p>
 
       {cancelled && (
@@ -78,26 +78,14 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         </p>
       )}
 
-      {/* the four plan cards get the full screen width */}
-      <div className="bleed-full mt-10">
-        <div className="home-wide">
-          <PricingPlans signedIn={signedIn} payments={payments} current={current} offerPercent={onWaitlist ? offerPercent : 0} />
-        </div>
-      </div>
-
-      {/* Enterprise + custom volume */}
-      <div className="mt-12">
-        <CustomVolume enabled={AUTH_ENABLED} />
-      </div>
-
-      {/* pay per analysis: one test at a time, no subscription */}
-      <section id="pay-per-analysis" className="mt-20" aria-labelledby="packs-title">
+      {/* PAY ONCE comes FIRST (2026-12-01, founder's Crawler test: 315 simulated customers called $19/month
+          too much or a commitment, tight budgets bought at 0%): one test, no subscription */}
+      <section id="pay-per-analysis" className="mt-12 scroll-mt-24" aria-labelledby="packs-title">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="eyebrow14 justify-center">Pay per analysis</p>
-          <h2 id="packs-title" className="mt-4 text-3xl font-bold tracking-tight">Just need one test?</h2>
+          <p className="eyebrow14 justify-center">Pay once</p>
+          <h2 id="packs-title" className="mt-4 text-3xl font-bold tracking-tight">One test from ${PACKS[0].priceUsd}, no renewal</h2>
           <p className="mt-3 text-muted">
-            Pay once for one analysis. Pick how many simulated customers it runs. Nothing renews, and it doesn&apos;t expire. For website, store and app
-            tests; Ad Analysis needs Growth or higher.
+            Pick how many simulated customers it runs. Nothing renews and it doesn&apos;t expire. Website, store, app and idea tests; Ad Analysis needs Growth or higher.
           </p>
         </div>
         <ul className="mx-auto mt-10 grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -124,6 +112,24 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           ))}
         </ul>
       </section>
+
+      {/* monthly plans, for people who need more volume */}
+      <div className="mx-auto mt-20 max-w-2xl text-center">
+        <p className="eyebrow14 justify-center">Monthly plans</p>
+        <h2 className="mt-4 text-3xl font-bold tracking-tight">Only need more volume? Plans start at ${PLANS.find((pl) => pl.priceUsd > 0)?.priceUsd}/month</h2>
+      </div>
+
+      {/* the four plan cards get the full screen width */}
+      <div className="bleed-full mt-6">
+        <div className="home-wide">
+          <PricingPlans signedIn={signedIn} payments={payments} current={current} offerPercent={onWaitlist ? offerPercent : 0} />
+        </div>
+      </div>
+
+      {/* Enterprise + custom volume */}
+      <div className="mt-12">
+        <CustomVolume enabled={AUTH_ENABLED} />
+      </div>
 
       {/* feature comparison */}
       <section className="mt-24" aria-labelledby="compare-title">
@@ -177,7 +183,8 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
         </p>
       </div>
       <p className="mx-auto mt-3 max-w-3xl text-center text-sm text-muted">
-        Read the full <Link href="/terms" className="underline underline-offset-2">Terms</Link>,{" "}
+        Need it approved? Forward the <Link href="/one-pager" className="underline underline-offset-2">one-page summary</Link> (price, security, a sample
+        result). Read the full <Link href="/terms" className="underline underline-offset-2">Terms</Link>,{" "}
         <Link href="/refunds" className="underline underline-offset-2">Refund Policy</Link> and{" "}
         <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
       </p>

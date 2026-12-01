@@ -12,7 +12,7 @@ const fs = require("fs");
 const path = require("path");
 
 const BASE = (process.argv[2] || "http://localhost:3000").replace(/\/$/, "");
-const PAGES = ["/", "/pricing", "/example", "/example?kind=app", "/science", "/accuracy", "/onboarding", "/signin", "/signup", "/tools/paywall-checker", "/this-page-does-not-exist"];
+const PAGES = ["/", "/pricing", "/one-pager", "/example", "/example?kind=app", "/science", "/accuracy", "/onboarding", "/signin", "/signup", "/tools/paywall-checker", "/this-page-does-not-exist"];
 const DEVICES = {
   "iPhone 15": devices["iPhone 15"] ?? devices["iPhone 13"],
   "Android (Pixel 7)": devices["Pixel 7"] ?? devices["Pixel 5"],
@@ -262,7 +262,7 @@ const record = (r) => {
   });
   await flow("pricing: 4 cards max (Pro/Agency/Enterprise behind a tab bar), no annual, pay per analysis, enterprise, same numbers as the code", async () => {
     await p.goto(BASE + "/pricing", { waitUntil: "networkidle" });
-    for (const t of ["25 Crawlers", "1,000 Crawlers", "5,000 Crawlers", "40,000 Crawlers", "$1.90 per 100 Crawlers", "Ad Analysis unlocked", "No Ad Analysis", "Most popular", "Need more Crawlers?", "Just need one test?", "Pay per analysis", "Compare plans", "renew automatically"]) await p.getByText(t, { exact: false }).first().waitFor({ timeout: 3000 });
+    for (const t of ["25 Crawlers", "1,000 Crawlers", "5,000 Crawlers", "40,000 Crawlers", "$1.90 per 100 Crawlers", "Ad Analysis unlocked", "No Ad Analysis", "Most popular", "Need more Crawlers?", "One test from $9, no renewal", "Pay once", "Only need more volume?", "Compare plans", "renew automatically"]) await p.getByText(t, { exact: false }).first().waitFor({ timeout: 3000 });
     const price = () => p.locator(".plan-card").evaluateAll((cards) => cards.map((c) => c.textContent.match(/\$\s*([\d.]+)\s*(one time|\/ month)/)?.[1]));
     const monthly = (await price()).join(",");
     if ((await p.locator(".plan-card").count()) !== 4) throw new Error("there should be exactly 4 plan cards");
