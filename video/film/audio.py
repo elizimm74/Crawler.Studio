@@ -29,7 +29,15 @@ for o in on[:40]:
     c = typing[max(0, o - int(0.004 * SR)): o + int(0.09 * SR)].copy()
     c *= np.linspace(1, 0, len(c))[:, None] ** 2
     keys.append(c / (np.abs(c).max() + 1e-9))
-fx = {"send": (load("send"), 0.9), "whoosh": (load("whoosh"), 0.7), "toss": (load("toss"), 0.6)}
+fx = {"send": (load("send"), 0.9), "whoosh": (load("whoosh"), 0.7), "toss": (load("toss"), 0.6),
+      "impact": (load("impact"), 0.9), "swoosh": (load("swoosh"), 0.6), "click": (load("click"), 0.8),
+      "success": (load("success"), 0.7), "fill": (load("fill"), 0.75), "sparkle": (load("sparkle"), 0.7)}
+# long files: keep only a short lead-in before the peak (the impact's build-up would fight the music)
+for name, pre in {"impact": 0.25, "fill": 0.5}.items():
+    c, g = fx[name]
+    c = c[max(0, peak(c) - int(pre * SR)):].copy()
+    ramp = int(0.05 * SR); c[:ramp] *= np.linspace(0, 1, ramp)[:, None]  # no click at the cut
+    fx[name] = (c, g)
 
 def place(clip, t, g):
     p = peak(clip); i = int(t * SR) - p
@@ -44,7 +52,7 @@ for ev in info["events"]:
         clip, g = fx[ev["kind"]]; place(clip, ev["t"], g)
 
 mix = mix[:int(dur * SR)]
-mix[-int(0.25 * SR):] *= np.linspace(1, 0, int(0.25 * SR))[:, None]  # end of the excerpt only
+mix[-int(0.6 * SR):] *= np.linspace(1, 0, int(0.6 * SR))[:, None]  # soft tail on the end card
 raw = os.path.join(O, "film-audio-raw.wav")
 with wave.open(raw, "wb") as w:
     w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR)

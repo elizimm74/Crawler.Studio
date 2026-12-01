@@ -5,7 +5,7 @@
   no CSS transitions, no timers, nothing remembered between frames.
   So frame 312 always looks the same, whatever order we render in.
   Beat map + how to render: video/film/BEATS.md
-  This file currently holds the OPENING (beats 0-10): ask -> send -> think.
+  Scenes: ask (0-6) -> send (6) -> think (6-12) -> drop (12) -> answer (16-21) -> outro (21-32).
 -->
 <html>
 <head>
@@ -55,6 +55,48 @@
   #nextMask { z-index: 3; left: 660px; top: 858px; width: 600px; height: 70px; overflow: hidden; }
   #next { left: 0; top: 0; width: 600px; height: 64px; border-radius: 32px; background: #151517; border: 1px solid rgba(255,255,255,0.08); box-sizing: border-box; color: #6f6f6c; font-size: 17px; line-height: 62px; padding-left: 28px; }
   #next i { position: absolute; right: 9px; top: 9px; width: 44px; height: 44px; border-radius: 50%; background: #2a2a2d; }
+
+  /* ---- the drop: white flood + customer cards ---- */
+  #flood { z-index: 7; overflow: hidden; background: #f2f2f0; }
+  #floodIn { position: absolute; left: 0; top: 0; }
+  .card { position: absolute; width: 330px; height: 440px; border-radius: 28px; background: #161618; border: 1px solid rgba(255,255,255,0.09); box-sizing: border-box; overflow: hidden; color: #f2f2f0; transform-origin: 50% 50%; }
+  .ctop { height: 178px; background: #1f1f22; position: relative; }
+  .ctop svg { position: absolute; left: 20px; top: 16px; }
+  .cstep { position: absolute; left: 16px; bottom: 12px; height: 26px; padding: 0 11px; border-radius: 13px; background: #0e0e10; color: #a8a8a5; font-size: 13px; line-height: 26px; }
+  .cbody { padding: 18px 22px; }
+  .cname { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .cmeta { font-size: 15px; color: #9a9a97; margin-top: 2px; }
+  .cquote { font-size: 17px; line-height: 1.38; margin-top: 12px; color: #e6e6e3; }
+  .verdict { position: absolute; left: 22px; bottom: 20px; height: 30px; padding: 0 14px; border-radius: 15px; font-size: 14px; font-weight: 600; line-height: 30px; box-sizing: border-box; }
+  .v-yes { background: #f2f2f0; color: #0b0b0c; }
+  .v-maybe { border: 1px solid rgba(255,255,255,0.32); color: #e6e6e3; line-height: 28px; }
+  .v-no { background: #2a2a2d; color: #bdbdba; }
+  #chosenWrap { z-index: 9; }
+  #blocker { position: absolute; left: 50%; top: -19px; width: 236px; margin-left: -118px; height: 38px; box-sizing: border-box; border-radius: 19px; background: #0b0b0c; color: #f2f2f0; font-size: 15px; font-weight: 600; line-height: 38px; text-align: center; transform-origin: 50% 100%; white-space: nowrap; z-index: 2; }
+
+  /* ---- the answer in the chat ---- */
+  .rise { z-index: 4; overflow: hidden; white-space: nowrap; }
+  .rise > div { position: relative; }
+  .pill { z-index: 4; height: 52px; border-radius: 26px; box-sizing: border-box; font-size: 18px; font-weight: 600; overflow: hidden; }
+  #pillA { background: #f2f2f0; color: #0b0b0c; }
+  #pillB { border: 1px solid rgba(255,255,255,0.28); color: #e6e6e3; }
+  .plab { position: absolute; left: 0; right: 0; top: 0; height: 52px; line-height: 52px; text-align: center; white-space: nowrap; }
+  #spin { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; margin: -11px; border-radius: 50%; border: 2.5px solid rgba(11,11,12,0.18); border-top-color: #0b0b0c; box-sizing: border-box; }
+  #cursor { z-index: 8; }
+
+  /* ---- the outro (screen space, above the world) ---- */
+  #outro { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
+  #big { position: absolute; background: #f2f2f0; overflow: hidden; display: none; }
+  #bigMask { position: absolute; left: 0; right: 0; overflow: hidden; }
+  #bigLab { position: absolute; left: 0; right: 0; text-align: center; color: #0b0b0c; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+  .eline { position: absolute; left: 0; width: 1920px; height: 124px; overflow: hidden; text-align: center; font-size: 92px; font-weight: 600; letter-spacing: -0.045em; line-height: 124px; white-space: nowrap; }
+  .eline span { display: inline-block; margin: 0 0.11em; }
+  #route { position: absolute; left: 0; top: 0; }
+  #pin, #endMark { position: absolute; left: 0; top: 0; }
+  #wordClip { position: absolute; overflow: hidden; height: 170px; }
+  #word { position: absolute; left: 0; top: 0; font-size: 150px; font-weight: 600; letter-spacing: -0.055em; color: #0b0b0c; line-height: 170px; white-space: nowrap; }
+  .small { position: absolute; left: 0; width: 1920px; overflow: hidden; height: 44px; text-align: center; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; line-height: 44px; }
+  .small > div { position: relative; }
 </style>
 </head>
 <body>
@@ -85,6 +127,28 @@
     </div>
 
     <div id="nextMask" class="abs"><div id="next" class="abs">Ask about another product…<i></i></div></div>
+    <div id="flood" class="abs"><div id="floodIn"><div id="deck"></div><div id="floodText" class="lines" style="color:#0b0b0c"></div></div></div>
+    <div id="chosenWrap" class="abs"></div>
+
+    <div id="a1" class="rise abs" style="left:770px;top:372px;width:600px;height:40px"><div style="font-size:27px;font-weight:600;letter-spacing:-0.02em;line-height:40px">23 of 100 would buy from mealmate.app.</div></div>
+    <div id="a2" class="rise abs" style="left:770px;top:418px;width:600px;height:32px"><div style="font-size:20px;color:#a8a8a5;line-height:32px">Biggest blocker: the price is hidden until signup.</div></div>
+    <div id="a3" class="rise abs" style="left:770px;top:450px;width:600px;height:32px"><div style="font-size:20px;color:#a8a8a5;line-height:32px">34 of them left at the pricing step.</div></div>
+    <div id="a4" class="rise abs" style="left:770px;top:498px;width:600px;height:36px"><div style="font-size:22px;line-height:36px">Want the fixes, ranked by impact?</div></div>
+    <div id="pillA" class="pill abs"><div id="labA" class="plab">Show fixes</div><div id="spin"></div><div id="labOk" class="plab">✓ 5 fixes ranked</div></div>
+    <div id="pillB" class="pill abs"><div class="plab">See all 100</div></div>
+    <div id="a5" class="rise abs" style="left:770px;top:618px;width:600px;height:24px"><div style="font-size:14px;color:#6f6f6c;line-height:24px">Example run · simulated customers, not real buyers</div></div>
+    <svg id="cursor" class="abs" width="30" height="38" viewBox="0 0 30 38"><path d="M3 2 L3 30 L10 23.5 L15 34 L20 31.8 L15 21.5 L25 21.5 Z" fill="#f2f2f0" stroke="#0b0b0c" stroke-width="2" stroke-linejoin="round"/></svg>
+  </div>
+  <div id="outro">
+    <div id="big"><div id="bigMask"><div id="bigLab">✓ 5 fixes ranked</div></div></div>
+    <div id="l1" class="eline" style="top:408px;color:#8a8a87"></div>
+    <div id="l2" class="eline" style="top:532px;color:#0b0b0c"></div>
+    <svg id="route" width="1920" height="1080"><path id="routePath" d="M250 870 C 520 870, 560 620, 760 650 S 930 700, 960 596" fill="none" stroke="#0b0b0c" stroke-width="4" stroke-linecap="round"/><circle id="rdot" r="13" fill="#0b0b0c"/></svg>
+    <svg id="pin" width="72" height="96" viewBox="0 0 72 96"><path d="M36 94 C 30 74, 4 60, 4 36 A 32 32 0 1 1 68 36 C 68 60, 42 74, 36 94 Z" fill="#0b0b0c"/><circle cx="36" cy="36" r="12" fill="#f2f2f0"/></svg>
+    <svg id="endMark" width="170" height="170" viewBox="-25.6 -10.3 264 264"></svg>
+    <div id="wordClip"><div id="word">crawler</div></div>
+    <div id="s1" class="small" style="top:350px;color:#8a8a87"><div>Know before you launch.</div></div>
+    <div id="s2" class="small" style="top:690px;color:#0b0b0c"><div>crawler.studio</div></div>
   </div>
 </div>
 
@@ -95,7 +159,7 @@ const B = 60 / BPM;                 // one beat in seconds (0.5354)
 const beat = (n) => n * B;
 const T_SEND = beat(6);             // the send press
 window.SONG_OFFSET = 13.375;        // song time at film time 0 (its drop, 19.80s, lands on film beat 12)
-window.DURATION = 5.6;              // the opening, beats 0-10
+window.DURATION = 32 * B + 0.02;    // 32 beats = 17.13s
 const LINES = ["Would people actually buy", "from mealmate.app, and what", "would stop them?"];
 
 // Logo: the three claw scratches (same shapes as src/components/Mark.tsx)
@@ -127,6 +191,9 @@ const CAM = [
   { t0: 0, t1: T_SEND, a: [2.35, 960, 560], b: [2.62, 962, 564], ease: easeInOutSine },          // ask: slow push on the composer
   { t0: T_SEND + 0.08, t1: T_SEND + 1.2, a: [2.62, 962, 564], b: [1.22, 960, 548], ease: easeInOutCubic }, // send: one pull-back
   { t0: T_SEND + 1.2, t1: beat(12), a: [1.22, 960, 548], b: [1.22, 976, 544], ease: easeInOutSine },  // think: slow sideways drift, no zoom
+  { t0: beat(12), t1: beat(16), a: [1.22, 976, 544], b: [1.28, 976, 540], ease: easeInOutSine },     // drop: a slow push
+  { t0: beat(16), t1: beat(20.8), a: [1.28, 976, 540], b: [1.42, 960, 452], ease: easeInOutSine },   // answer: keep pushing, toward the reply
+  { t0: beat(21), t1: beat(23.2), a: [1.42, 960, 452], b: [2.7, 863, 574], ease: easeInCubic },     // outro: push into the button
 ];
 function camera(t) {
   let s = CAM[0].a;
@@ -182,12 +249,72 @@ CUSTS.forEach((c, k) => {
   document.getElementById("custs").appendChild(el); c.el = el; c.slot = SLOTS[ORDER[k]];
 });
 
+
+// ---------- the drop: customer cards (example data, all made up) ----------
+const T12 = beat(12), T16 = beat(16), T21 = beat(21);
+const FLOOD_R0 = MARK.d / 2, FLOOD_R1 = 1080;
+const STRIP = { x: 976, y: 540, gap: 370 };
+const CHOSEN = 3;
+const CARDS = [
+  { k: -2, n: "Rosa, 45", m: "Skeptical", step: "hero", v: "maybe", q: "Another meal app? Show me a real week of meals." },
+  { k: -1, n: "Kai, 31", m: "Impulse buyer", step: "signup", v: "yes", q: "Looks good. Trying the free week." },
+  { k: 0, n: "Maya, 34", m: "Busy parent", step: "signup", v: "yes", q: "Saves my Sunday planning. Signing up." },
+  { k: 1, n: "Jordan, 27", m: "Price-sensitive", step: "pricing", v: "no", q: "No price anywhere. That's a no." },
+  { k: 2, n: "Sam, 41", m: "Skeptical", step: "hero", v: "no", q: "Who's behind this? No reviews, no faces." },
+  { k: 3, n: "Priya, 29", m: "Early adopter", step: "pricing", v: "no", q: "Why do I have to sign up just to see the price?" },
+  { k: 4, n: "Leo, 22", m: "Student", step: "pricing", v: "maybe", q: "If it's under $5 a month, I'm in. Is it?" },
+  { k: 5, n: "Ana, 38", m: "Busy parent", step: "signup", v: "yes", q: "A grocery list built for me? Yes please." },
+  { k: 6, n: "Tom, 52", m: "Low tech comfort", step: "signup", v: "no", q: "Too many steps before I see anything." },
+];
+const STEP_LABEL = { hero: "Left at the first screen", pricing: "Left at pricing", signup: "Reached signup" };
+const VERDICT = { yes: "Would buy", maybe: "Maybe", no: "Won't buy" };
+function sketch(step, hot) {
+  const g = "#3a3a3e", g2 = "#2c2c2f";
+  if (step === "hero") return `<svg width="290" height="130"><rect x="0" y="8" width="210" height="16" rx="8" fill="${g}"/><rect x="0" y="34" width="160" height="16" rx="8" fill="${g}"/><rect x="0" y="66" width="120" height="10" rx="5" fill="${g2}"/><rect x="0" y="92" width="96" height="30" rx="15" fill="#55555a"/></svg>`;
+  if (step === "signup") return `<svg width="290" height="130"><rect x="0" y="4" width="250" height="24" rx="7" fill="none" stroke="${g}" stroke-width="2"/><rect x="0" y="36" width="250" height="24" rx="7" fill="none" stroke="${g}" stroke-width="2"/><rect x="0" y="68" width="250" height="24" rx="7" fill="none" stroke="${g}" stroke-width="2"/><rect x="0" y="100" width="250" height="28" rx="14" fill="#55555a"/></svg>`;
+  return `<svg width="290" height="130"><rect x="30" y="2" width="230" height="126" rx="14" fill="#262629" stroke="${g}" stroke-width="2"/><text x="145" y="58" text-anchor="middle" font-family="Geist" font-size="36" font-weight="600" fill="${hot ? "#f2f2f0" : "#6d6d70"}">$ ??</text><rect x="85" y="74" width="120" height="9" rx="4.5" fill="${g2}"/><rect x="65" y="94" width="160" height="24" rx="12" fill="#45454a"/></svg>`;
+}
+function cardHtml(c, hot) {
+  return `<div class="ctop">${sketch(c.step, hot)}<div class="cstep">${STEP_LABEL[c.step]}</div></div>` +
+    `<div class="cbody"><div class="cname">${c.n}</div><div class="cmeta">${c.m}</div><div class="cquote">“${c.q}”</div></div>` +
+    `<div class="verdict v-${c.v}">${VERDICT[c.v]}</div>`;
+}
+for (const c of CARDS) {
+  const el = document.createElement("div");
+  el.className = "card"; el.innerHTML = cardHtml(c, false);
+  if (c.k === CHOSEN) { el.innerHTML = cardHtml(c, true) + ""; el.style.overflow = "visible"; document.getElementById("chosenWrap").appendChild(el); }
+  else document.getElementById("deck").appendChild(el);
+  c.el = el;
+}
+// the chosen card keeps its rounded clipping on an inner box, so the pill can sit over its top edge
+(() => { const c = CARDS.find((x) => x.k === CHOSEN); const inner = document.createElement("div"); inner.style.cssText = "position:absolute;inset:-1px;border-radius:28px;overflow:hidden"; while (c.el.firstChild) inner.appendChild(c.el.firstChild); c.el.appendChild(inner);
+  const pill = document.createElement("div"); pill.id = "blocker"; pill.textContent = "Biggest blocker · price hidden"; c.el.appendChild(pill); })();
+const SLOT = { x: 560 + 82.5, y: 372 + 110, s: 0.5 };   // where the chosen card lands in the chat
+
+// the outro words, one span per word
+const L1 = "You were guessing.".split(" "), L2 = "Now you know.".split(" ");
+document.getElementById("l1").innerHTML = L1.map((w) => `<span>${w}</span>`).join("");
+document.getElementById("l2").innerHTML = L2.map((w) => `<span>${w}</span>`).join("");
+document.getElementById("endMark").innerHTML = markSvg("#0b0b0c");
+const ROUTE = document.getElementById("routePath"), ROUTE_LEN = ROUTE.getTotalLength();
+const PILL = { x: 770, y: 548, h: 52, w0: 160, w1: 226 };
+
 // Sound events, read by the renderer and placed by their measured peaks (audio.py)
 window.EVENTS = [
   ...KEYS.map((k, i) => ({ t: k.t, kind: "key", v: i })),
   { t: T_SEND, kind: "send" },
   { t: T_SEND + 0.64, kind: "whoosh" },   // fastest moment of the pull-back
   ...[8, 9, 10, 11].map((b) => ({ t: beat(b), kind: "toss" })),
+  { t: beat(12), kind: "impact" },          // the drop
+  { t: beat(12) + 0.22, kind: "swoosh" },   // cards burst out
+  { t: beat(13.5) + 0.3, kind: "swoosh" },  // the strip slides
+  { t: beat(15), kind: "toss" },            // "Biggest blocker" pops
+  { t: beat(16) + 0.25, kind: "whoosh" },   // the white shrinks back into the bubble
+  { t: beat(18.8), kind: "toss" },          // the two buttons pop in
+  { t: beat(19.5), kind: "click" },
+  { t: beat(20.5), kind: "success" },
+  { t: beat(22.1), kind: "fill" },          // the button fills the page
+  { t: beat(30), kind: "sparkle" },         // the pin becomes the mark
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -287,7 +414,141 @@ function seek(t) {
 
   // the next composer rises out of the mask line at the bottom of the chat
   E.next.style.transform = `translateY(${px(lerp(72, 0, spring(d - 0.78, 11, 0.85)))})`;
+
+  // ================= DROP (beat 12) =================
+  // the claws breathe in just before the drop, so the flood can leave from a clean white disc
+  const inhale = easeInCubic(prog(t, beat(11.55), T12));
+  E.claws.style.transform += ` scale(${Math.max(1 - inhale, 0.0001).toFixed(4)})`;
+  const covered = t > T12 + 0.42;
+  for (const el of [E.send, E.thinkMask, document.getElementById("custs")]) el.style.display = covered ? "none" : "";
+
+  // the flood: a white circle out of the mark (clears the farthest corner in ~0.35s),
+  // then at beat 16 it shrinks back into the user's bubble, carrying a copy of its words
+  const F = document.getElementById("flood"), FI = document.getElementById("floodIn");
+  let fr = null;
+  if (t >= T12) {
+    const R = FLOOD_R0 + (FLOOD_R1 - FLOOD_R0) * easeOutCubic(prog(t, T12, T12 + 0.4));
+    fr = { x: MARK.x - R, y: MARK.y - R, w: 2 * R, h: 2 * R, r: [R, R, R, R] };
+    const sp = spring(t - T16, 8.5, 0.92);
+    if (sp > 0) fr = { x: lerp(fr.x, BUB.x, sp), y: lerp(fr.y, BUB.y, sp), w: lerp(fr.w, BUB.w, sp), h: lerp(fr.h, BUB.h, sp), r: [lerp(R, 24, sp), lerp(R, 24, sp), lerp(R, 7, sp), lerp(R, 24, sp)] };
+    if (t > T16 + 1.6) fr = null; // it IS the bubble now
+  }
+  if (fr) {
+    F.style.display = ""; box(F, fr.x, fr.y, Math.max(fr.w, 0), Math.max(fr.h, 0));
+    F.style.borderRadius = fr.r.map(px).join(" ");
+    FI.style.transform = `translate(${px(-fr.x)}, ${px(-fr.y)})`;
+  } else F.style.display = "none";
+  const FT = document.getElementById("floodText");
+  FT.innerHTML = LINES.map((ln) => `<div class="line">${ln}</div>`).join("");
+  FT.style.transform = `translate(${px(BUB.x + BUB.tx)}, ${px(BUB.y + BUB.ty)}) scale(${BUB.s})`;
+
+  // cards burst out of the centre, the strip slides three cards over, the chosen one lifts
+  const off = 3 * spring(t - beat(13.5), 6.5, 0.9);
+  const sink = 640 * easeInCubic(prog(t, T16, T16 + 0.6)); // the rest of the strip drops away as the white shrinks
+  for (const c of CARDS) {
+    const k0 = t - (T12 + 0.1 + Math.abs(c.k - 0.5) * 0.045);
+    const b = spring(k0, 9.5, 0.72);
+    let x = STRIP.x + (c.k - off) * STRIP.gap, y = STRIP.y;
+    x = lerp(MARK.x, x, b); y = lerp(MARK.y, y, b);
+    let sc = k0 <= 0 ? 0.0001 : lerp(0.12, 1, b);
+    let rot = 0;
+    if (c.k === CHOSEN) {
+      const lift = spring(t - beat(15), 12, 0.6);
+      y -= 28 * lift; sc *= 1 + 0.05 * lift;
+      const pp = spring(t - beat(15) - 0.05, 16, 0.55);
+      document.getElementById("blocker").style.transform = `scale(${Math.max(pp, 0.0001).toFixed(4)})`;
+      // flies into its slot in the chat while the white shrinks
+      const fl = spring(t - T16 - 0.05, 8, 0.86);
+      if (fl > 0) { const a = clamp(fl); x = lerp(x, SLOT.x, fl); y = lerp(y, SLOT.y, fl) - 120 * 4 * a * (1 - a); sc = lerp(sc, SLOT.s, fl); rot = -4 * Math.sin(Math.PI * a); }
+    } else y += sink;
+    c.el.style.transform = `translate(${px(x - 165)}, ${px(y - 220)}) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+  }
+
+  // ================= ANSWER (beats 16-21) =================
+  const riseIn = (id, b, dist = 44) => { const r = spring(t - beat(b), 12, 0.9); document.querySelector(`#${id} > div`).style.transform = `translateY(${px(lerp(dist, 0, r))})`; };
+  riseIn("a1", 16.9); riseIn("a2", 17.4); riseIn("a3", 17.8); riseIn("a4", 18.3); riseIn("a5", 18.6, 30);
+  const click = beat(19.5), okAt = beat(20.5);
+  const pw = lerp(PILL.w0, PILL.w1, spring(t - okAt, 12, 0.8));
+  const popA = spring(t - beat(18.8), 15, 0.55), popB = spring(t - beat(18.95), 15, 0.55);
+  let pressA = 1; const dc = t - click; if (dc >= 0) pressA = dc < 0.06 ? 1 - 0.08 * dc / 0.06 : 0.92 + 0.08 * spring(dc - 0.06, 28, 0.45);
+  const PA = document.getElementById("pillA"), PB = document.getElementById("pillB");
+  box(PA, PILL.x, PILL.y, pw, PILL.h); PA.style.transform = `scale(${Math.max(popA * pressA, 0.0001).toFixed(4)})`;
+  box(PB, PILL.x + pw + 14, PILL.y, 170, PILL.h); PB.style.transform = `scale(${Math.max(popB, 0.0001).toFixed(4)})`;
+  // label -> spinner -> "✓ 5 fixes ranked", each one sliding through the pill's edge
+  const out1 = easeInCubic(prog(t, click + 0.06, click + 0.22));
+  const spinIn = spring(t - click - 0.16, 16, 0.8), spinOut = easeInCubic(prog(t, okAt - 0.12, okAt + 0.04));
+  const okIn = spring(t - okAt, 14, 0.85);
+  document.getElementById("labA").style.transform = `translateY(${px(-52 * out1)})`;
+  const SP = document.getElementById("spin");
+  SP.style.transform = `translateY(${px(lerp(52, 0, clamp(spinIn)) - 52 * spinOut)}) rotate(${((t - click) * 720).toFixed(1)}deg)`;
+  document.getElementById("labOk").style.transform = `translateY(${px(lerp(52, 0, okIn))})`;
+  // the cursor glides in, clicks, rests
+  const cu = easeInOutCubic(prog(t, beat(18.5), beat(19.4)));
+  const CU = document.getElementById("cursor");
+  CU.style.left = px(lerp(1240, PILL.x + 96, cu)); CU.style.top = px(lerp(900, PILL.y + 24, cu) + 30 * Math.sin(Math.PI * cu));
+  CU.style.transform = `scale(${(dc >= 0 && dc < 0.14 ? 0.88 : 1)})`;
+  CU.style.display = t < beat(18.5) ? "none" : "";
+
+  // ================= OUTRO (beats 21-32) =================
+  const BIG = document.getElementById("big");
+  const gp = easeInOutCubic(prog(t, T21, beat(23.2)));
+  if (t >= T21) {
+    PA.style.visibility = "hidden"; // the screen-space copy takes over, pixel for pixel
+    const s0 = { x: (PILL.x - cx) * z + 960, y: (PILL.y - cy) * z + 540, w: PILL.w1 * z, h: PILL.h * z };
+    const END = { x: -220, y: -220, w: 2360, h: 1520 };
+    const bx = lerp(s0.x, END.x, gp), by = lerp(s0.y, END.y, gp), bw = lerp(s0.w, END.w, gp), bh = lerp(s0.h, END.h, gp);
+    BIG.style.display = "block"; box(BIG, bx, by, bw, bh);
+    BIG.style.borderRadius = px((bh / 2) * (1 - easeInCubic(prog(gp, 0.55, 1))));
+    // its label grows to headline size, centred on the screen, then slides out through a mask line
+    const fs = lerp(18 * z, 96, gp);
+    const M = document.getElementById("bigMask"), LB = document.getElementById("bigLab");
+    const cyS = lerp(s0.y + s0.h / 2, 540, gp), cxS = lerp(s0.x + s0.w / 2, 960, gp);
+    M.style.top = px(cyS - by - fs * 0.75); M.style.height = px(fs * 1.5); M.style.left = px(cxS - bx - 1000); M.style.width = "2000px";
+    LB.style.fontSize = px(fs); LB.style.lineHeight = px(fs * 1.5); LB.style.top = "0px";
+    LB.style.transform = `translateY(${px(-fs * 1.5 * easeInCubic(prog(t, beat(24.4), beat(24.4) + 0.32)))})`;
+  } else { PA.style.visibility = ""; BIG.style.display = "none"; }
+
+  // "You were guessing." / "Now you know." rise word by word, then leave upward together
+  const leave = easeInCubic(prog(t, beat(28.1), beat(28.1) + 0.34));
+  [["l1", L1, 24.9], ["l2", L2, 26.4]].forEach(([id, words, b0], li) => {
+    document.querySelectorAll(`#${id} span`).forEach((sp, i) => {
+      const r = spring(t - beat(b0) - i * 0.12, 12, 0.85);
+      sp.style.transform = `translateY(${px(lerp(130, 0, r) - 130 * easeInCubic(prog(t, beat(28.1) + li * 0.06, beat(28.1) + li * 0.06 + 0.34)))})`;
+    });
+  });
+
+  // a customer dot rides its route to a pin; the pin turns into the Crawler mark
+  const drawOn = easeInOutCubic(prog(t, beat(28.5), beat(29.9)));
+  const drawOff = easeInOutCubic(prog(t, beat(30), beat(30.9)));
+  ROUTE.setAttribute("stroke-dasharray", `${ROUTE_LEN} ${ROUTE_LEN}`);
+  ROUTE.setAttribute("stroke-dashoffset", (ROUTE_LEN * (1 - drawOn) - ROUTE_LEN * drawOff).toFixed(1)); // draws on, then pulls in behind the pin
+  const pt = ROUTE.getPointAtLength(ROUTE_LEN * drawOn);
+  const dotR = t < beat(28.5) ? 0 : 13 * (1 - easeInCubic(prog(t, beat(29.75), beat(29.95))));
+  const RD = document.getElementById("rdot"); RD.setAttribute("cx", pt.x.toFixed(1)); RD.setAttribute("cy", pt.y.toFixed(1)); RD.setAttribute("r", Math.max(dotR, 0).toFixed(2));
+  const PIN = { x: 960, y: 540 };
+  const pinIn = spring(t - beat(28.7), 13, 0.6);
+  const thump = t > beat(29.9) ? Math.exp(-9 * (t - beat(29.9))) * Math.cos(26 * (t - beat(29.9))) : 0;
+  const pinOut = 1 - easeInCubic(prog(t, beat(30), beat(30) + 0.16));
+  const pinS = Math.max(pinIn * pinOut, 0.0001);
+  document.getElementById("pin").style.transform = `translate(${px(PIN.x - 36)}, ${px(PIN.y + 56 - 96)}) scale(${(pinS * (1 + 0.1 * thump)).toFixed(4)}, ${(pinS * (1 - 0.12 * thump)).toFixed(4)})`;
+  document.getElementById("pin").style.transformOrigin = "36px 96px";
+  // the mark grows where the pin was, then moves left while "crawler" wipes out from behind it
+  const mk = spring(t - beat(30) - 0.06, 13, 0.6);
+  const mv = spring(t - beat(30.7), 8, 0.88);
+  const MK = { s: 170 };
+  const wordW = 610, gap = 26, total = MK.s + gap + wordW;
+  const endX = 960 - total / 2 + MK.s / 2;
+  const mx = lerp(PIN.x, endX, mv), my = 540;
+  document.getElementById("endMark").style.transform = `translate(${px(mx - 85)}, ${px(my - 85)}) scale(${Math.max(mk, 0.0001).toFixed(4)})`;
+  // the clip's left edge rides the mark's right edge; the word slides out from behind it
+  const WC = document.getElementById("wordClip");
+  WC.style.left = px(mx + MK.s / 2 + gap); WC.style.top = px(my - 92); WC.style.width = px(wordW + 60);
+  WC.style.display = mv <= 0 ? "none" : "";
+  document.getElementById("word").style.transform = `translateX(${px(-(wordW + 30) * (1 - clamp(mv)))})`;
+  const sm = (id, b) => { const r = spring(t - beat(b), 12, 0.9); document.querySelector(`#${id} > div`).style.transform = `translateY(${px(lerp(48, 0, r))})`; };
+  sm("s1", 30.9); sm("s2", 31.2);
 }
+
 
 function init() {
   // measure the longest line so the bubble hugs the text

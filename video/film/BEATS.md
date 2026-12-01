@@ -31,10 +31,10 @@ Your brief's structure, made from Crawler's own product. One continuous 2D take:
 |---|---|---|---|
 | 0-6 | 0-3.2s | **Ask.** A slow push on the glowing composer (2.35x to 2.62x). Typed on three fixed lines with a real keystroke rhythm: "Would people actually buy / from mealmate.app, and what / would stop them?" | **BUILT** |
 | 6 | 3.2s | **Send.** The send button presses, white floods out of it and turns the message into the chat bubble; one pull-back reveals the crawler.studio browser window | **BUILT** |
-| 6-12 | 3.2-6.4s | **Think.** The send button flies up and grows into the Crawler mark (arrow turns into the claws). "Sampling 100 simulated customers…" rises and shimmers. On beats 8, 9, 10, 11 the mark squashes and tosses out customers who land in a row | **BUILT to 5.6s** (beats 8-10) |
-| 12 | 6.4s | **Drop.** A white circle floods out of the mark edge to edge (~0.35s). Dark customer cards burst from the centre (initials, age + mindset, verdict pill, one-line quote); the strip slides onto "Price hidden until signup", which lifts with a "Biggest blocker" pill | next |
-| 16-21 | 8.6-11.2s | **Answer.** The white shrinks back into the bubble; the chosen card flies into its slot. "23 of 100 said they'd buy. Biggest blocker: the price is hidden until signup." then "Want the fixes?" with "Show fixes" (white) / "See all 100" (outline). Click, spinner, "✓ 5 fixes ranked" | next |
-| 21-32 | 11.2-17.1s | **Outro.** The white button grows into the whole page while the camera pushes in; its label grows to headline size, then slides out. "You were guessing." / "Now you know." rise word by word (92px, black on white). A customer dot rides a route to a pin, the pin becomes the claw mark, and "crawler" wipes out from behind it with "crawler.studio" below | next |
+| 6-12 | 3.2-6.4s | **Think.** The send button flies up and grows into the Crawler mark (arrow turns into the claws). "Sampling 100 simulated customers…" rises and shimmers. On beats 8, 9, 10, 11 the mark squashes and tosses out customers who land in a row | **BUILT** |
+| 12 | 6.4s | **Drop.** A white circle floods out of the mark edge to edge (~0.35s). Dark customer cards burst from the centre (initials, age + mindset, verdict pill, one-line quote); the strip slides onto "Price hidden until signup", which lifts with a "Biggest blocker" pill | **BUILT** |
+| 16-21 | 8.6-11.2s | **Answer.** The white shrinks back into the bubble; the chosen card flies into its slot. "23 of 100 would buy from mealmate.app." / "Biggest blocker: the price is hidden until signup." / "34 of them left at the pricing step." then "Want the fixes, ranked by impact?" with "Show fixes" (white) / "See all 100" (outline), plus a small "Example run · simulated customers, not real buyers". The cursor clicks, spinner, "✓ 5 fixes ranked" | **BUILT** |
+| 21-32 | 11.2-17.1s | **Outro.** The white button grows into the whole page while the camera pushes in; its label grows to headline size, then slides out. "You were guessing." (grey) / "Now you know." (black) rise word by word (92px). A customer dot rides a route to a pin, the pin becomes the claw mark, and "crawler" wipes out from behind it, with "Know before you launch." above and "crawler.studio" below. The page is WHITE from here: our button is white, so it inverts the brief's black button | **BUILT** |
 
 ## 3. How to render
 ```
@@ -42,6 +42,6 @@ Your brief's structure, made from Crawler's own product. One continuous 2D take:
 node video/film/render-film.cjs --stills 1,3.3  # quick stills -> video/film/out/stills/
 node video/film/render-film.cjs                 # 60fps, 8 blended sub-frames -> out/film-silent.mp4 + out/events.json
 python3 video/film/audio.py                     # each sound placed by its measured peak, -14 LUFS -> out/film-audio.wav
-ffmpeg -i video/film/out/film-silent.mp4 -i video/film/out/film-audio.wav -c:v copy -c:a aac -shortest video/film/out/crawler-film-opening.mp4
+ffmpeg -i video/film/out/film-silent.mp4 -i video/film/out/film-audio.wav -c:v copy -c:a aac -shortest video/film/out/crawler-film.mp4
 ```
-The 5.6s opening takes about 6 minutes to render in the cloud.
+The full 17.1s film takes about 17 minutes to render in the cloud (8,200 screenshots).
