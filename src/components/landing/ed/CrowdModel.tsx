@@ -77,7 +77,7 @@ export default function CrowdModel({ points }: { points: CrowdPoint[] }) {
 
   const count = (g: string) => points.filter((p) => (mode === "decision" ? p.v : p.mindset) === g).length;
   const label = (g: string) => (g === "buy" ? "Would buy" : g === "maybe" ? "Maybe" : g === "no" ? "Wouldn't" : g);
-  const fill = (p: CrowdPoint) => (p.v === "buy" ? "#bcbcbc" : p.v === "maybe" ? "#616161" : "#3a3b42");
+  const fill = (p: CrowdPoint) => (p.v === "buy" ? "#bcbcbc" : p.v === "maybe" ? "#616161" : "#3b3b3b");
 
   return (
     <div ref={ref} className="dpanel overflow-hidden p-5 sm:p-7">

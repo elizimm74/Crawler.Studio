@@ -46,7 +46,7 @@ const INSIGHTS = [
   { name: "Unclear product value", fix: "Say what it does in one line" },
 ];
 const SEGMENTS = ["Respond positively", "Need more information", "Unlikely to convert"];
-const SEG_COLORS = [LIME, COBALT_SOFT, "#a3a9b4"];
+const SEG_COLORS = [LIME, COBALT_SOFT, "#a8a8a8"];
 
 type P = {
   type: number;

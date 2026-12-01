@@ -401,7 +401,7 @@ export const simulationScene: SceneFactory = (w, h, shares) => {
     // ---- decision groups + one thin proportion bar (stage 4)
     if (W4 > 0.01) {
       const names = ["Buy", "Hesitate", "Leave"];
-      const colors = [LIME, COBALT_SOFT, "#a3a9b4"];
+      const colors = [LIME, COBALT_SOFT, "#a8a8a8"];
       anchors.forEach(([ax, ay], k) => {
         label(ctx, names[k], ax, ay + discR[k] + (mobile ? 16 : 24), colors[k], W4 * 0.95, { align: "center", size: mobile ? 9.5 : 10.5, weight: 600 });
       });
