@@ -4565,16 +4565,33 @@ html body :is(.chip[aria-pressed="true"], .seg [aria-pressed="true"], .seg [aria
 }
 html body :is(.chip[aria-pressed="true"], .rl-tab[aria-selected="true"]):not(#v39):not(#v42) * { color: #111111 !important; }
 
-/* v44 SCROLL GROW (founder: "when you scroll, make the images wider and then round them off").
-   --g (0..1) is set by ScrollGrow.tsx. Width opens up first (0 -> 0.6), corners round later (0.3 -> 1).
-   Default --g: 1 = the finished picture, so no-JS / reduced motion / print look right. */
+/* v44 SCROLL GROW, revised v45 (founder: "all the images on the landing page should be stretched to the borders").
+   --g (0..1) is set by ScrollGrow.tsx. Each story photo starts a little narrower with rounded corners and
+   stretches out to the full width of the screen (edge to edge, square corners).
+   Default --g: 1 = the finished full-bleed picture, so no-JS / reduced motion / print look right. */
 .frame41.grow41 {
   --g: 1;
-  width: calc(72% + 28% * min(1, var(--g) / 0.6));
-  margin-inline: auto;
+  /* centered on the screen, not on the page column: the left margin pulls it out to the screen edge */
+  width: calc(82vw + 18vw * min(1, var(--g) / 0.6));
+  max-width: none;
+  margin-inline: calc(50% - 50vw + (100vw - (82vw + 18vw * min(1, var(--g) / 0.6))) / 2);
   overflow: hidden;
-  border-radius: calc(36px * max(0, (var(--g) - 0.3) / 0.7));
+  border-radius: calc(36px * (1 - min(1, var(--g) / 0.9)));
 }
-@media (max-width: 640px) { .frame41.grow41 { width: calc(86% + 14% * min(1, var(--g) / 0.6)); border-radius: calc(24px * max(0, (var(--g) - 0.3) / 0.7)); } }
-@media (prefers-reduced-motion: reduce) { .frame41.grow41 { width: 100%; border-radius: 28px; } }
-html[data-calm] .frame41.grow41 { width: 100%; border-radius: 28px; }
+@media (max-width: 640px) { .frame41.grow41 { width: calc(90vw + 10vw * min(1, var(--g) / 0.6)); margin-inline: calc(50% - 50vw + (100vw - (90vw + 10vw * min(1, var(--g) / 0.6))) / 2); border-radius: calc(24px * (1 - min(1, var(--g) / 0.9))); } }
+@media (prefers-reduced-motion: reduce) { .frame41.grow41 { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; } }
+html[data-calm] .frame41.grow41 { width: 100vw; margin-inline: calc(50% - 50vw); border-radius: 0; }
+.reel41 { overflow-x: visible; }
+html:has(.grow41), body:has(.grow41) { overflow-x: clip; }
+
+/* v45 HERO: type only. Black, a faint dot grid that fades out downward, left-aligned giant headline. */
+.hero45 { background: #000; min-height: min(100svh, 56rem); display: flex; align-items: center; }
+.hero45 .hero40 { text-align: left; align-items: flex-start; width: 100%; padding-block: clamp(4rem, 12vh, 8rem); }
+.hero45-grid { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image: radial-gradient(rgb(255 255 255 / 0.16) 1px, transparent 1.2px); background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 88%); mask-image: linear-gradient(180deg, #000 0%, transparent 88%); }
+.hero45 .h41-title { font-size: clamp(1.7rem, 5.2vw, 5rem) !important; line-height: 1.08; max-width: none; letter-spacing: 0.02em !important; text-align: left; }
+@media (max-width: 639px) { .hero45 .h41-title { font-size: clamp(1.6rem, 8vw, 2.4rem) !important; } }
+.hero45 .h40-lead { margin-inline: 0; text-align: left; max-width: 34rem; }
+.hero45 .h40-box, .hero45 .h40-kinds, .hero45 .h40-cards { margin-inline: 0; }
+.hero45 .h40-kinds { justify-content: flex-start; }

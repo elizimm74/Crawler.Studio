@@ -26,6 +26,7 @@ export default function PhoneMenu({ signedIn, accounts }: { signedIn: boolean; a
   }, []);
 
   const links: [string, string][] = [
+    ...(!signedIn ? ([["/case-studies", "Case studies"]] as [string, string][]) : []),
     ["/example", "Example report"],
     ["/pricing", "Pricing"],
     ["/science", "The science"],

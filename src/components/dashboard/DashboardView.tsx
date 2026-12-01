@@ -309,9 +309,14 @@ export default function DashboardView({ data, paid }: { data: DashboardData; pai
                 <Icon name="gear" className="h-4 w-4" /> Settings
               </Link>
               {plan.unlimited && (
-                <Link href="/admin/insights" className="dash-quick">
-                  <Icon name="spark" className="h-4 w-4" /> Insights (admin)
-                </Link>
+                <>
+                  <Link href="/admin" className="dash-quick">
+                    <Icon name="spark" className="h-4 w-4" /> Admin console
+                  </Link>
+                  <Link href="/admin/insights" className="dash-quick">
+                    <Icon name="spark" className="h-4 w-4" /> Insights (admin)
+                  </Link>
+                </>
               )}
             </div>
 

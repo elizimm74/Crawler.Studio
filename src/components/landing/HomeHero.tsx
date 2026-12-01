@@ -36,12 +36,11 @@ export default function HomeHero({ launch, starter }: { launch: LaunchState; sta
   };
 
   return (
-    <div className="hero41 bleed-full">
-      {/* v41 "film": the opening title card. Our astronaut photo in black and white, scanlines, vignette */}
-      <div className="film-photo" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/hero/astronaut-wide.webp" alt="" fetchPriority="high" />
-      </div>
+    <div className="hero41 hero45 bleed-full">
+      {/* v45 (founder: "the very first page should not be seen when you scroll... choose a new design"): the old
+          full-screen astronaut photo is gone. The opening is now pure type on black with a faint dot grid, so
+          nothing of it lingers behind the next sections. The photos live in the story frames below. */}
+      <div className="hero45-grid" aria-hidden />
     <section className="hero40 home-wide" aria-labelledby="hero-title">
       <LaunchBanner state={launch} short className="h40-pill" />
       <h1 id="hero-title" className="h40-title h41-title mono-glow">

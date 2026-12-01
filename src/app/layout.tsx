@@ -81,6 +81,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 </>
               ) : (
                 <>
+                  <NavLink href="/case-studies">Case studies</NavLink>
                   <NavLink href="/example">Sample report</NavLink>
                   <NavLink href="/science">Science</NavLink>
                   <NavLink href="/pricing">Pricing</NavLink>
