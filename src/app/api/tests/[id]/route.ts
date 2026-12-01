@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const { data: row } = await auth.supabase
     .from("tests")
-    .select("status, stage, progress, error, tier")
+    .select("status, stage, progress, error, tier, url")
     .eq("id", id)
     .maybeSingle();
   if (!row) return jsonError("Test not found.", 404);
@@ -29,6 +29,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       progress: { done: p.done ?? 0, total: p.total ?? 100 },
       journey: p.journey ?? undefined,
       filesPrefix,
+      url: row.url ?? "", // shown on the live crowd screen ("VISITING URGR.APP")
     });
   }
   const { data: report } = await auth.supabase.rpc("test_report", { p_id: id }); // full, or the trial preview

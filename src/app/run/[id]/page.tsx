@@ -18,6 +18,7 @@ type Progress = {
   progress: { done: number; total: number };
   journey?: Journey; // live explorer steps
   filesPrefix: string; // where this test's screenshots are
+  url?: string; // the tested address (for the live crowd screen)
 };
 
 type Done = (Run & { filesPrefix: string; kind?: undefined }) | (AppRun & { filesPrefix: string }) | (VideoRun & { filesPrefix: string });
@@ -96,7 +97,7 @@ export default function RunPage({ params }: { params: Promise<{ id: string }> })
     return (
       <div className="mx-auto max-w-5xl space-y-8">
         {/* a dot per simulated customer, lit by the REAL progress from the worker */}
-        <CrowdProgress stage={data.stage} done={data.progress.done} total={data.progress.total} seconds={seconds} />
+        <CrowdProgress stage={data.stage} done={data.progress.done} total={data.progress.total} seconds={seconds} url={data.url} />
         <p className="sr-only" role="status">
           {data.progress.done} of {data.progress.total} customers reviewed, {pct}%.
         </p>

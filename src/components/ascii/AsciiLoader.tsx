@@ -7,7 +7,7 @@
 // It's drawn with the tiny engine in ./ascii.ts. Calm motion / reduced motion = one still frame.
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { background, blob, fitCanvas, hash, hline, limb, makeGrid, paint, prefersStill, vline, type Grid } from "./ascii";
+import { background, drawPerson, fitCanvas, hash, hline, makeGrid, paint, prefersStill, vline, type Grid } from "./ascii";
 
 type Walker = { x: number; speed: number; scale: number; phase: number; lane: number; bright: number };
 
@@ -154,20 +154,4 @@ export default function AsciiLoader({
     </div>,
     document.body,
   );
-}
-
-// one walking person, drawn from blobs: head, body, swinging arms and legs
-function drawPerson(g: Grid, x: number, base: number, h: number, phase: number, a: number) {
-  if (a <= 0.02) return;
-  const s = Math.sin(phase);
-  const bob = Math.abs(Math.cos(phase)) * h * 0.03;
-  const hip = base - h * 0.45 - bob;
-  const neck = base - h * 0.8 - bob;
-  const w = h * 0.07;
-  blob(g, x, base - h * 0.9 - bob, h * 0.085, h * 0.085, a); // head
-  limb(g, x, neck, x, hip, w * 1.2, a * 0.95); // body
-  limb(g, x, neck + h * 0.05, x + s * h * 0.18, neck + h * 0.32, w * 0.75, a * 0.8); // arms
-  limb(g, x, neck + h * 0.05, x - s * h * 0.18, neck + h * 0.32, w * 0.75, a * 0.7);
-  limb(g, x, hip, x + s * h * 0.2, base, w * 0.9, a * 0.9); // legs
-  limb(g, x, hip, x - s * h * 0.2, base, w * 0.9, a * 0.8);
 }
