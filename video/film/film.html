@@ -1,0 +1,310 @@
+<!doctype html>
+<!--
+  CRAWLER LAUNCH FILM: one continuous 2D take, dark mode.
+  Every style on screen is computed from the time `t` inside seek(t):
+  no CSS transitions, no timers, nothing remembered between frames.
+  So frame 312 always looks the same, whatever order we render in.
+  Beat map + how to render: video/film/BEATS.md
+  This file currently holds the OPENING (beats 0-10): ask -> send -> think.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Geist; src: url(../fonts/geist-400.ttf); font-weight: 400; }
+  @font-face { font-family: Geist; src: url(../fonts/geist-500.ttf); font-weight: 500; }
+  @font-face { font-family: Geist; src: url(../fonts/geist-600.ttf); font-weight: 600; }
+  html, body { margin: 0; background: #0b0b0c; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: #0b0b0c; font-family: Geist, sans-serif; color: #f2f2f0; }
+  /* The camera: ONE transform on this container. */
+  #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+  .abs { position: absolute; }
+
+  /* Browser window (revealed by the pull-back) */
+  #win { left: 320px; top: 110px; width: 1280px; height: 860px; border-radius: 22px; background: #111113; border: 1px solid rgba(255,255,255,0.07); z-index: 1; }
+  #bar { left: 0; top: 0; right: 0; height: 46px; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #3a3a3d; top: 17px; }
+  #addr { left: 50%; top: 10px; width: 300px; margin-left: -150px; height: 26px; border-radius: 13px; background: #1b1b1e; color: #9a9a97; font-size: 14px; line-height: 26px; text-align: center; }
+  #brand { left: 36px; top: 74px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 21px; letter-spacing: -0.02em; }
+  #nav { right: 36px; top: 76px; display: flex; gap: 28px; color: #8d8d8a; font-size: 16px; align-items: center; }
+  #avatar { width: 30px; height: 30px; border-radius: 50%; background: #2b2b2e; }
+
+  /* The glowing composer (becomes the chat bubble) */
+  #glow { z-index: 2; pointer-events: none; }
+  #cone, #ring { position: absolute; inset: 0; border-radius: inherit; }
+  #ring { padding: 1.5px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+  #comp { z-index: 3; background: #151517; overflow: hidden; }
+  .lines { position: absolute; left: 0; top: 0; transform-origin: 0 0; font-size: 30px; font-weight: 500; letter-spacing: -0.015em; white-space: pre; }
+  .line { height: 44px; line-height: 44px; }
+  .caret { display: inline-block; width: 2.5px; height: 32px; margin-left: 2px; vertical-align: -6px; background: #f2f2f0; }
+  #fill { position: absolute; inset: 0; background: #f2f2f0; color: #0b0b0c; }
+  #plus { left: 40px; bottom: 24px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.14); color: #a3a3a0; font-size: 24px; line-height: 36px; text-align: center; box-sizing: border-box; }
+  #chip { left: 90px; bottom: 24px; height: 38px; padding: 0 16px; border-radius: 19px; background: #1f1f22; color: #a3a3a0; font-size: 16px; line-height: 38px; }
+
+  /* The send button (detaches and becomes the Crawler mark) */
+  #send { z-index: 6; border-radius: 50%; background: #f2f2f0; display: grid; place-items: center; }
+  #send svg { position: absolute; left: 50%; top: 50%; }
+
+  /* "Thinking" */
+  #thinkMask { z-index: 4; left: 560px; width: 800px; height: 40px; overflow: hidden; }
+  #think { left: 0; right: 0; top: 0; text-align: center; font-size: 22px; font-weight: 500; letter-spacing: -0.01em;
+           color: transparent; -webkit-background-clip: text; background-clip: text; background-size: 800px 40px; background-repeat: no-repeat; }
+  .cust { z-index: 5; width: 54px; height: 54px; border-radius: 50%; font-size: 17px; font-weight: 600; display: grid; place-items: center; letter-spacing: -0.01em; }
+
+  /* The small composer at the bottom of the chat */
+  #nextMask { z-index: 3; left: 660px; top: 858px; width: 600px; height: 70px; overflow: hidden; }
+  #next { left: 0; top: 0; width: 600px; height: 64px; border-radius: 32px; background: #151517; border: 1px solid rgba(255,255,255,0.08); box-sizing: border-box; color: #6f6f6c; font-size: 17px; line-height: 62px; padding-left: 28px; }
+  #next i { position: absolute; right: 9px; top: 9px; width: 44px; height: 44px; border-radius: 50%; background: #2a2a2d; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div id="win" class="abs">
+      <div id="bar" class="abs">
+        <div class="dot abs" style="left:18px"></div><div class="dot abs" style="left:38px"></div><div class="dot abs" style="left:58px"></div>
+        <div id="addr" class="abs">crawler.studio</div>
+      </div>
+      <div id="brand" class="abs"><svg id="brandMark" width="24" height="24"></svg>crawler</div>
+      <div id="nav" class="abs"><span>Dashboard</span><span>My tests</span><span>Pricing</span><span id="avatar"></span></div>
+    </div>
+
+    <div id="glow" class="abs"><div id="cone"></div><div id="ring"></div></div>
+    <div id="comp" class="abs">
+      <div id="plus" class="abs">+</div>
+      <div id="chip" class="abs">100 simulated customers</div>
+      <div id="lines" class="lines"></div>
+      <div id="fill"><div id="linesInk" class="lines"></div></div>
+    </div>
+
+    <div id="thinkMask" class="abs"><div id="think" class="abs">Sampling 100 simulated customers…</div></div>
+    <div id="custs"></div>
+    <div id="send" class="abs">
+      <svg id="arrow" width="26" height="26" viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="#0b0b0c" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg id="claws" width="84" height="84" viewBox="-25.6 -10.3 264 264"></svg>
+    </div>
+
+    <div id="nextMask" class="abs"><div id="next" class="abs">Ask about another product…<i></i></div></div>
+  </div>
+</div>
+
+<script>
+/* ---------- everything is declared BEFORE the first seek() ---------- */
+const BPM = 112.06;                 // measured tempo of Mixkit "Cat Walk"
+const B = 60 / BPM;                 // one beat in seconds (0.5354)
+const beat = (n) => n * B;
+const T_SEND = beat(6);             // the send press
+window.SONG_OFFSET = 13.375;        // song time at film time 0 (its drop, 19.80s, lands on film beat 12)
+window.DURATION = 5.6;              // the opening, beats 0-10
+const LINES = ["Would people actually buy", "from mealmate.app, and what", "would stop them?"];
+
+// Logo: the three claw scratches (same shapes as src/components/Mark.tsx)
+const SCRATCH = ["M28 6 C 50 60, 58 140, 40 214 C 86 142, 80 58, 28 6 Z", "M80 0 C 102 60, 110 146, 92 224 C 136 148, 130 56, 80 0 Z", "M132 14 C 150 66, 156 140, 140 206 C 180 140, 176 64, 132 14 Z"];
+const markSvg = (fill) => `<g transform="rotate(16 92 115)" fill="${fill}">${SCRATCH.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+document.getElementById("claws").innerHTML = markSvg("#0b0b0c");
+document.getElementById("brandMark").setAttribute("viewBox", "-25.6 -10.3 264 264");
+document.getElementById("brandMark").innerHTML = markSvg("#f2f2f0");
+
+// ---------- maths ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeInOutCubic = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const easeInOutSine = (p) => -(Math.cos(Math.PI * p) - 1) / 2;
+const easeOutCubic = (p) => 1 - Math.pow(1 - p, 3);
+const easeInCubic = (p) => p * p * p;
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+// Closed-form spring step response: 0 at t<=0, settles at 1. w = stiffness (rad/s), z = damping ratio.
+function spring(t, w = 12, z = 0.7) {
+  if (t <= 0) return 0;
+  if (z < 1) { const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z * w / wd) * Math.sin(wd * t)); }
+  return 1 - Math.exp(-w * t) * (1 + w * t);
+}
+// Seeded random so the typing rhythm is the same every render
+function rng(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+// ---------- the camera: keyed [time, zoom, x, y]; one eased move per scene; zoom in log space ----------
+const CAM = [
+  { t0: 0, t1: T_SEND, a: [2.35, 960, 560], b: [2.62, 962, 564], ease: easeInOutSine },          // ask: slow push on the composer
+  { t0: T_SEND + 0.08, t1: T_SEND + 1.2, a: [2.62, 962, 564], b: [1.22, 960, 548], ease: easeInOutCubic }, // send: one pull-back
+  { t0: T_SEND + 1.2, t1: beat(12), a: [1.22, 960, 548], b: [1.22, 976, 544], ease: easeInOutSine },  // think: slow sideways drift, no zoom
+];
+function camera(t) {
+  let s = CAM[0].a;
+  for (const k of CAM) {
+    if (t < k.t0) break;
+    const p = k.ease(prog(t, k.t0, k.t1));
+    s = [Math.exp(lerp(Math.log(k.a[0]), Math.log(k.b[0]), p)), lerp(k.a[1], k.b[1], p), lerp(k.a[2], k.b[2], p)];
+  }
+  return s;
+}
+
+// ---------- typing: a real keystroke rhythm on three FIXED lines ----------
+const KEYS = []; // {t, line, n}
+(() => {
+  const r = rng(7);
+  let t = 0, raw = [];
+  LINES.forEach((ln, li) => {
+    for (let i = 1; i <= ln.length; i++) {
+      const ch = ln[i - 1];
+      t += 0.03 + r() * 0.035 + (ch === " " ? 0.025 : 0) + (r() < 0.08 ? 0.09 : 0); // little hesitations
+      raw.push({ t, line: li, n: i });
+    }
+    t += 0.16; // the thumb moves to the next line
+  });
+  const start = 0.32, end = T_SEND - 0.5;              // finish half a second before the send
+  const k = (end - start) / raw[raw.length - 1].t;
+  raw.forEach((e) => KEYS.push({ t: start + e.t * k, line: e.line, n: e.n }));
+})();
+function typed(t) { // how many characters of each line are showing
+  const out = [0, 0, 0]; let cur = 0;
+  for (const e of KEYS) { if (e.t > t) break; out[e.line] = e.n; cur = e.line; if (e.n === LINES[e.line].length && e.line < 2 && KEYS.find((x) => x.line === e.line + 1 && x.t <= t)) cur = e.line + 1; }
+  return { out, cur };
+}
+
+// ---------- layout ----------
+const COMP = { x: 600, y: 436, w: 720, h: 248, r: 28 };     // composer
+const SEND0 = { x: 1272, y: 638, d: 54 };                     // send button centre + size
+const MARK = { x: 960, y: 478, d: 136 };                      // where it becomes the Crawler mark
+const TEXT0 = { x: 40, y: 30, s: 1 };
+let BUB = null; // the chat bubble, sized from the measured text in init()
+
+// customers tossed out of the mark on beats 8, 9, 10, 11
+const CUSTS = [
+  { i: "MK", bg: "#f2f2f0", fg: "#0b0b0c", beat: 8 }, { i: "JT", bg: "#2c2c30", fg: "#f2f2f0", beat: 9 },
+  { i: "AR", bg: "#4a4a4e", fg: "#f2f2f0", beat: 10 }, { i: "SL", bg: "#1d1d20", fg: "#f2f2f0", beat: 10 },
+  { i: "DP", bg: "#d6d6d3", fg: "#0b0b0c", beat: 11 }, { i: "EV", bg: "#3a3a3e", fg: "#f2f2f0", beat: 11 },
+];
+const SLOTS = [-2.5, -1.5, -0.5, 0.5, 1.5, 2.5].map((k) => ({ x: 960 + k * 86, y: 700 }));
+const ORDER = [2, 3, 1, 4, 0, 5]; // inner slots fill first
+CUSTS.forEach((c, k) => {
+  const el = document.createElement("div");
+  el.className = "cust abs"; el.textContent = c.i; el.style.background = c.bg; el.style.color = c.fg;
+  document.getElementById("custs").appendChild(el); c.el = el; c.slot = SLOTS[ORDER[k]];
+});
+
+// Sound events, read by the renderer and placed by their measured peaks (audio.py)
+window.EVENTS = [
+  ...KEYS.map((k, i) => ({ t: k.t, kind: "key", v: i })),
+  { t: T_SEND, kind: "send" },
+  { t: T_SEND + 0.64, kind: "whoosh" },   // fastest moment of the pull-back
+  ...[8, 9, 10, 11].map((b) => ({ t: beat(b), kind: "toss" })),
+];
+
+const $ = (id) => document.getElementById(id);
+const E = { world: $("world"), glow: $("glow"), cone: $("cone"), ring: $("ring"), comp: $("comp"), fill: $("fill"), lines: $("lines"), ink: $("linesInk"),
+            send: $("send"), arrow: $("arrow"), claws: $("claws"), thinkMask: $("thinkMask"), think: $("think"), next: $("next") };
+const px = (n) => n.toFixed(2) + "px";
+const box = (el, x, y, w, h) => { el.style.left = px(x); el.style.top = px(y); el.style.width = px(w); el.style.height = px(h); };
+
+function renderLines(el, counts, cur, caret) {
+  el.innerHTML = LINES.map((ln, i) => `<div class="line">${ln.slice(0, counts[i]).replace(/&/g, "&amp;").replace(/</g, "&lt;")}${caret && i === cur ? '<span class="caret"></span>' : ""}</div>`).join("");
+}
+
+// ---------- seek(t): the whole picture at time t ----------
+function seek(t) {
+  // camera
+  const [z, cx, cy] = camera(t);
+  E.world.style.transform = `translate(${px(960 - cx * z)}, ${px(540 - cy * z)}) scale(${z.toFixed(5)})`;
+
+  const d = t - T_SEND; // time since the send press
+
+  // typing + caret (solid while typing, blinks while waiting, gone once sent)
+  const { out, cur } = typed(t);
+  const lastKey = KEYS[KEYS.length - 1].t;
+  const caret = d < 0 && (t < lastKey + 0.05 || Math.floor((t - lastKey) / 0.5) % 2 === 1);
+  renderLines(E.lines, out, cur, caret);
+  renderLines(E.ink, out, cur, false);
+
+  // send press: quick push in, then a springy release
+  let press = 1;
+  if (d >= 0) press = d < 0.07 ? 1 - 0.16 * (d / 0.07) : 0.84 + 0.16 * spring(d - 0.07, 30, 0.42);
+
+  // ripple: a white fill floods out of the button and clears the farthest corner in ~0.34s
+  const reach = Math.hypot(SEND0.x - COMP.x, SEND0.y - COMP.y) + 30;
+  const rip = d < 0 ? 0 : reach * easeOutCubic(prog(d, 0.03, 0.37));
+
+  // composer -> chat bubble (shared element: the same box and the same words)
+  const m = d < 0 ? 0 : spring(d - 0.3, 11, 0.86);
+  const r = { x: lerp(COMP.x, BUB.x, m), y: lerp(COMP.y, BUB.y, m), w: lerp(COMP.w, BUB.w, m), h: lerp(COMP.h, BUB.h, m) };
+  box(E.comp, r.x, r.y, r.w, r.h);
+  const rad = lerp(COMP.r, 24, m);
+  E.comp.style.borderRadius = `${px(rad)} ${px(rad)} ${px(lerp(COMP.r, 7, m))} ${px(rad)}`;
+  const ts = lerp(TEXT0.s, BUB.s, m), tx = lerp(TEXT0.x, BUB.tx, m), ty = lerp(TEXT0.y, BUB.ty, m);
+  for (const el of [E.lines, E.ink]) el.style.transform = `translate(${px(tx)}, ${px(ty)}) scale(${ts.toFixed(4)})`;
+  // the flood is clipped to the composer, centred on the button
+  E.fill.style.clipPath = rip <= 0 ? "circle(0px at 0 0)" : m > 0.02 ? "none" : `circle(${px(rip)} at ${px(SEND0.x - COMP.x)} ${px(SEND0.y - COMP.y)})`;
+
+  // the glow pulls in to the box's edge as the bubble forms (shrinks, never fades)
+  const g = d < 0 ? 0 : easeInCubic(prog(d, 0.04, 0.42));
+  const spread = 26 * (1 - g);
+  box(E.glow, r.x - spread, r.y - spread, r.w + spread * 2, r.h + spread * 2);
+  E.glow.style.borderRadius = px(rad + spread);
+  const ang = (t * 68) % 360;
+  const cone = `conic-gradient(from ${ang.toFixed(1)}deg, #ffffff, #5a5a5c, #e4e4e2, #262628, #f7f7f5, #707072, #ffffff)`;
+  E.cone.style.background = cone; E.ring.style.background = cone;
+  E.cone.style.filter = `blur(${(22 * (1 - g) + 0.01).toFixed(2)}px)`;
+  E.cone.style.inset = px(spread * 0.55);
+  E.ring.style.inset = px(spread - 1.5);
+  E.ring.style.borderRadius = px(rad + 1.5);
+
+  // send button: presses, then detaches, flies up and grows into the Crawler mark
+  const q = d < 0 ? 0 : spring(d - 0.42, 8.5, 0.8);
+  const qp = clamp(q);
+  const arc = 4 * qp * (1 - qp);                       // lift on the way over
+  const sx = lerp(SEND0.x, MARK.x, q), sy = lerp(SEND0.y, MARK.y, q) - 70 * arc;
+  // a squash on every toss beat (decaying wobble)
+  let wob = 0;
+  for (const b of [8, 9, 10, 11]) { const k = t - beat(b); if (k >= 0 && k < 0.8) wob += Math.exp(-7 * k) * Math.cos(24 * k); }
+  const sz = lerp(SEND0.d, MARK.d, q) * press;
+  box(E.send, sx - sz / 2, sy - sz / 2, sz, sz);
+  E.send.style.transform = `scale(${(1 + 0.07 * wob).toFixed(4)}, ${(1 - 0.09 * wob).toFixed(4)})`;
+  const arrowS = 1 - easeInCubic(prog(q, 0.35, 0.75));
+  const clawS = spring(prog(q, 0.55, 1) * 0.6, 14, 0.55);
+  E.arrow.style.transform = `translate(-50%, -50%) rotate(${(-40 * qp).toFixed(2)}deg) scale(${Math.max(arrowS, 0.0001).toFixed(4)})`;
+  E.claws.style.transform = `translate(-50%, -50%) rotate(${(-25 * (1 - clamp(clawS))).toFixed(2)}deg) scale(${Math.max(clawS * (sz / MARK.d), 0.0001).toFixed(4)})`;
+
+  // "Sampling 100 simulated customers…" rises out of a mask line, then shimmers
+  const ti = spring(t - beat(7.4), 12, 0.9);
+  E.thinkMask.style.top = px(592);
+  E.think.style.transform = `translateY(${px(lerp(44, 0, ti))})`;
+  const sh = ((t - beat(7.4)) * 520) % 1400 - 300;
+  E.think.style.backgroundImage = `linear-gradient(100deg, #6b6b68 0px, #6b6b68 ${sh}px, #ffffff ${sh + 90}px, #6b6b68 ${sh + 180}px, #6b6b68 800px)`;
+
+  // customers tossed out of the mark: start hidden behind it, arc up, land in a row and settle
+  for (const c of CUSTS) {
+    const k = t - beat(c.beat) - 0.02;
+    const fly = 0.46;
+    const p = clamp(k / fly);
+    let x = lerp(MARK.x, c.slot.x, p), y = lerp(MARK.y, c.slot.y, p) - 260 * 4 * p * (1 - p) * (0.85 + 0.15 * Math.sign(c.slot.x - 960));
+    if (k < 0) { x = MARK.x; y = MARK.y; }
+    const land = k > fly ? 1 - Math.exp(-8 * (k - fly)) * Math.cos(26 * (k - fly)) : 0;
+    const s = k < 0 ? 0 : k < fly ? lerp(0.25, 1, easeOutCubic(clamp(p * 1.6))) : 1; // grows out of the mark
+    const squash = k > fly ? 1 - land : 0;
+    c.el.style.left = px(x - 27); c.el.style.top = px(y - 27);
+    c.el.style.transform = `scale(${(s * (1 + 0.12 * squash)).toFixed(4)}, ${(s * (1 - 0.16 * squash)).toFixed(4)})`;
+    c.el.style.zIndex = k < 0.08 ? 4 : 5; // behind the mark until it clears it
+  }
+
+  // the next composer rises out of the mask line at the bottom of the chat
+  E.next.style.transform = `translateY(${px(lerp(72, 0, spring(d - 0.78, 11, 0.85)))})`;
+}
+
+function init() {
+  // measure the longest line so the bubble hugs the text
+  const probe = document.createElement("span");
+  probe.className = "lines"; probe.style.position = "absolute"; probe.style.visibility = "hidden";
+  $("stage").appendChild(probe);
+  let wmax = 0;
+  for (const ln of LINES) { probe.textContent = ln; wmax = Math.max(wmax, probe.offsetWidth); }
+  probe.remove();
+  const s = 0.6, pad = 22;
+  const w = wmax * s + pad * 2, h = 44 * 3 * s + 18 * 2;
+  BUB = { x: 1360 - w, y: 214, w, h, s, tx: pad, ty: 18 };
+  seek(0);
+  window.ready = true;
+}
+window.seek = seek;
+document.fonts.load("500 30px Geist").then(() => document.fonts.load("600 21px Geist")).then(() => document.fonts.ready).then(init);
+</script>
+</body>
+</html>
