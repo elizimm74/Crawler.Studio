@@ -1,6 +1,7 @@
 // VIDEO TESTS, step 3: simulated viewers scroll into the video and decide, frame by frame,
 // whether to keep watching, then whether to like, share, and tap through to the product.
 // ~25 viewers per Haiku call; the frames are prompt-cached, so later batches cost ~10%.
+import { isRateLimit, poolSize, runPool } from "../pool";
 import { UNTRUSTED_CONTENT } from "../untrusted";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -16,7 +17,6 @@ import { normalizeVideo } from "./aggregate";
 import { AFTER_TAP, type VideoPersona, type VideoSettings, type VideoVerdict } from "./types";
 
 const BATCH_SIZE = 25;
-const PARALLEL = 4;
 
 const BatchSchema = z.object({
   results: z.array(
@@ -93,9 +93,11 @@ export async function evaluateVideo(input: VideoEvalInput): Promise<{ verdicts: 
   };
   // The first batch alone fills the cache, then the rest in parallel.
   if (batches.length) await runBatch(batches[0], 0);
-  for (let i = 1; i < batches.length; i += PARALLEL) {
-    await Promise.all(batches.slice(i, i + PARALLEL).map((b, j) => runBatch(b, i + j)));
-  }
+  const { start, max } = poolSize(); // self-adjusting pool (pool.ts)
+  await runPool(
+    batches.slice(1).map((b, i) => () => runBatch(b, i + 1)),
+    { start, max, onLimit: ({ parallel, waitMs }) => console.warn(`[video evaluate] rate limited: ${parallel} at once, waiting ${waitMs}ms`) },
+  );
   return { verdicts, costs };
 }
 
@@ -147,6 +149,7 @@ async function evaluateBatch(content: Anthropic.ContentBlockParam[], batch: Vide
         found.set(r.persona_id, normalizeVideo(r, p, frames));
       }
     } catch (err) {
+      if (isRateLimit(err)) throw err; // the pool waits and slows down instead
       console.error(`[${label}] attempt ${attempt} failed:`, (err as Error).message);
       if (attempt === 2) throw err;
     }

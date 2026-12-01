@@ -11,6 +11,7 @@
 //    paywall you never reached).
 // Cost tricks (same as websites): screenshots are prompt-cached, so after the
 // first batch they cost ~10% as much.
+import { isRateLimit, poolSize, runPool } from "../pool";
 import { UNTRUSTED_CONTENT } from "../untrusted";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -27,7 +28,6 @@ import { normalizeApp } from "./normalize";
 import { DECISION_STEPS } from "../mind";
 
 const BATCH_SIZE = 25;
-const PARALLEL = 4;
 
 const BatchSchema = z.object({
   results: z.array(
@@ -158,9 +158,12 @@ export async function evaluateApp(input: AppEvalInput): Promise<{ verdicts: AppV
   // The first batch of each ordering goes first (fills the cache), then the rest in parallel.
   const warm = hasB ? 2 : 1;
   await Promise.all(batches.slice(0, warm).map((b, i) => runBatch(b, i)));
-  for (let i = warm; i < batches.length; i += PARALLEL) {
-    await Promise.all(batches.slice(i, i + PARALLEL).map((b, j) => runBatch(b, i + j)));
-  }
+  // the rest through the self-adjusting pool (pool.ts): as many at once as the rate limit allows
+  const { start, max } = poolSize();
+  await runPool(
+    batches.slice(warm).map((b, i) => () => runBatch(b, warm + i)),
+    { start, max, onLimit: ({ parallel, waitMs }) => console.warn(`[app evaluate] rate limited: ${parallel} at once, waiting ${waitMs}ms`) },
+  );
   return { verdicts, costs };
 }
 
@@ -251,6 +254,7 @@ async function evaluateBatch(
         found.set(r.persona_id, normalizeApp(r, p, settings, hasB));
       }
     } catch (err) {
+      if (isRateLimit(err)) throw err; // the pool waits and slows down instead
       console.error(`[${label}] attempt ${attempt} failed:`, (err as Error).message);
       if (attempt === 2) throw err;
     }

@@ -11,6 +11,9 @@
   },
   "files": [
     "src/lib/crawl.ts",
+    "src/lib/pool.ts",
+    "src/lib/sample.ts",
+    "src/lib/plans.ts",
     "src/lib/explore.ts",
     "src/lib/app/checks.ts",
     "src/lib/app/normalize.ts",

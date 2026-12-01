@@ -5,6 +5,7 @@
 // It's a plain function with no global state: the WORKER calls it, and saves
 // progress to the database through `onChange`. Any worker on any machine can
 // run any test.
+import { keepSample } from "./sample";
 import { ENGINE_VERSION, generatePersonas } from "./personas";
 import { evaluatePersonas } from "./evaluate";
 import { aggregate, NO_CALIBRATION, type CalibrationUsed, type Stats } from "./aggregate";
@@ -53,6 +54,9 @@ export type Run = {
   // set by the API (never saved) when this is a free-trial test and the owner hasn't paid yet:
   // the report shows a preview and these counts of what's locked (src/lib/preview.ts)
   preview?: { fixes: number; customers: number };
+  // BIG TESTS (over KEEP_ANSWERS customers): every number in `stats` is counted from ALL of them,
+  // but only the first KEEP_ANSWERS customers' answers are stored, so the report stays quick to load.
+  sampled?: { kept: number; of: number };
   costs: CallCost[];
   totalCostUsd?: number;
 };
@@ -157,6 +161,7 @@ export async function runTest(input: RunInput, hooks: RunHooks): Promise<Run> {
     run.advice = advice;
     run.costs.push(cost);
 
+    keepSample(run);
     run.totalCostUsd = logRunCost(run.id, run.costs);
     run.status = "done";
     run.stage = "Done";
@@ -168,3 +173,4 @@ export async function runTest(input: RunInput, hooks: RunHooks): Promise<Run> {
   }
   return run;
 }
+

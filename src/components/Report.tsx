@@ -267,7 +267,13 @@ export default function Report({ run, demo = false }: { run: Run & { filesPrefix
       {/* ---------- Every simulated customer ---------- */}
       <section id="customers" className="scroll-mt-32">
         <p className="t-label">persona breakdown</p>
-        <h2 className="mt-2 text-3xl font-semibold tracking-tight">Every simulated customer</h2>
+        <h2 className="mt-2 text-3xl font-semibold tracking-tight">{run.sampled ? "Browse the simulated customers" : "Every simulated customer"}</h2>
+        {/* big tests keep a sample of answers to browse; every number above is counted from all of them */}
+        {run.sampled && (
+          <p className="mt-2 text-sm text-muted">
+            Showing the first {run.sampled.kept.toLocaleString("en-US")} of {run.sampled.of.toLocaleString("en-US")} customers. Every number in this report is counted from all {run.sampled.of.toLocaleString("en-US")}.
+          </p>
+        )}
         <CustomerList run={run} goal={goal} />
       </section>
 

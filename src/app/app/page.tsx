@@ -115,7 +115,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
   const tunnel = /\.trycloudflare\.com/i.test(params.get("url") ?? "");
   const [size, setSize] = useState(tunnel ? 25 : 100); // paid plans pick 25 (quick check) / 100 / 250 / 500 / 1,000
   // shown on the launch step: the picked size on paid plans, else what the server will give (25 / 100)
-  const customers = canPickSize(plan) ? fitSize(plan, size) : (plan?.customers ?? 100);
+  const customers = canPickSize(plan) ? fitSize(plan, size, false, true) : (plan?.customers ?? 100);
 
   async function analyze(target = url) {
     setBusy("analyzing");
@@ -198,7 +198,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          count: fitSize(plan, size), // only a request: the database checks it against the plan
+          count: fitSize(plan, size, false, true), // only a request: the database checks it against the plan
           crawlId: crawl.id,
           audience,
           profile: { ...profile, productType: ideaMode ? "idea" : params.get("type") === "store" ? "store" : "website" },
@@ -459,7 +459,7 @@ function Wizard({ idea: ideaMode = false }: { idea?: boolean }) {
               })}
             </div>
           </details>
-          <SizePicker plan={plan} value={fitSize(plan, size)} onChange={setSize} />
+          <SizePicker plan={plan} value={fitSize(plan, size, false, true)} onChange={setSize} big />
           <StarterNote plan={plan} />
           <ErrorNote error={error} />
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">

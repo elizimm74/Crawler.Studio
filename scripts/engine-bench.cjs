@@ -186,5 +186,60 @@ test("slug + labels", () =>
 test("customers are told it's an idea (fixed sentence), games are retired", () =>
   /IDEA/.test(lensFor("idea")) && lensFor("game") === "" ? null : "lens");
 
-console.log(`\n${pass}/${total} engine checks passed\n`);
-if (pass !== total) process.exit(1);
+// ---------- 10x faster engine (2026-12-01): the request pool, big-test sizes, keeping a sample ----------
+const { runPool, isRateLimit } = require(path.join(lib, "pool.js"));
+const { keepSample, KEEP_ANSWERS } = require(path.join(lib, "sample.js"));
+const { testSizesFor, BIG_TEST_SIZES } = require(path.join(lib, "plans.js"));
+async function atest(name, fn) {
+  total++;
+  try { const problem = await fn(); if (problem) throw new Error(problem); pass++; console.log(`  ✓ ${name}`); }
+  catch (err) { console.log(`  ✗ ${name}: ${err.message}`); }
+}
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const limited = () => Object.assign(new Error("rate limited"), { status: 429, headers: { "retry-after": "0.01" } });
+
+(async () => {
+  console.log("\nSpeed: the self-adjusting request pool");
+  await atest("runs every task once, keeps the order, never more at once than allowed", async () => {
+    let now = 0, peak = 0;
+    const out = await runPool(Array.from({ length: 40 }, (_, i) => async () => { now++; peak = Math.max(peak, now); await pause(2); now--; return i; }), { start: 5, max: 5 });
+    return out.join(",") === Array.from({ length: 40 }, (_, i) => i).join(",") && peak <= 5 ? null : `peak ${peak}`;
+  });
+  await atest("speeds up by itself after successes (up to the max)", async () => {
+    let now = 0, peak = 0;
+    await runPool(Array.from({ length: 200 }, () => async () => { now++; peak = Math.max(peak, now); await pause(3); now--; }), { start: 2, max: 12 });
+    return peak > 2 && peak <= 12 ? null : `peak ${peak}`;
+  });
+  await atest("'too many requests' slows down and retries instead of failing the test", async () => {
+    const tried = new Map(); const limits = [];
+    const out = await runPool(Array.from({ length: 30 }, (_, i) => async () => {
+      const n = (tried.get(i) ?? 0) + 1; tried.set(i, n);
+      if (i % 3 === 0 && n === 1) throw limited();
+      await pause(1); return i;
+    }), { start: 8, max: 8, onLimit: (x) => limits.push(x.parallel) });
+    return out.length === 30 && out.every((v, i) => v === i) && limits.length > 0 && Math.min(...limits) < 8 ? null : `results ${out.length}, limits ${limits}`;
+  });
+  await atest("a real error (not a rate limit) still fails the test", async () => {
+    try { await runPool([async () => 1, async () => { throw new Error("boom"); }], { start: 2, max: 2 }); return "didn't fail"; }
+    catch (e) { return e.message === "boom" ? null : e.message; }
+  });
+  await atest("knows rate limits apart from other errors (429, 529 overloaded, plain errors)", async () =>
+    isRateLimit({ status: 429 }) && isRateLimit({ status: 529 }) && isRateLimit({ error: { type: "overloaded_error" } }) && !isRateLimit(new Error("bad json")) && !isRateLimit({ status: 400 }) ? null : "detection");
+
+  console.log("\nBig tests: sizes and storage");
+  test("tests over 1,000 only for Pro/Agency (priority) or admins, and only for website/idea tests", () => {
+    const has30k = (p, big) => testSizesFor(p, big).includes(30000);
+    return !has30k(null, true) && !has30k({ priority: 0 }, true) && has30k({ priority: 1 }, true) && has30k({ priority: 2 }, true) && has30k({ unlimited: true }, true) && !has30k({ priority: 2 }, false) && BIG_TEST_SIZES.join() === "2500,5000,10000,30000"
+      ? null : "sizes";
+  });
+  test(`a 30,000 test keeps the first ${KEEP_ANSWERS} answers (and says so); small tests are untouched`, () => {
+    const people = Array.from({ length: 30000 }, (_, i) => ({ id: `p${i}` }));
+    const run = keepSample({ personas: people, verdicts: people.map((p) => ({ personaId: p.id })) });
+    const small = keepSample({ personas: people.slice(0, 500), verdicts: people.slice(0, 500).map((p) => ({ personaId: p.id })) });
+    return run.personas.length === KEEP_ANSWERS && run.verdicts.length === KEEP_ANSWERS && run.sampled.of === 30000 && run.personas[0].id === "p0" && !small.sampled && small.verdicts.length === 500
+      ? null : JSON.stringify(run.sampled);
+  });
+
+  console.log(`\n${pass}/${total} engine checks passed\n`);
+  if (pass !== total) process.exit(1);
+})();

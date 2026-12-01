@@ -141,6 +141,16 @@ async function startTest(
         { status: 402 },
       );
     }
+    // big tests (over 1,000 customers): website/idea tests on Pro or Agency only (migration 0035)
+    if (error.message.includes("BIG_TEST_PLAN")) {
+      return NextResponse.json(
+        { error: "Tests over 1,000 customers come with the Pro and Agency plans. Pick 1,000 or fewer, or upgrade on the Pricing page.", limitReached: true, paywall: "size" },
+        { status: 402 },
+      );
+    }
+    if (error.message.includes("BIG_TEST_KIND")) {
+      return jsonError("Tests over 1,000 customers are for websites and ideas. App and video tests go up to 1,000.");
+    }
     return jsonError(error.message);
   }
   return NextResponse.json({ testId: data as string });

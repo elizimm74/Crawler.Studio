@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { sizesFor, type PlanData } from "@/lib/dashboard";
-import { QUICK_CHECK, TEST_SIZES } from "@/lib/plans";
+import { QUICK_CHECK, testSizesFor } from "@/lib/plans";
 import { openPaywall } from "@/lib/paywall";
 
 export type PlanInfo = PlanData;
@@ -53,10 +53,11 @@ export function canPickSize(plan: PlanInfo | null, video = false): boolean {
 }
 
 // Pick how many Crawlers this test uses (only sizes that fit: this month's Crawlers, then pack Crawlers).
-export function SizePicker({ plan, value, onChange, video = false }: { plan: PlanInfo | null; value: number; onChange: (n: number) => void; video?: boolean }) {
+// `big` = this kind of test can run 2,500-30,000 customers (website and idea tests on Pro/Agency).
+export function SizePicker({ plan, value, onChange, video = false, big = false }: { plan: PlanInfo | null; value: number; onChange: (n: number) => void; video?: boolean; big?: boolean }) {
   if (!plan || !canPickSize(plan, video)) return null;
   const packs = video ? 0 : (plan.packs ?? 0);
-  const fits = sizesFor(plan.monthly, plan.unlimited, TEST_SIZES, packs);
+  const fits = sizesFor(plan.monthly, plan.unlimited, testSizesFor(plan, big && !video), packs);
   const n = (x: number) => x.toLocaleString("en-US");
   const left = plan.unlimited
     ? "Admin: no monthly limit."
@@ -64,7 +65,7 @@ export function SizePicker({ plan, value, onChange, video = false }: { plan: Pla
         plan.monthly ? `${n(plan.monthly.left)} of ${n(plan.monthly.allowance)} Crawlers left this month.` : "",
         packs > 0 ? `${n(packs)} extra Crawlers${plan.monthly ? " on top" : " left"} (never expire).` : "",
         `${QUICK_CHECK} = a quick check: cheap, for trying a change before a full test.`,
-        "Bigger crowds take longer (1,000 is a few minutes).",
+        "Bigger crowds take longer: a few minutes for 1,000, longer for 10,000 and up.",
       ]
         .filter(Boolean)
         .join(" ");
@@ -94,9 +95,9 @@ export function SizePicker({ plan, value, onChange, video = false }: { plan: Pla
 }
 
 // Keeps the chosen size valid when the plan loads (e.g. 1,000 picked but only 300 left -> 250).
-export function fitSize(plan: PlanInfo | null, wanted: number, video = false): number {
+export function fitSize(plan: PlanInfo | null, wanted: number, video = false, big = false): number {
   if (!plan || !canPickSize(plan, video)) return 100;
-  const fits = sizesFor(plan.monthly, plan.unlimited, TEST_SIZES, video ? 0 : (plan.packs ?? 0));
+  const fits = sizesFor(plan.monthly, plan.unlimited, testSizesFor(plan, big && !video), video ? 0 : (plan.packs ?? 0));
   return fits.includes(wanted) ? wanted : (fits[fits.length - 1] ?? 100);
 }
 

@@ -38,6 +38,15 @@ export const CUSTOMERS_PER_TEST = 100; // the usual test size
 // Paid plans and packs pick one per test. 25 = a QUICK CHECK: cheap, for trying a change on your
 // localhost or a preview before a full test (allowed by start_test since migration 0029).
 export const TEST_SIZES = [25, 100, 250, 500, 1000] as const;
+// BIG TESTS (2026-12-01, the "10x faster" engine): website and idea tests only, for Pro and Agency
+// (priority plans) and admins. Must match the whitelist in start_test (migration 0035).
+export const BIG_TEST_SIZES = [2500, 5000, 10000, 30000] as const;
+export const BIG_TEST_MIN_PRIORITY = 1; // plan_priority: Pro = 1, Agency = 2
+// Which sizes this account may pick: big ones only for a website/idea test on Pro/Agency or as an admin.
+export function testSizesFor(p: { unlimited?: boolean; priority?: number } | null | undefined, big: boolean): readonly number[] {
+  const allowed = big && Boolean(p && (p.unlimited || (p.priority ?? 0) >= BIG_TEST_MIN_PRIORITY));
+  return allowed ? [...TEST_SIZES, ...BIG_TEST_SIZES] : TEST_SIZES;
+}
 export const QUICK_CHECK = 25;
 // The free trial is one smaller "starter" test; inviting friends unlocks one full-size test.
 // These two numbers must match starter_customers() and referrals_needed() in migration 0007.

@@ -5,6 +5,14 @@
 //  - The page text + screenshots are identical for every batch, so we mark
 //    them for PROMPT CACHING. After the first batch they cost ~10% as much.
 //  - We run batch 1 alone (to fill the cache), then the rest in parallel.
+//
+// Speed (2026-12-01, "10x faster", for tests up to 30,000 customers):
+//  - The rest run through a SELF-ADJUSTING POOL (pool.ts): many batches at once, slowing down by
+//    itself if Anthropic says "too many requests", speeding up again when it can.
+//  - SHORT MODE: the first DETAIL_LIMIT customers answer in full (these are the ones the report
+//    shows and quotes). Every customer after that gives the same fields but in a few words, in
+//    bigger batches. Their verdicts, reasons and evidence still count in every number; they just
+//    cost far fewer words, which is what makes a big test fast.
 import { UNTRUSTED_CONTENT } from "./untrusted";
 import { z } from "zod";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
@@ -18,6 +26,7 @@ import { rulesFor } from "./behavior";
 import { DECISION_STEPS } from "./mind";
 import { baseRateFor } from "./intent";
 import { evidenceHaystack, makeEvidence } from "./evidence";
+import { isRateLimit, poolSize, runPool } from "./pool";
 import {
   EVIDENCE_KINDS,
   OBJECTION_CATEGORIES,
@@ -39,8 +48,14 @@ export type Extras = {
 };
 const MAX_JOURNEY_SHOTS = 6; // a few key moments, to keep cost down
 
-const BATCH_SIZE = 25;
-const PARALLEL = 4; // how many AI calls at the same time
+const BATCH_SIZE = 25; // full answers per AI call
+const SHORT_BATCH_SIZE = 40; // short answers per AI call (fits easily in one reply)
+export const DETAIL_LIMIT = 1000; // customers after this answer in short mode
+
+// Added to the (not cached) per-batch message in short mode, so the cached site content is reused.
+const SHORT_MODE = `SHORT MODE for this batch: same fields and the same honest decision process, but keep every text very short.
+first_glance, thought and price_check: max 8 words each. reasons_not: exactly 1 item; reasons_for: 0 or 1 item (max 8 words each).
+objection, would_change_mind and quote: max 12 words each. evidence_text: max 8 words, still copied exactly from the page.`;
 
 const BatchSchema = z.object({
   results: z.array(
@@ -114,28 +129,32 @@ export async function evaluatePersonas(
   const siteContent = await buildSiteContent(crawl, profile, extras);
   const haystack = evidenceHaystack(crawl, extras.journey);
   const hasJourney = Boolean(extras.journey?.steps.length);
-  const batches: Persona[][] = [];
-  for (let i = 0; i < personas.length; i += BATCH_SIZE) {
-    batches.push(personas.slice(i, i + BATCH_SIZE));
-  }
+  // full answers for the first DETAIL_LIMIT customers, short answers (bigger batches) after that
+  const batches: { people: Persona[]; short: boolean }[] = [];
+  const detailed = personas.slice(0, DETAIL_LIMIT);
+  const rest = personas.slice(DETAIL_LIMIT);
+  for (let i = 0; i < detailed.length; i += BATCH_SIZE) batches.push({ people: detailed.slice(i, i + BATCH_SIZE), short: false });
+  for (let i = 0; i < rest.length; i += SHORT_BATCH_SIZE) batches.push({ people: rest.slice(i, i + SHORT_BATCH_SIZE), short: true });
 
   const verdicts: Verdict[] = [];
   const costs: CallCost[] = [];
   let done = 0;
 
-  const runBatch = async (batch: Persona[], index: number) => {
-    const result = await evaluateBatch(siteContent, batch, `evaluate batch ${index + 1}`, hasJourney, haystack);
+  const runBatch = async (batch: { people: Persona[]; short: boolean }, index: number) => {
+    const result = await evaluateBatch(siteContent, batch.people, `evaluate batch ${index + 1}`, hasJourney, haystack, batch.short);
     verdicts.push(...result.verdicts);
     costs.push(...result.costs);
-    done += batch.length;
+    done += batch.people.length;
     onProgress(done, personas.length);
   };
 
-  // Batch 1 alone so the cache is warm, then the rest PARALLEL at a time.
+  // Batch 1 alone so the cache is warm, then the rest through the self-adjusting pool.
   if (batches.length) await runBatch(batches[0], 0);
-  for (let i = 1; i < batches.length; i += PARALLEL) {
-    await Promise.all(batches.slice(i, i + PARALLEL).map((b, j) => runBatch(b, i + j)));
-  }
+  const { start, max } = poolSize();
+  await runPool(
+    batches.slice(1).map((b, i) => () => runBatch(b, i + 1)),
+    { start, max, onLimit: ({ parallel, waitMs }) => console.warn(`[evaluate] rate limited: ${parallel} at once, waiting ${waitMs}ms`) },
+  );
 
   return { verdicts, costs };
 }
@@ -211,6 +230,7 @@ async function evaluateBatch(
   label: string,
   hasJourney: boolean,
   haystack: string,
+  short = false,
 ): Promise<{ verdicts: Verdict[]; costs: CallCost[] }> {
   const costs: CallCost[] = [];
   const byId = new Map(batch.map((p) => [p.id, p]));
@@ -233,6 +253,7 @@ async function evaluateBatch(
               {
                 type: "text",
                 text:
+                  (short ? `${SHORT_MODE}\n\n` : "") +
                   `RESEARCH NOTES:\n${rulesFor(todo).map((r) => `- ${r}`).join("\n")}\n\n` +
                   `Personas (${todo.length}):\n` +
                   todo.map(describePersona).join("\n"),
@@ -249,6 +270,8 @@ async function evaluateBatch(
         found.set(r.persona_id, normalize(r, hasJourney, haystack));
       }
     } catch (err) {
+      // "too many requests": hand it to the pool, which waits and slows down (don't burn the retry)
+      if (isRateLimit(err)) throw err;
       console.error(`[${label}] attempt ${attempt} failed:`, (err as Error).message);
       if (attempt === 2) throw err;
     }
