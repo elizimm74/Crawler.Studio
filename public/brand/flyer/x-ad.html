@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Crawler X ad</title>
+<!-- Paid X ads. Open with ?v=a|b|c&s=wide|square. wide = 1200x628 (website card), square = 1080x1080.
+     Render all: node scripts/render-x-ads.cjs. Numbers on the cards are labelled example data. -->
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:Geist,sans-serif;color:#f5f5f5;-webkit-font-smoothing:antialiased}
+.ad{position:relative;overflow:hidden;background:#000;display:grid}
+.wide{width:1200px;height:628px;grid-template-columns:1fr 430px;gap:40px;padding:52px 56px;align-items:center}
+.square{width:1080px;height:1080px;grid-template-rows:auto 1fr auto;padding:64px;gap:36px}
+.ad::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(55% 45% at 30% 0%,rgba(255,255,255,.14),transparent 70%),
+ radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.2px) 0 0/22px 22px;-webkit-mask:linear-gradient(#000,transparent 85%)}
+.ad::after{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;mix-blend-mode:screen;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.ad>*{position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.04em;font-size:26px}
+.mono{font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:#9a9a9a}
+h1{font-weight:700;letter-spacing:-.05em;line-height:.98;text-shadow:0 0 18px rgba(255,255,255,.3),0 0 46px rgba(255,255,255,.12)}
+h1 .dim{color:#8f8f8f}
+.wide h1{font-size:62px;margin-top:22px}.square h1{font-size:92px}
+.sub{color:#c9c9c9;line-height:1.4}.wide .sub{font-size:20px;margin-top:18px;max-width:580px}.square .sub{font-size:28px;margin-top:22px;max-width:860px}
+.cta{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;border-radius:999px;font-weight:700;box-shadow:0 0 40px rgba(255,255,255,.2)}
+.wide .cta{margin-top:28px;padding:14px 24px;font-size:19px}.square .cta{padding:20px 32px;font-size:26px}
+.free{color:#a3a3a3}.wide .free{font-size:14px;margin-left:16px}.square .free{font-size:20px}
+/* the result card */
+.card{border:1px solid rgba(255,255,255,.14);border-radius:24px;background:linear-gradient(180deg,#171717,#0c0c0c);padding:26px;box-shadow:0 30px 80px rgba(255,255,255,.05)}
+.card .top{display:flex;justify-content:space-between;align-items:center}
+.pill{border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 10px;font-family:"Geist Mono",monospace;font-size:10.5px;letter-spacing:.12em;color:#8c8c8c;text-transform:uppercase}
+.big{font-size:64px;font-weight:800;letter-spacing:-.05em;margin-top:14px;line-height:1}
+.big small{font-size:24px;color:#8f8f8f;font-weight:600;letter-spacing:-.02em}
+.say{font-size:15px;color:#c9c9c9;margin-top:6px}
+.dots{display:grid;grid-template-columns:repeat(25,1fr);gap:4px;margin-top:18px}
+.dots i{aspect-ratio:1;border-radius:50%;background:#2c2c2c}.dots i.y{background:#fff;box-shadow:0 0 6px rgba(255,255,255,.6)}.dots i.m{background:#6f6f6f}
+.row{display:flex;justify-content:space-between;gap:14px;border-top:1px solid rgba(255,255,255,.1);margin-top:16px;padding-top:14px;font-size:14px}
+.row span{color:#9a9a9a}.row b{font-weight:650;text-align:right}
+.quote{margin-top:14px;font-size:15px;line-height:1.4;color:#e5e5e5;border-left:2px solid #fff;padding-left:12px}
+.square .card{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:32px}
+.square .dots{gap:6px}
+.foot{display:flex;justify-content:space-between;align-items:center}
+.fine{font-size:12px;color:#7d7d7d}
+.wide .fine{position:absolute;left:56px;bottom:22px}
+</style></head><body>
+<div id="ad"></div>
+<script>
+const q=new URLSearchParams(location.search),v=q.get("v")||"a",s=q.get("s")||"wide";
+const logo='<svg width="30" height="30" viewBox="-25.6 -10.3 264 264"><g transform="rotate(16 92 115)" fill="#f5f5f5"><path d="M28 6 C 50 60, 58 140, 40 214 C 86 142, 80 58, 28 6 Z"/><path d="M80 0 C 102 60, 110 146, 92 224 C 136 148, 130 56, 80 0 Z"/><path d="M132 14 C 150 66, 156 140, 140 206 C 180 140, 176 64, 132 14 Z"/></g></svg>crawler';
+const V={
+ a:{h:'Will your startup<br>actually <span class="dim">make money?</span>',sub:'Simulated customers try your site before launch and tell you who would pay, what stops the rest, and what to fix first.',cta:'Test my site free'},
+ b:{h:'Launching blind<br><span class="dim">isn’t brave. It’s a guess.</span>',sub:'Run your landing page past simulated customers first. See your #1 blocker and a ranked fix list in minutes.',cta:'Find my #1 blocker'},
+ c:{h:'Visitors decide in ~10s.<br><span class="dim">They never say why.</span>',sub:'Crawler does. Simulated customers read your page, say yes, maybe or no, and explain it in their own words.',cta:'See why they leave'},
+}[v];
+let dots='';for(let i=0;i<100;i++)dots+=`<i class="${i<23?'y':i<46?'m':''}"></i>`;
+const card=`<div class="card"><div><div class="top"><span class="mono">Example report</span><span class="pill">Demo data</span></div>
+<div class="big">23<small> / 100</small></div><div class="say">simulated customers said they’d sign up</div><div class="dots">${dots}</div></div>
+<div><div class="row"><span>#1 blocker</span><b>Price hidden until signup</b></div><div class="row"><span>Lost most at</span><b>Pricing</b></div><div class="row"><span>Top fix</span><b>Show the price on the hero · +11</b></div>
+<div class="quote">“Looks useful, but I’m not giving my email just to see what it costs.”</div></div></div>`;
+const free='Free · 25 simulated customers · no card';
+document.getElementById("ad").outerHTML = s==="wide"
+ ? `<div class="ad wide"><div><div class="brand">${logo}</div><h1>${V.h}</h1><p class="sub">${V.sub}</p><div><span class="cta">${V.cta} →</span><span class="free">${free}</span></div></div>${card.replace('class="card"','class="card"')}<p class="fine">Simulated customers, not real sales. A strong hint before launch, not a guarantee.</p></div>`
+ : `<div class="ad square"><div class="foot"><div class="brand">${logo}</div><span class="mono">crawler.studio</span></div><div style="align-self:center"><h1>${V.h}</h1><p class="sub">${V.sub}</p></div><div>${card}<div class="foot" style="margin-top:28px"><span class="cta">${V.cta} →</span><span class="free">${free}</span></div><p class="fine" style="margin-top:16px">Simulated customers, not real sales. A strong hint before launch, not a guarantee.</p></div></div>`;
+</script></body></html>
