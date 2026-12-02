@@ -48,7 +48,9 @@ export type Extras = {
 };
 const MAX_JOURNEY_SHOTS = 6; // a few key moments, to keep cost down
 
-const BATCH_SIZE = 25; // full answers per AI call
+// 2026-12-02 SPEED: an AI call takes as long as the answers it writes. 10 customers per call, all calls
+// running at the same time, so 100 customers finish in about the time of ONE short call.
+const BATCH_SIZE = Number(process.env.EVAL_BATCH) > 0 ? Number(process.env.EVAL_BATCH) : 10; // full answers per AI call
 const SHORT_BATCH_SIZE = 40; // short answers per AI call (fits easily in one reply)
 export const DETAIL_LIMIT = 1000; // customers after this answer in short mode
 
@@ -148,12 +150,12 @@ export async function evaluatePersonas(
     onProgress(done, personas.length);
   };
 
-  // Batch 1 alone so the cache is warm, then the rest through the self-adjusting pool.
-  if (batches.length) await runBatch(batches[0], 0);
+  // Every batch starts AT ONCE (the old "batch 1 alone first" added a full call of waiting).
+  // The pool still slows down by itself if Anthropic says "too many requests".
   const { start, max } = poolSize();
   await runPool(
-    batches.slice(1).map((b, i) => () => runBatch(b, i + 1)),
-    { start, max, onLimit: ({ parallel, waitMs }) => console.warn(`[evaluate] rate limited: ${parallel} at once, waiting ${waitMs}ms`) },
+    batches.map((b, i) => () => runBatch(b, i)),
+    { start: Math.min(batches.length, max, Math.max(start, 10)), max, onLimit: ({ parallel, waitMs }) => console.warn(`[evaluate] rate limited: ${parallel} at once, waiting ${waitMs}ms`) },
   );
 
   return { verdicts, costs };
