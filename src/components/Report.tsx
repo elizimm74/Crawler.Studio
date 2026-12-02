@@ -137,6 +137,7 @@ export default function Report({ run, demo = false }: { run: Run & { filesPrefix
           ...(run.journey && run.journey.steps.length > 0 ? [{ text: `Product test: ${run.journey.status === "completed" ? "worked" : run.journey.status}` }] : []),
         ]}
         yes={stats.buy}
+        fixedCount={Math.min(stats.total, stats.buy + (fixes[0]?.couldFlip ?? 0))}
         crowdTotal={stats.total}
         crowdCaption={`one dot = one simulated customer · ${stats.buy} said yes, ${stats.maybe} maybe`}
         actions={
