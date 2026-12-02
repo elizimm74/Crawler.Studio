@@ -15,6 +15,7 @@ import FilmReel from "@/components/landing/FilmReel";
 import ReportLab from "@/components/landing/home/ReportLab";
 import Faq from "@/components/landing/Faq";
 import AsciiMark from "@/components/ascii/AsciiMark";
+import AsciiRule from "@/components/ascii/AsciiRule";
 import StickyRun from "@/components/landing/StickyRun";
 import { homeDemo } from "@/lib/homeDemo";
 import { PACKS, PLANS, STARTER_CUSTOMERS } from "@/lib/plans";
@@ -44,6 +45,7 @@ export default async function Home() {
       {/* ================= 2. THE FILM (v41): frames you scroll through, our own photos + words ================= */}
       <FilmReel finding={top ? { count: top.count, total: s.total, category: top.category, quote: top.example } : null} />
 
+      <AsciiRule label="// 01 · the report" />
       {/* ================= 3. SAMPLE REPORT ================= */}
       <section id="report" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="report-title">
         <div className="mx-auto max-w-2xl text-center">
@@ -62,6 +64,7 @@ export default async function Home() {
         </p>
       </section>
 
+      {real.length > 0 && <AsciiRule label="// 02 · founders" />}
       {/* ================= 4. REAL FOUNDERS (facts they gave us only) ================= */}
       {real.length > 0 && (
         <section className="home-wide pb-16 sm:pb-24" aria-labelledby="proof-title">
@@ -93,6 +96,7 @@ export default async function Home() {
         </section>
       )}
 
+      <AsciiRule label="// 03 · pricing" />
       {/* ================= 5. PRICING ================= */}
       <section id="pricing" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="price-title">
         <div className="mx-auto max-w-2xl text-center">
@@ -140,11 +144,13 @@ export default async function Home() {
         </div>
       </section>
 
+      <AsciiRule label="// 04 · questions" />
       {/* ================= 6. FAIR QUESTIONS ================= */}
       <section id="faq" className="home-wide scroll-mt-24 pb-16 sm:pb-24">
         <Faq visible={4} />
       </section>
 
+      <AsciiRule />
       {/* ================= 7. THE SAME ACTION AS THE HERO (Rork style: a title and one pill) ================= */}
       <section className="home-wide sec40 text-center" aria-labelledby="final-title">
         {/* the end card: the claw logo "printed" in text characters (founder's video, 04 · The mark) */}

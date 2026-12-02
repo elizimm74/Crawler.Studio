@@ -8,13 +8,13 @@
 // Nothing is hidden until you scroll: every frame is ordinary content, so a fast flick never
 // lands on an empty screen.
 import ScrollGrow from "@/components/landing/ScrollGrow";
+import AsciiImage from "@/components/ascii/AsciiImage";
 
 type Finding = { count: number; total: number; category: string; quote?: string };
 
-const Photo = ({ src, pos = "50% 50%" }: { src: string; pos?: string }) => (
-  // eslint-disable-next-line @next/next/no-img-element
-  <img src={src} alt="" aria-hidden loading="lazy" decoding="async" style={{ objectPosition: pos }} />
-);
+// 2026-12-02 ("ASCII design everywhere"): the photos are drawn in text characters (AsciiImage),
+// with the plain photo underneath as the fallback.
+const Photo = ({ src, pos = "50% 50%" }: { src: string; pos?: string }) => <AsciiImage src={src} pos={pos} />;
 
 export default function FilmReel({ finding }: { finding: Finding | null }) {
   return (

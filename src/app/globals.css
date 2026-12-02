@@ -4711,3 +4711,47 @@ html body .ps2-card.ps2-hot:not(#v39):not(#v42) .btn-primary { background: #fff;
   .ascii-stage .ascii-br { bottom: 52px; left: 16px; right: auto; flex-wrap: wrap; }
   .ascii-stage .ascii-br span { font-size: 10px; }
 }
+
+
+/* ---------- v48 ASCII EVERYWHERE (2026-12-02, founder: "ASCII design everywhere!") ----------
+   1. Photos in the home film are drawn in text characters (src/components/ascii/AsciiImage.tsx).
+   2. ASCII dividers between home sections (AsciiRule.tsx) type themselves across.
+   3. Small UI text (labels, tags, nav, buttons, tabs, chips) is monospace, like a terminal.
+   4. A faint character texture (--ascii-faint) sits on every card, panel, sheet and the dashboard.
+   Headlines and body text stay in Geist so reading is still easy. */
+:root { --ascii-faint: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22432%22%20height%3D%22232%22%3E%3Cg%20font-family%3D%22ui-monospace%2CMenlo%2Cmonospace%22%20font-size%3D%2211%22%20fill%3D%22%23fff%22%20fill-opacity%3D%220.045%22%20xml%3Aspace%3D%22preserve%22%3E%3Ctext%20x%3D%220%22%20y%3D%2211.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E-.%20%3A%20%20-%20%20-%20%20--%20%3D%20%20%20%20%20%20%3A%20---%20%20%20%3A%20-.--%20-%3A-%3D%20..%20%20%3D%20%20-.%3A.%20.-.%20.%3D%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%2225.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20-%20%20%20%20%20....-.-%20%3D-%20%20.-%20%20...%20%20.--%20.%20%20%20%20.%20%20..%20.%20-.-%20%20%20%20-%3D%20%20%20.-%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%2240.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E...%3A.%20.%20.%20%20%20%20%20%20.%20%20%20--.%20%20--%3D%20-%20-.%20%20--..-%20--.-.%20%20%20.%20%20%20%20-%3D%20%20%20%20%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%2254.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20%20%20%3D%20%20..%20%20%20%20.%20-%20%20%20-%20%20%20--..%20-%20%3A%20-.%20%20.%20%20-%20.%20%20%3A%20%20.%20%20%20%20.%20..%20%20%20.-%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%2269.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E.%20%20-..%20%20%20%20--%20%20.-%20%20.%3D%20%3A....%20-.%20%20%20%20%20%20.%20%20%3D%3D.%3A.%20..%20.-%20%20--..%20.%20%3D.%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%2283.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20%20%20.%20%20%20%20%20-..%20%20.%20..%20%20%20%20%20%20.-.-.%20%20.%20%20%20%20.%20%20%20.%3A%20%20%20%3A-.-.%3D.%3A..%20%20%20%20.%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%2298.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20.%20%20%20%20--.%20%20...%20%20%20.%20.%20%20-%20%20%20%20.%20.%20%20%20.%20%20%20.-.%20%20%3A%20%3A.-%20%3D.%20%20.%20%20.%3A..%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22112.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E...%20.%20%20%20--%3A.%20%20-%20%20%3A.%20%20-%20%20%20.%3A%20%3D%20.%20-.--%3D%3D%20..-%20-%20%20%20%20%20-..%3D.-.%20%20%20%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22127.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%3A-%20.%20%20%3A%20%20%20-%20%20%20%20%20%3D.%20%20%20%3A%20%20.%20-%20.%20%20.--%3A%3A.-%20%20-%20%20-.--%20%20-%20--..%20--%20%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22141.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20%20%20.-.--%3D%20-%20%20%20%20-%3A-%20%20%20%20%20.-%20%20%20.%3D.%3D-%3D%3D.%20%20%20%20%20%20%20.-..%20%20.-%20%20%20%20%20%20%20%3A%3D%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22156.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E.%20-..%20%20..-%20..%20%3A-%3A%20.%20...%20.%3D-%20%20%20.%3D.-%20%20-.-%20%20%20.%20-.%20%20-%20%20%20%3D.%20.-%20%20%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22170.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20%20%20-%20%20-%20%20.%20-.%3A%20%20%20-%20...-%20%20--.%20-.%20-.%20-%20%20%20%20.%20%3D%3D-.%20%20%20.-%20-%20%20%20%20%20%20%3D%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22185.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E-.%3D.%20%3D..%20%20..%20%20-%20%20.-.-%3D..%20.%20-%20%3D%3A%3D-%20..%20.-%3A-....%3D%20-%20-.-%20--.-.%20%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22199.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20%20%20..%20%20.%20%20.%20%20-%20%20%20%20%20..%20%20.%20-%20%20-%20%20-%20-%20%20.%3A..-%3D%20%20%20-..%20-..%20%20%20%20%3D%20%20%3A%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22214.0%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20.%20%20%20.%20.%20%20.%3A%20%20..-%20-%3A-.%20%20%20%20..%20%20%20-%20.%20%20.%20.%20%20%20.%20%20%3A%20-%3A.%20%20.%3A%3A%20%3A-%3A%20%3C%2Ftext%3E%3Ctext%20x%3D%220%22%20y%3D%22228.5%22%20textLength%3D%22432%22%20lengthAdjust%3D%22spacing%22%3E%20.%20%20%20-%20.%20-%20%3A%20%20%20%20%20--.%20%20%20%20-%20%20-%20%20%20-%3D%20-.-%20-%20.-%20-.-%20%20%20.--.%20..-%20-%20%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E"); }
+
+/* 1. ASCII photos */
+html body .film-photo > .ascii-img:not(#v48) { position: absolute; inset: 0; z-index: 0; }
+.ascii-img { position: absolute; inset: 0; overflow: hidden; background: #000; }
+.ascii-img > img, .ascii-img > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ascii-img > img { object-fit: cover; filter: grayscale(1) contrast(1.15) brightness(0.6); transition: opacity 0.6s ease; }
+.ascii-img[data-ascii="on"] > img { opacity: 0; }
+
+/* 2. ASCII dividers */
+.ascii-rule { display: flex; align-items: center; gap: 14px; overflow: hidden; white-space: nowrap; padding: 8px 0 40px;
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace; font-size: 12px; letter-spacing: 0.08em; color: #5c5c5c; }
+.ascii-rule-line { flex: 1 1 0; min-width: 0; overflow: hidden; clip-path: inset(0 100% 0 0); transition: clip-path 1.4s steps(48); }
+.ascii-rule-line:last-child { clip-path: inset(0 0 0 100%); }
+.ascii-rule.is-on .ascii-rule-line { clip-path: inset(0 0 0 0); }
+.ascii-rule-label { flex: none; text-transform: uppercase; color: #a3a3a3; }
+@media (prefers-reduced-motion: reduce) { .ascii-rule-line { clip-path: none !important; transition: none; } }
+html[data-calm] .ascii-rule-line { clip-path: none !important; transition: none; }
+
+/* 3. terminal type for the small stuff */
+html body :is(.t-label, .eyebrow14, .fl-label, .r39-kicker, .chip, .h40-kind, .rnav a, .tier-seg button, .ps2-seg button,
+  .bar40 nav a, .plan-flag, .soon-tag, .cs-status, .pill-buy, .pill-maybe, .pill-no):not(#v48) {
+  font-family: "Geist Mono", ui-monospace, Menlo, monospace !important; letter-spacing: 0.04em;
+}
+html body .btn:not(#v48) { font-family: "Geist Mono", ui-monospace, Menlo, monospace; letter-spacing: 0.01em; }
+
+/* 4. the faint character texture on surfaces */
+html body :is(.card, .paper, .fl-panel, .fl-tile, .plan-card, .pack-card, .ps2-card, .paysheet, .h40-box, .h40-card, .gpanel, .onepager .card):not(#v39):not(#v48) {
+  background-image: var(--ascii-faint) !important; background-size: 432px 232px !important; background-repeat: repeat !important;
+}
+html body .dash-app:not(#v48) { background-image: var(--ascii-faint); background-size: 432px 232px; }
+@media print { html body * { background-image: none !important; } }
+html body .ps2-card.ps2-hot:not(#v39):not(#v42):not(#v48) {
+  background-image: var(--ascii-faint), linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03) 70%) !important;
+  background-size: 432px 232px, auto !important;
+}
