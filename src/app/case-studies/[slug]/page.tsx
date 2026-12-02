@@ -113,7 +113,8 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
           </ul>
         </section>
 
-        {/* the Crawler test */}
+        {/* the Crawler test: only when there are real results (no placeholders) */}
+        {c.crawler && (
         <section className="cs-test" aria-labelledby="cs-test-title">
           <p className="eyebrow14">The Crawler test</p>
           {c.crawler ? (
@@ -140,19 +141,9 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
               )}
               {c.crawler.quote && <blockquote className="mt-6 border-l-2 border-line-strong pl-4 text-lg">&ldquo;{c.crawler.quote}&rdquo; <span className="block text-sm text-faint">{c.founder}</span></blockquote>}
             </>
-          ) : (
-            <>
-              <h2 id="cs-test-title" className="mt-3 text-2xl font-semibold tracking-tight">
-                Results are being written up.
-              </h2>
-              <p className="mt-3 text-muted">
-                {c.plan.some((st) => st.status === "done")
-                  ? `${first} tested ${c.product} with Crawler. We're writing up what the simulated customers said, what changed and what happened next. Nothing here will be made up.`
-                  : `${first}'s Crawler test is up next. Once it runs and ${first} has checked the findings, they go here. Nothing here will be made up.`}
-              </p>
-            </>
-          )}
+          ) : null}
         </section>
+        )}
 
         <section className="cs-cta">
           <h2 className="text-2xl font-semibold tracking-tight">Test your product like {first}.</h2>

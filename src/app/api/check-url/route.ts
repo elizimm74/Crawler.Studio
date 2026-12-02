@@ -1,14 +1,17 @@
 // POST /api/check-url { url } -> { ok, url, host, title?, category?, problem? }
-// Used by the home page and onboarding BEFORE sign-up: is this a real, public website we can open?
+// Used by onboarding (signed-in only since 2026-12-02): is this a real, public website we can open?
 // It never runs AI and never stores anything. Safety:
 //   - private / internal addresses are refused (netguard, with a DNS lookup), and every redirect hop
 //     is checked again, so this can't be used to reach the server's own network
 //   - at most 3 redirects, 6 seconds, and only the first 200 KB of the page is read
-//   - a small per-visitor rate limit (in memory, per server instance)
+//   - SIGNED-IN ONLY (middleware + requireUser below), so strangers can't use it to fetch pages
+//   - rate limits: 20 checks a minute per account AND per network address (in memory, per server)
 import { NextResponse } from "next/server";
 import { normalizeUrl } from "@/lib/normalizeUrl";
 import { guardOn, publicUrlProblem } from "@/lib/netguard";
 import { guessCategory } from "@/lib/category";
+import { requireUser } from "@/lib/supabase/api";
+import { AUTH_ENABLED } from "@/lib/supabase/config";
 
 export const runtime = "nodejs";
 
@@ -25,8 +28,15 @@ function limited(ip: string) {
 const fail = (problem: string, status = 200) => NextResponse.json({ ok: false, problem }, { status });
 
 export async function POST(req: Request) {
+  // accounts on (the live site): must be signed in. Accounts off = local development only.
+  let who = "";
+  if (AUTH_ENABLED) {
+    const auth = await requireUser();
+    if (auth.error) return auth.error;
+    who = auth.user.id;
+  }
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  if (limited(ip)) return fail("Too many checks. Wait a minute and try again.", 429);
+  if (limited(`ip:${ip}`) || (who && limited(`user:${who}`))) return fail("Too many checks. Wait a minute and try again.", 429);
 
   const body = (await req.json().catch(() => ({}))) as { url?: unknown };
   let url = normalizeUrl(typeof body.url === "string" ? body.url : "");

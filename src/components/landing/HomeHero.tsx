@@ -49,10 +49,11 @@ export default function HomeHero({ starter }: { starter: number }) {
         <AsciiMark size={150} grid={false} />
       </div>
       <h1 id="hero-title" className="h40-title h41-title mono-glow">
-        Will your startup actually make money?<span className="cursor" aria-hidden />
+        {/* 2026-12-02: the first line says what Crawler DOES (it used to be a question) */}
+        Find what stops signups before you launch.<span className="cursor" aria-hidden />
       </h1>
       <p className="h40-lead subtitle">
-        Get a sign-up estimate, the top reason people leave, and the first fix. Try it free, or pay once from ${ONE_TEST}.
+        Simulated customers try your site and tell you who would sign up, why the rest leave, and what to fix first. Try it free, or pay once from ${ONE_TEST}.
       </p>
 
       {/* the product's own input, front and centre */}

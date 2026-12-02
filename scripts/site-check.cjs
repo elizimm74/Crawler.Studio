@@ -112,7 +112,7 @@ const record = (r) => {
   };
   await flow("hero (centered, Rork style): headline + the address box -> /onboarding?url= (address kept) + what-else chips + sample report", async () => {
     await p.goto(BASE + "/", { waitUntil: "networkidle" });
-    await p.getByRole("heading", { name: /Will your startup actually make money\?/ }).waitFor();
+    await p.getByRole("heading", { name: /Find what stops signups before you launch/ }).waitFor();
     await p.getByText(/25 simulated customers free · No card needed/).first().waitFor();
     for (const t of ["Mobile app", "Idea", "Video or ad"]) await p.locator(".h40-kinds").getByText(t, { exact: true }).waitFor();
     if (!(await p.locator('.h40-cards a[href="#report"]').count())) throw new Error("no sample report card");

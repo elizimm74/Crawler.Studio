@@ -6,7 +6,8 @@
 //     (in writing) before they're public. Set `published: false` to hide the page instantly.
 //   - Their numbers are THEIR numbers: always labelled "as reported by <name>", never presented as
 //     Crawler's result unless a Crawler test actually caused it.
-//   - `crawler` stays empty until the real test is done; the page then shows "coming soon".
+//   - `crawler` stays empty until the real test is done; until then the page shows NO results section
+//     and the home page doesn't list it (2026-12-02: no "being written up" placeholders).
 export type CaseStudy = {
   slug: string;
   published: boolean;
@@ -47,8 +48,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     stats: [
       { value: "15", label: "years old" },
       { value: "+150", label: "places in the sports rankings" },
-      { value: "17", label: "years old" },
-      { value: "10k+", label: "a month in revenue" },
+      { value: "10k+", label: "a month (as reported by Rubin)" },
     ],
     story: [
       {

@@ -21,16 +21,17 @@ import { PACKS, PLANS, STARTER_CUSTOMERS } from "@/lib/plans";
 import { publishedCaseStudies } from "@/lib/caseStudies";
 
 export const metadata = {
-  title: { absolute: "Crawler: find out if your startup will make money, before you launch" },
+  title: { absolute: "Crawler: find what stops signups before you launch" },
   description:
-    "Will your startup actually make money? Find out before you launch: simulated customers try your site and show who would pay, what stops the rest and what to fix first. 25 simulated customers free, no card.",
+    "Find what stops signups before you launch. Simulated customers try your site and show who would sign up, why the rest leave and what to fix first. 25 simulated customers free, or pay once from $9.",
   alternates: { canonical: "/" },
 };
 
 export default async function Home() {
   const demo = homeDemo();
   const s = demo.sample;
-  const real = publishedCaseStudies();
+  // only founders with REAL Crawler results go in the proof section (no placeholders)
+  const real = publishedCaseStudies().filter((c) => c.crawler);
   const paid = PLANS.filter((pl) => pl.priceUsd > 0);
   const cheapestTest = PACKS[0];
   const top = s.objections[0];
@@ -82,7 +83,7 @@ export default async function Home() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{c.line}</span>
-                    <span className="mt-1 block text-sm text-muted">{c.crawler ? c.crawler.found[0] : "Crawler results are being written up."}</span>
+                    <span className="mt-1 block text-sm text-muted">{c.crawler?.found[0]}</span>
                   </span>
                   <span className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline underline-offset-4">Read the story →</span>
                 </Link>
