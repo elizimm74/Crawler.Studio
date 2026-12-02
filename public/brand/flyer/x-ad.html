@@ -7,7 +7,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:#000;font-family:Geist,sans-serif;color:#f5f5f5;-webkit-font-smoothing:antialiased}
 .ad{position:relative;overflow:hidden;background:#000;display:grid}
-.wide{width:1200px;height:628px;grid-template-columns:1fr 430px;gap:40px;padding:52px 56px;align-items:center}
+.wide{width:1200px;height:628px;grid-template-columns:1fr 470px;gap:40px;padding:52px 56px;align-items:center}
 .square{width:1080px;height:1080px;grid-template-rows:auto 1fr auto;padding:64px;gap:36px}
 .ad::before{content:"";position:absolute;inset:0;pointer-events:none;background:
  radial-gradient(55% 45% at 30% 0%,rgba(255,255,255,.14),transparent 70%),
@@ -18,7 +18,7 @@ body{background:#000;font-family:Geist,sans-serif;color:#f5f5f5;-webkit-font-smo
 .mono{font-family:"Geist Mono",monospace;text-transform:uppercase;letter-spacing:.14em;font-size:12px;color:#9a9a9a}
 h1{font-weight:700;letter-spacing:-.05em;line-height:.98;text-shadow:0 0 18px rgba(255,255,255,.3),0 0 46px rgba(255,255,255,.12)}
 h1 .dim{color:#8f8f8f}
-.wide h1{font-size:62px;margin-top:22px}.square h1{font-size:92px}
+.wide h1{font-size:56px;margin-top:22px}.square h1{font-size:92px}
 .sub{color:#c9c9c9;line-height:1.4}.wide .sub{font-size:20px;margin-top:18px;max-width:580px}.square .sub{font-size:28px;margin-top:22px;max-width:860px}
 .cta{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000;border-radius:999px;font-weight:700;box-shadow:0 0 40px rgba(255,255,255,.2)}
 .wide .cta{margin-top:28px;padding:14px 24px;font-size:19px}.square .cta{padding:20px 32px;font-size:26px}
@@ -37,6 +37,28 @@ h1 .dim{color:#8f8f8f}
 .quote{margin-top:14px;font-size:15px;line-height:1.4;color:#e5e5e5;border-left:2px solid #fff;padding-left:12px}
 .square .card{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:32px}
 .square .dots{gap:6px}
+
+/* ASCII art: the claw logo drawn in text characters, bleeding off the right edge */
+.ascii{position:absolute;z-index:0!important;margin:0;font-family:"Geist Mono",monospace;white-space:pre;color:#fff;pointer-events:none;line-height:1}
+.ascii{font-size:10px}
+.square .ascii{left:0;top:0;opacity:.2}
+.art{position:relative;height:524px;border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.14);background:radial-gradient(60% 50% at 50% 45%,#161616,#060606)}
+.art .ascii{position:absolute;left:0;top:0;opacity:.95}
+.art .chip{position:absolute;left:16px;right:16px;bottom:16px;z-index:2;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(8,8,8,.86);backdrop-filter:blur(8px);padding:14px 16px}
+.art .chip .big{font-size:40px;margin-top:6px}.art .chip .big small{font-size:17px}
+.art .chip .say{font-size:13px;margin-top:2px}
+.art .chip .crowd{font-size:11px;letter-spacing:.24em;margin-top:8px}
+.art .chip .row{font-size:12.5px;margin-top:10px;padding-top:9px}
+.art .tl{position:absolute;right:16px;top:14px;z-index:2;display:flex;gap:10px;align-items:center}
+.ascii b{font-weight:500;color:#fff;text-shadow:0 0 8px rgba(255,255,255,.6)}
+.ascii i{font-style:normal;color:#6a6a6a}
+.ad .card{position:relative;z-index:2;background:linear-gradient(180deg,rgba(23,23,23,.92),rgba(10,10,10,.95));backdrop-filter:blur(6px)}
+.crowd{font-family:"Geist Mono",monospace;font-size:15px;line-height:1.25;letter-spacing:.32em;margin-top:16px;white-space:pre}
+.square .crowd{font-size:17px}
+.crowd .y{color:#fff;text-shadow:0 0 8px rgba(255,255,255,.7)}.crowd .m{color:#8a8a8a}.crowd .n{color:#3d3d3d}
+.term{font-family:"Geist Mono",monospace;font-size:12.5px;color:#bdbdbd;margin-top:14px;white-space:pre}
+.term b{color:#fff;font-weight:500}
+.wide .term{margin-top:0;margin-bottom:18px}
 .foot{display:flex;justify-content:space-between;align-items:center}
 .fine{font-size:12px;color:#7d7d7d}
 .wide .fine{position:absolute;left:56px;bottom:22px}
@@ -50,13 +72,40 @@ const V={
  b:{h:'Launching blind<br><span class="dim">isn’t brave. It’s a guess.</span>',sub:'Run your landing page past simulated customers first. See your #1 blocker and a ranked fix list in minutes.',cta:'Find my #1 blocker'},
  c:{h:'Visitors decide in ~10s.<br><span class="dim">They never say why.</span>',sub:'Crawler does. Simulated customers read your page, say yes, maybe or no, and explain it in their own words.',cta:'See why they leave'},
 }[v];
-let dots='';for(let i=0;i<100;i++)dots+=`<i class="${i<23?'y':i<46?'m':''}"></i>`;
+let dots='';for(let i=0;i<100;i++){const c=i<23?['y','@']:i<46?['m','o']:['n','.'];dots+=`<span class="${c[0]}">${c[1]}</span>`+((i+1)%25===0&&i<99?'\n':'');}
 const card=`<div class="card"><div><div class="top"><span class="mono">Example report</span><span class="pill">Demo data</span></div>
-<div class="big">23<small> / 100</small></div><div class="say">simulated customers said they’d sign up</div><div class="dots">${dots}</div></div>
+<div class="big">23<small> / 100</small></div><div class="say">simulated customers said they’d sign up</div><div class="crowd">${dots}</div><div class="term">@ said yes   o maybe   . left</div></div>
 <div><div class="row"><span>#1 blocker</span><b>Price hidden until signup</b></div><div class="row"><span>Lost most at</span><b>Pricing</b></div><div class="row"><span>Top fix</span><b>Show the price on the hero · +11</b></div>
 <div class="quote">“Looks useful, but I’m not giving my email just to see what it costs.”</div></div></div>`;
+const term=`<div class="term">&gt; crawler run --customers 100   <b>[##########]</b> done</div>`;
 const free='Free · 25 simulated customers · no card';
 document.getElementById("ad").outerHTML = s==="wide"
- ? `<div class="ad wide"><div><div class="brand">${logo}</div><h1>${V.h}</h1><p class="sub">${V.sub}</p><div><span class="cta">${V.cta} →</span><span class="free">${free}</span></div></div>${card.replace('class="card"','class="card"')}<p class="fine">Simulated customers, not real sales. A strong hint before launch, not a guarantee.</p></div>`
- : `<div class="ad square"><div class="foot"><div class="brand">${logo}</div><span class="mono">crawler.studio</span></div><div style="align-self:center"><h1>${V.h}</h1><p class="sub">${V.sub}</p></div><div>${card}<div class="foot" style="margin-top:28px"><span class="cta">${V.cta} →</span><span class="free">${free}</span></div><p class="fine" style="margin-top:16px">Simulated customers, not real sales. A strong hint before launch, not a guarantee.</p></div></div>`;
+ ? `<div class="ad wide"><div>${term}<div class="brand">${logo}</div><h1>${V.h}</h1><p class="sub">${V.sub}</p><div><span class="cta">${V.cta} →</span><span class="free">${free}</span></div></div><div class="art"><div class="tl"><span class="pill">Example · demo data</span></div><div class="chip"><div class="top"><span class="mono">23 of 100 said they’d sign up</span></div><div class="crowd">${dots.split('\n').slice(0,2).join('\n')}</div><div class="row"><span>#1 blocker</span><b>Price hidden until signup</b></div><div class="row"><span>Top fix</span><b>Show the price on the hero · +11</b></div></div></div><p class="fine">Simulated customers, not real sales. A strong hint before launch, not a guarantee.</p></div>`
+ : `<div class="ad square">${term}<div class="foot"><div class="brand">${logo}</div><span class="mono">crawler.studio</span></div><div style="align-self:center"><h1>${V.h}</h1><p class="sub">${V.sub}</p></div><div>${card}<div class="foot" style="margin-top:28px"><span class="cta">${V.cta} →</span><span class="free">${free}</span></div><p class="fine" style="margin-top:16px">Simulated customers, not real sales. A strong hint before launch, not a guarantee.</p></div></div>`;
+
+// ASCII art: draw the claw logo on a hidden canvas at real cell proportions, then turn every
+// character cell into a glyph by brightness (with a little seeded noise so it looks dithered).
+function asciiClaw(cols,rows,cw,chh,scale,ox,oy,halo){
+  const W=cols*cw,H=rows*chh,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
+  x.fillStyle="#000";x.fillRect(0,0,W,H);
+  x.translate(ox*W,oy*H);x.scale(scale*H/264,scale*H/264);x.translate(-92,-115);
+  x.translate(92,115);x.rotate(16*Math.PI/180);x.translate(-92,-115);
+  const g=x.createLinearGradient(0,0,160,224);g.addColorStop(0,"#fff");g.addColorStop(1,"#8a8a8a");x.fillStyle=g;
+  ["M28 6 C 50 60, 58 140, 40 214 C 86 142, 80 58, 28 6 Z","M80 0 C 102 60, 110 146, 92 224 C 136 148, 130 56, 80 0 Z","M132 14 C 150 66, 156 140, 140 206 C 180 140, 176 64, 132 14 Z"].forEach(d=>x.fill(new Path2D(d)));
+  const px=x.getImageData(0,0,W,H).data,ramp=" .,:;-=+*%#@";let seed=11;const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+  let out="";
+  for(let r=0;r<rows;r++){for(let q=0;q<cols;q++){
+    let v=0,n=0;for(let yy=r*chh;yy<(r+1)*chh;yy+=2)for(let xx=q*cw;xx<(q+1)*cw;xx+=2){v+=px[(yy*W+xx)*4];n++;}v=v/n/255;
+    const glow=Math.max(0,1-Math.hypot((q/cols-ox)*1.2,(r/rows-oy))*1.7)*halo;
+    if(v<0.04){const z=rnd();out+=z<glow*0.3?'<i>'+(z<glow*0.1?':':'.')+'</i>':' ';continue;}
+    v=Math.min(1,v*0.92+rnd()*0.16);const ch=ramp[Math.min(ramp.length-1,Math.floor(v*ramp.length))];
+    out+=v>0.78?'<b>'+ch+'</b>':ch;
+  }out+="\n";}
+  const pre=document.createElement("pre");pre.className="ascii";pre.innerHTML=out;return pre;
+}
+(function(){
+  const ad=document.querySelector(".ad");
+  if(ad.classList.contains("wide")) document.querySelector(".art").prepend(asciiClaw(78,56,6,10,0.8,0.52,0.43,1));
+  else ad.prepend(asciiClaw(180,108,6,10,1.25,0.72,0.42,0.8));
+})();
 </script></body></html>
