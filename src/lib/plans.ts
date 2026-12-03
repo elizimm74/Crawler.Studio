@@ -164,9 +164,10 @@ export const PERIOD = "month";
 // purpose (1,000 customers once = $49 = a whole month of Growth; Starter gives 1,000 every month for
 // $19), so anyone who tests more than once is better off on a plan.
 // Edit here AND in pack_price_cents() (newest: migration 0025).
-export type PackId = "test100" | "test250" | "test500" | "test1000";
+export type PackId = "trial1" | "test100" | "test250" | "test500" | "test1000";
 export type Pack = { id: PackId; crawlers: number; priceUsd: number };
 export const PACKS: Pack[] = [
+  { id: "trial1", crawlers: 25, priceUsd: 1 }, // the $1 trial: once per account (2026-12-03)
   { id: "test100", crawlers: 100, priceUsd: 9 },
   { id: "test250", crawlers: 250, priceUsd: 19 },
   { id: "test500", crawlers: 500, priceUsd: 29 },

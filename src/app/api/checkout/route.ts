@@ -30,6 +30,13 @@ export async function POST(req: Request) {
 
     // Pay per analysis: always allowed, even with a subscription (it tops up Crawlers).
     if (pack) {
+      // the $1 trial is once per account (migration 0036 refuses a second credit too)
+      if (pack.id === "trial1") {
+        const { data: bought } = await supabase.from("purchases").select("id").eq("user_id", user.id).eq("plan_id", "trial1").limit(1);
+        if (bought && bought.length > 0) {
+          return NextResponse.json({ error: "You've already used the $1 trial. Pick a pay-per-analysis option instead." }, { status: 409 });
+        }
+      }
       const url = await createPackCheckout(pack, { id: user.id, email: user.email, customer }, SITE_URL, back);
       return NextResponse.json({ url });
     }
