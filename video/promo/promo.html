@@ -408,8 +408,18 @@ window.EVENTS = [
   { t: 30.2, kind: "sparkle" },
 ];
 
+
+// ---- beat lock: every cut lands on a beat of the song (112.06 BPM). Each knot is [video time, story time];
+// between knots the story plays slightly faster or slower, so the music and the cuts line up. ----
+const WARP = [[0, 0], [1.0773, 1.25], [4.2898, 4], [5.3607, 5.25], [6.967, 6.75], [8.5733, 8.35], [10.1795, 10], [10.9827, 11], [11.2504, 11.25], [12.8567, 12.78], [13.1244, 13], [14.9984, 15], [16.6047, 16.75], [17.6755, 17.75], [18.7464, 18.95], [20.3527, 20.5], [22.2267, 22.25], [24.6361, 24.75], [26.2424, 26.5], [29.9903, 30], [34, 34]];
+function warp(T, a = 0, b = 1) {
+  for (let i = 1; i < WARP.length; i++) if (T <= WARP[i][a]) { const [p, q] = [WARP[i - 1], WARP[i]]; return p[b] + (q[b] - p[b]) * (T - p[a]) / (q[a] - p[a]); }
+  return T;
+}
+window.EVENTS = window.EVENTS.map((e) => ({ ...e, t: warp(e.t, 1, 0) }));
 function init() { seek(0); window.ready = true; }
-window.seek = seek;
+const storySeek = seek;
+window.seek = (T) => storySeek(warp(T));
 Promise.all([document.fonts.load("600 40px Geist"), document.fonts.load("500 40px Geist"), document.fonts.load("10px GMono")]).then(() => document.fonts.ready).then(init);
 </script>
 </body>

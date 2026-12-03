@@ -13,6 +13,7 @@ def env(x, ms=5):
 def peak(x): return int(np.argmax(env(x)))
 
 NAME = os.environ.get("NAME", "film")  # which film: "film" or e.g. "promo"
+SFX = os.environ.get("SFX", "1") != "0"  # SFX=0 -> music only
 info = json.load(open(os.path.join(O, "events.json" if NAME == "film" else NAME + "-events.json"))); dur = info["duration"]
 n = int(dur * SR) + SR
 mix = np.zeros((n, 2), np.float32)
@@ -20,6 +21,7 @@ mix = np.zeros((n, 2), np.float32)
 # music: starts 12 beats before its drop
 song = load("song"); s0 = int(info["songOffset"] * SR); part = song[s0:s0 + n]
 mix[:len(part)] += part * 0.55
+fade = int(0.08 * SR); mix[:fade] *= np.linspace(0, 1, fade)[:, None]  # no click where the song is cut in
 
 # single keystrokes cut out of the typing recording (each onset + 90 ms, with a short fade-out)
 typing = load("typing"); e = env(typing, 3); th = e.max() * 0.25
@@ -46,7 +48,7 @@ def place(clip, t, g):
     mix[i:i + len(seg)] += seg * g
 
 rng = np.random.default_rng(3)
-for ev in info["events"]:
+for ev in (info["events"] if SFX else []):
     if ev["kind"] == "key":
         place(keys[ev["v"] % len(keys)], ev["t"], 0.32 * 10 ** (rng.uniform(-3, 1) / 20))
     else:
