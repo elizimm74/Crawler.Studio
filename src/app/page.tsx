@@ -45,6 +45,29 @@ export default async function Home() {
       {/* ================= 2. THE FILM (v41): frames you scroll through, our own photos + words ================= */}
       <FilmReel finding={top ? { count: top.count, total: s.total, category: top.category, quote: top.example } : null} />
 
+      {/* the film's black-and-white beat, in the real site: guessing vs. a ranked list (2026-12-03) */}
+      <section className="home-wide sec40" aria-labelledby="guess-title">
+        <div className="grid items-center gap-10 md:grid-cols-2">
+          <div>
+            <p className="t-label">you were guessing</p>
+            <h2 id="guess-title" className="h2-40 mt-3 text-left">
+              Most launches fail. Few find out why.
+            </h2>
+            <p className="mt-4 max-w-md text-lg text-muted">
+              Crawler sends simulated customers through your page and shows the exact reason each one stopped, so you fix the blocker before a real visitor hits it.
+            </p>
+          </div>
+          <div className="card p-6">
+            <p className="t-label">sample result · made-up startup</p>
+            <p className="mt-3 text-4xl font-semibold tabular-nums">
+              {s.buy} <span className="text-lg font-normal text-muted">of {s.total} would sign up</span>
+            </p>
+            {top && <p className="mt-4 text-base">Biggest blocker: <span className="font-semibold">{top.category}</span> · {top.count} people</p>}
+            <p className="mt-6 text-sm font-semibold">✓ {s.fixes.length} fixes ranked by impact</p>
+          </div>
+        </div>
+      </section>
+
       <AsciiRule label="// 01 · the report" />
       {/* ================= 3. SAMPLE REPORT ================= */}
       <section id="report" className="home-wide scroll-mt-24 pb-16 sm:pb-24" aria-labelledby="report-title">
