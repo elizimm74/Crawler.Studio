@@ -21,9 +21,9 @@
   .L { position: absolute; inset: 0; display: none; overflow: hidden; }
   .bg { position: absolute; inset: -4%; background-size: cover; background-position: center; filter: grayscale(1) contrast(1.15) brightness(0.55); }
   .vig::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 35%, rgba(0,0,0,0.75) 100%); }
-  .sub { position: absolute; top: 527px; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,0,0,0.6); }
-  .typed { position: absolute; left: 0; right: 0; top: 520px; text-align: center; font-size: 30px; font-weight: 500; letter-spacing: -0.02em; text-shadow: 0 1px 10px rgba(0,0,0,0.7); }
-  .cur { display: inline-block; width: 14px; height: 30px; margin-left: 6px; vertical-align: -5px; background: #f2f2f0; }
+  .sub { position: absolute; top: 500px; translate: -50% 0; font-size: 56px; font-weight: 600; letter-spacing: -0.035em; white-space: nowrap; text-shadow: 0 2px 18px rgba(0,0,0,0.75), 0 0 30px rgba(255,255,255,0.16); }
+  .typed { position: absolute; left: 0; right: 0; top: 495px; text-align: center; font-size: 62px; font-weight: 600; letter-spacing: -0.02em; text-shadow: 0 1px 10px rgba(0,0,0,0.7); }
+  .cur { display: inline-block; width: 26px; height: 58px; margin-left: 10px; vertical-align: -9px; background: #f2f2f0; }
   #flash { position: absolute; inset: 0; z-index: 50; pointer-events: none; display: none; }
   #tiles { position: absolute; inset: 0; z-index: 40; display: none; }
   #tiles div { position: absolute; width: 640px; height: 360px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.25); }
@@ -31,21 +31,21 @@
   /* S1 counter */
   #num { position: absolute; left: 0; right: 0; top: 140px; text-align: center; font-size: 640px; font-weight: 600; letter-spacing: -0.06em; line-height: 800px;
          background: url(../../public/nature/ridge.webp) center/cover; -webkit-background-clip: text; background-clip: text; color: transparent; filter: grayscale(1) contrast(1.25) brightness(1.5); }
-  .side { position: absolute; top: 505px; font-size: 54px; font-weight: 500; color: #d9d9d6; letter-spacing: -0.02em; }
+  .side { position: absolute; top: 490px; font-size: 84px; font-weight: 500; color: #d9d9d6; letter-spacing: -0.02em; }
   /* S6 */
-  #hope { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 150px; font-weight: 600; letter-spacing: -0.05em; text-shadow: 0 0 40px rgba(255,255,255,0.35); }
-  #hopeSub { position: absolute; left: 0; right: 0; top: 345px; text-align: center; font-size: 24px; color: #cfcfcc; }
-  #until { position: absolute; left: 0; right: 0; top: 505px; text-align: center; font-size: 56px; font-weight: 500; letter-spacing: -0.02em; }
+  #hope { position: absolute; left: 0; right: 0; top: 130px; text-align: center; font-size: 190px; font-weight: 600; letter-spacing: -0.05em; text-shadow: 0 0 40px rgba(255,255,255,0.35); }
+  #hopeSub { position: absolute; left: 0; right: 0; top: 350px; text-align: center; font-size: 48px; font-weight: 500; color: #dededb; }
+  #until { position: absolute; left: 0; right: 0; top: 460px; text-align: center; font-size: 120px; font-weight: 600; letter-spacing: -0.045em; text-shadow: 0 0 40px rgba(255,255,255,0.3); }
   /* S8 logo */
   #pix { position: absolute; inset: 0; }
   #pix i { position: absolute; width: 11px; height: 11px; background: #f2f2f0; border-radius: 2px; }
   #logoWord { position: absolute; top: 470px; font-size: 140px; font-weight: 600; letter-spacing: -0.055em; white-space: nowrap; line-height: 140px; }
   .glowB { position: absolute; left: -10%; right: -10%; bottom: -380px; height: 600px; background: radial-gradient(ellipse at center, rgba(255,255,255,0.22), rgba(255,255,255,0) 65%); }
   /* S9 sentence */
-  #sent { position: absolute; left: 0; right: 0; top: 490px; display: flex; justify-content: center; align-items: center; gap: 20px; font-size: 44px; font-weight: 500; letter-spacing: -0.025em; }
-  #sent span { display: inline-block; overflow: hidden; height: 100px; line-height: 100px; }
+  #sent { position: absolute; left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 74px; font-weight: 500; letter-spacing: -0.025em; }
+  #sent span { display: inline-block; overflow: hidden; height: 140px; line-height: 140px; }
   #sent span > b { display: inline-block; font-weight: 500; }
-  #sent .img { width: 180px; height: 100px; border-radius: 14px; background: url(assets/home.jpg) left top/cover; box-shadow: 0 0 0 1px rgba(255,255,255,0.2); }
+  #sent .img { width: 250px; height: 140px; border-radius: 20px; background: url(assets/home.jpg) left top/cover; box-shadow: 0 0 0 1px rgba(255,255,255,0.2); }
   /* product shots */
   .shot { position: absolute; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 120px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.12); background-size: cover; background-position: center top; }
   /* customer cards */
@@ -54,10 +54,10 @@
   .cc p { margin: 14px 0 0; font-size: 19px; line-height: 1.35; }
   .cc small { position: absolute; left: 28px; bottom: 24px; font-size: 15px; font-weight: 600; padding: 6px 14px; border-radius: 16px; }
   /* toasts */
-  .toast { position: absolute; width: 520px; height: 84px; border-radius: 18px; background: rgba(18,18,20,0.86); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1); display: flex; align-items: center; gap: 16px; padding: 0 20px; box-sizing: border-box; transform-origin: 0 50%; }
+  .toast { position: absolute; width: 640px; height: 108px; border-radius: 24px; background: rgba(18,18,20,0.86); box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.1); display: flex; align-items: center; gap: 16px; padding: 0 20px; box-sizing: border-box; transform-origin: 0 50%; }
   .toast .ic { width: 44px; height: 44px; border-radius: 12px; background: #f2f2f0; display: grid; place-items: center; flex: none; }
-  .toast b { display: block; font-size: 17px; font-weight: 600; }
-  .toast span { font-size: 16px; color: #bdbdba; }
+  .toast b { display: block; font-size: 24px; font-weight: 600; }
+  .toast span { font-size: 22px; color: #c4c4c1; }
   #wall { position: absolute; left: -200px; top: -40px; display: grid; grid-template-columns: repeat(12, 220px); gap: 10px; }
   #wall div { height: 280px; border-radius: 10px; background-size: cover; background-position: center top; filter: grayscale(1) brightness(0.55) contrast(1.1); }
   /* carousel */
@@ -76,13 +76,13 @@
   .ck i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c8c8c5; box-sizing: border-box; display: grid; place-items: center; font-style: normal; font-size: 13px; font-weight: 700; color: #fff; }
   .ck.on i { background: #0b0b0c; border-color: #0b0b0c; }
   #graph { position: absolute; left: 0; top: 0; }
-  #glab { position: absolute; font-size: 22px; font-weight: 600; text-align: right; }
-  #glab small { display: block; font-size: 14px; font-weight: 500; color: #8c8c8a; }
+  #glab { position: absolute; font-size: 40px; font-weight: 600; letter-spacing: -0.03em; text-align: right; }
+  #glab small { display: block; font-size: 20px; font-weight: 500; color: #8c8c8a; }
   #note { position: absolute; right: 36px; bottom: 30px; z-index: 30; font-family: GMono; font-size: 14px; letter-spacing: 0.06em; color: rgba(242,242,240,0.55); text-transform: uppercase; display: none; }
   /* end */
-  #endLogo { position: absolute; left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 96px; font-weight: 600; letter-spacing: -0.05em; }
+  #endLogo { position: absolute; left: 0; right: 0; top: 470px; display: flex; justify-content: center; align-items: center; gap: 22px; font-size: 132px; font-weight: 600; letter-spacing: -0.05em; }
   #endLogo span { color: #8c8c8a; }
-  #endTag { position: absolute; left: 0; right: 0; top: 590px; text-align: center; font-size: 26px; color: #d9d9d6; }
+  #endTag { position: absolute; left: 0; right: 0; top: 625px; text-align: center; font-size: 46px; font-weight: 500; letter-spacing: -0.02em; color: #d9d9d6; }
   #endTag b { font-weight: 500; color: #fff; text-shadow: 0 0 18px rgba(255,255,255,0.5); }
   #ascii { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 </style>
@@ -168,15 +168,34 @@ function spacedWords(el, lines, t) {
   let html = "";
   for (let li = 0; li < lines.length; li++) {
     const L = lines[li], next = lines[li + 1];
-    if (t < L.t || (next && t >= next.t)) continue;
-    L.words.forEach((w, i) => { if (t >= L.t + i * 0.24) html += `<div class="sub" style="left:${150 + i * (1620 / L.words.length)}px">${w}</div>`; });
+    const out = next ? clamp((t - next.t) / 0.25) : 0;          // the previous line drifts up and fades as the next arrives
+    if (t < L.t || out >= 1) continue;
+    const slot = 1640 / L.words.length;
+    L.words.forEach((w, i) => {
+      const k = t - (L.t + i * 0.2);
+      if (k < 0) return;
+      const p = 1 - Math.pow(1 - clamp(k / 0.32), 3);           // ease out over 0.32s
+      const y = (1 - p) * 34 - out * 30, o = p * (1 - out), b = (1 - p) * 10 + out * 6;
+      html += `<div class="sub" style="left:${(140 + slot * (i + 0.5)).toFixed(1)}px;opacity:${o.toFixed(3)};transform:translateY(${y.toFixed(1)}px);filter:blur(${b.toFixed(2)}px)">${w}</div>`;
+    });
   }
   el.innerHTML = html;
+}
+// ---- letters fly in from scattered spots and settle into the word (the reference's "smooth motion") ----
+function assemble(el, text, t0, t, seed = 1, glowFrom = 1e9) {
+  if (el.dataset.txt !== text) { el.dataset.txt = text; el.innerHTML = text.split("").map((c, i) => `<span style="display:inline-block;white-space:pre${i >= glowFrom ? ";color:#fff;text-shadow:0 0 18px rgba(255,255,255,0.5)" : ""}">${c}</span>`).join(""); }
+  [...el.children].forEach((sp, i) => {
+    const k = easeOut(prog(t, t0 + i * 0.028, t0 + i * 0.028 + 0.75));
+    const dx = (hash(i, seed) - 0.5) * 900 * (1 - k), dy = (hash(i, seed + 1) - 0.5) * 520 * (1 - k), r = (hash(i, seed + 2) - 0.5) * 120 * (1 - k);
+    sp.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${r.toFixed(1)}deg) scale(${lerp(0.6, 1, k).toFixed(3)})`;
+    sp.style.opacity = t < t0 + i * 0.028 ? 0 : Math.min(1, k * 1.7).toFixed(3);
+    sp.style.filter = `blur(${((1 - k) * 12).toFixed(2)}px)`;
+  });
 }
 // ---- typed captions ----
 const TYPED = { ty3: [4.15, "Building the website."], ty4: [5.4, "Paying for ads."], ty5: [6.9, "Asking friends if it's good."] };
 function typed(el, t0, text, t) { const n = Math.floor(clamp((t - t0) * 17, 0, text.length)); el.innerHTML = text.slice(0, n) + (Math.floor(t * 3) % 2 === 0 || n < text.length ? '<span class="cur"></span>' : ""); }
-const MONEY = Array.from({ length: 14 }, (_, i) => ({ x: 160 + hash(i, 1) * 1600, y: 160 + hash(i, 2) * 760, v: ["$120", "$310", "$75", "$540", "$1,200", "$96", "$240", "$48", "$420", "$188", "$62", "$900", "$150", "$33"][i], s: 18 + hash(i, 3) * 16 }));
+const MONEY = Array.from({ length: 14 }, (_, i) => ({ x: 160 + hash(i, 1) * 1600, y: 160 + hash(i, 2) * 760, v: ["$120", "$310", "$75", "$540", "$1,200", "$96", "$240", "$48", "$420", "$188", "$62", "$900", "$150", "$33"][i], s: 30 + hash(i, 3) * 26 }));
 // ---- S7 scramble ----
 const GLYPHS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz0123456789";
 function scramble(text, p, t) { return text.split("").map((c, i) => (c === " " || i / text.length < p ? c : GLYPHS[Math.floor(hash(i, Math.floor(t * 24)) * GLYPHS.length)])).join(""); }
@@ -263,7 +282,7 @@ function seek(t) {
   typed($("hopeSub"), 9.0, "people would buy it...", t);
 
   // S7: scramble -> "Until now."
-  $("until").textContent = t < 10.15 ? scramble("C3912 QFpF", 0, t) : scramble("Until now.", prog(t, 10.15, 10.6), t);
+  if (t < 10.15) { $("until").dataset.txt = ""; $("until").textContent = scramble("C3912 QFpF", 0, t); } else assemble($("until"), "Until now.", 10.15, t, 3);
 
   // S8: pixels fly in to form the mark; the word unscrambles beside it
   const MX = 650, MY = 400, S = 1.1;
@@ -307,8 +326,8 @@ function seek(t) {
 
   // S15: ASCII crowd walks into the site; "and rank" -> "every fix"
   if (t >= 20.5 && t < 22.25) asciiScene(6 + (t - 20.5) * 2.2);
-  $("rank").textContent = t < 21.4 ? (t >= 20.65 ? "and rank" : "") : "every fix.";
-  $("rank").style.fontSize = t < 21.4 ? "30px" : "52px";
+  if (t < 20.65) { $("rank").dataset.txt = ""; $("rank").textContent = ""; } else if (t < 21.4) assemble($("rank"), "and rank", 20.65, t, 7); else assemble($("rank"), "every fix.", 21.4, t, 11);
+  $("rank").style.fontSize = t < 21.4 ? "64px" : "110px"; $("rank").style.top = t < 21.4 ? "900px" : "850px";
 
   // S16: the wall drifts, toasts pop in
   $("wall").style.transform = `translate(${px(-(t - 22.25) * 40)}, ${px(-(t - 22.25) * 14)})`;
@@ -343,8 +362,7 @@ function seek(t) {
   $("endLogo").style.filter = `blur(${((1 - eb) * 14).toFixed(2)}px)`; $("endLogo").style.opacity = eb;
   $("endLogo").style.transform = `scale(${lerp(1.08, 1, eb).toFixed(4)})`;
   const tag = "Know before you launch.";
-  const tn = Math.floor(clamp((t - 30.7) * 26, 0, tag.length));
-  $("endTag").innerHTML = tag.slice(0, Math.min(tn, 16)) + `<b>${tag.slice(16, tn)}</b>`;
+  assemble($("endTag"), tag, 30.7, t, 17, 16);
 
   // labels on example numbers
   $("note").style.display = (t >= 15 && t < 30) ? "block" : "none";
