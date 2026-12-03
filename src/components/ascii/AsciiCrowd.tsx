@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { background, drawPerson, fitCanvas, hash, hline, makeGrid, paint, prefersStill, vline, type Grid } from "./ascii";
 
-type Walker = { id: number; x: number; speed: number; scale: number; phase: number; lane: number; bright: number; wait: number };
+type Walker = { id: number; x: number; speed: number; scale: number; phase: number; lane: number; bright: number; wait: number; entered?: boolean };
 export type CrowdStep = { label: string; state: "done" | "now" | "next" };
 
 export default function AsciiCrowd({
@@ -132,27 +132,32 @@ export default function AsciiCrowd({
         const h = (W < 640 ? 90 : 120) * depth;
         const base = floor - (1 - w.lane) * H * 0.3;
         // closed door: wait in a loose crowd in front of the page
-        const stopAt = px - 18 - w.wait * Math.min(220, W * 0.18);
+        const stopAt = px - 46 - w.wait * Math.min(220, W * 0.18); // queue well in front of the page, not on its edge
         const blocked = inside >= realDone;
         if (!still) {
           const v = w.speed * (blocked ? 1 : hurry);
           const next = w.x + v * dt;
-          if (blocked && next > stopAt) {
+          if (blocked && !w.entered && next > stopAt) {
             w.x = Math.max(w.x, Math.min(next, stopAt)); // stand still at the crowd
           } else {
             w.x = next;
             w.phase += dt * (v / 10);
           }
         }
-        // stepped through the door = one more person inside (only ever up to the REAL done count)
-        if (w.x - px > 8 && inside < realDone) {
+        // through the door = one more person inside (only ever up to the REAL done count).
+        // They KEEP WALKING across the page, shrinking and fading, and only then disappear.
+        const into = w.x - px;
+        if (!w.entered && into > 8 && inside < realDone) {
           inside++;
+          w.entered = true;
+        }
+        if (w.entered && into > pw * 0.7) {
           walkers.splice(i, 1);
           continue;
         }
-        const into = w.x - px;
-        const fade = into > -30 ? Math.max(0, 1 - (into + 30) / 40) : 1;
-        pending.push([w.x, base, h, w.phase, w.bright * depth * fade]);
+        const along = w.entered ? Math.max(0, into / (pw * 0.7)) : 0;
+        const fade = w.entered ? 1 - along * 0.9 : 1;
+        pending.push([w.x, base, h * (1 - along * 0.35), w.phase, w.bright * depth * fade]);
       }
       for (let k = pending.length - 1; k >= 0; k--) drawPerson(g, ...pending[k]);
       pending.length = 0;

@@ -109,14 +109,16 @@ export default function AsciiLoader({
         }
         const h = (W < 640 ? 70 : 120) * w.scale;
         const base = floor - (1 - w.lane) * H * 0.18;
-        // walked into the page: fade out at its left edge and start again from the left
+        // through the door: keep walking across the page, shrinking and fading, then start again on the left
         const into = w.x - px;
-        if (into > 30) {
+        if (into > pw * 0.7) {
           walkers[i] = spawn(i, W, false);
           continue;
         }
-        const fade = into > -40 ? Math.max(0, 1 - (into + 40) / 70) : 1;
-        drawPerson(g, w.x, base, h, w.phase, w.bright * fade);
+        const along = Math.max(0, into / (pw * 0.7));
+        const fade = into < 0 ? 1 : 1 - along * 0.9;
+        const hs = into < 0 ? h : h * (1 - along * 0.35);
+        drawPerson(g, w.x, base, hs, w.phase, w.bright * fade);
       }
 
       paint(ctx, g, t);
