@@ -155,9 +155,15 @@ export async function createCheckout(
   plan: PaidPlan,
   user: { id: string; email?: string | null; customer?: string | null },
   siteUrl: string,
-  opts: { discountPercent?: number; back?: string | null } = {},
+  opts: { discountPercent?: number; back?: string | null; intro?: boolean } = {},
 ): Promise<string> {
-  const coupon = opts.discountPercent && opts.discountPercent > 0 ? await ensureCoupon(opts.discountPercent) : null;
+  // one discount at most: the launch discount wins; otherwise the $1 first-month intro if asked for
+  const coupon =
+    opts.discountPercent && opts.discountPercent > 0
+      ? await ensureCoupon(opts.discountPercent)
+      : opts.intro
+        ? await ensureIntroCoupon(plan)
+        : null;
   const data = await stripe<{ url?: string }>("checkout/sessions", checkoutForm(plan, user, siteUrl, { coupon, back: opts.back }));
   if (!data.url) throw new Error("Stripe gave no checkout URL");
   return data.url;
@@ -167,6 +173,33 @@ export async function createPackCheckout(pack: Pack, user: { id: string; email?:
   const data = await stripe<{ url?: string }>("checkout/sessions", packCheckoutForm(pack, user, siteUrl, back));
   if (!data.url) throw new Error("Stripe gave no checkout URL");
   return data.url;
+}
+
+// The $1 first-month intro (Starter only, 2026-12-03): a ONE-TIME coupon for the difference, so the
+// first invoice is $1 and every month after is the normal price. Never stacks with the launch discount.
+export const INTRO_PRICE_USD = 1;
+export const introCouponId = (plan: PaidPlan) => `crawler-intro-${plan.id}-first-month`;
+export function introCouponForm(plan: PaidPlan): URLSearchParams {
+  const f = new URLSearchParams();
+  f.set("id", introCouponId(plan));
+  f.set("amount_off", String((plan.priceUsd - INTRO_PRICE_USD) * 100));
+  f.set("currency", "usd");
+  f.set("duration", "once");
+  f.set("name", `First month $${INTRO_PRICE_USD}`);
+  return f;
+}
+async function ensureIntroCoupon(plan: PaidPlan): Promise<string> {
+  const id = introCouponId(plan);
+  try {
+    await stripe(`coupons/${encodeURIComponent(id)}`, undefined, "GET");
+  } catch {
+    try {
+      await stripe("coupons", introCouponForm(plan), "POST", `coupon-${id}`);
+    } catch (err) {
+      if (!/already exists/i.test((err as Error).message)) throw err;
+    }
+  }
+  return id;
 }
 
 // Make sure the launch coupon exists in Stripe (create it the first time), and return its id.

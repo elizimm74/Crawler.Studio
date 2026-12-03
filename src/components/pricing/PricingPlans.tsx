@@ -121,6 +121,11 @@ function PlanCard({ p, signedIn, payments, current, offerPercent, children }: Pr
                   ${discounted(p.priceUsd, offerPercent)}/mo for {PROMO_MONTHS} months
                 </p>
               )}
+              {!free && offerPercent === 0 && p.id === "starter" && (
+                <p className="promo-line mt-2">
+                  $1 for the first month, then ${p.priceUsd}/mo
+                </p>
+              )}
 
               {/* the allowance, big and clear */}
               <p className="allow-line mt-4">
@@ -129,7 +134,7 @@ function PlanCard({ p, signedIn, payments, current, offerPercent, children }: Pr
               </p>
 
               {/* the button */}
-              <div className="plan-cta mt-5">
+              <div className="plan-cta mt-auto pt-5">
                 {free ? (
                   <Link href="/onboarding" className="btn btn-secondary w-full rounded-full">
                     Start

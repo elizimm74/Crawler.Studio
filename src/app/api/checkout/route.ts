@@ -55,8 +55,9 @@ export async function POST(req: Request) {
     }
     const discountPercent = launchDiscount({ interval, onWaitlist, waitlistSize });
 
-    const url = await createCheckout(plan!, { id: user.id, email: user.email, customer }, SITE_URL, { discountPercent, back });
-    return NextResponse.json({ url, discountPercent });
+    const intro = plan!.id === "starter" && discountPercent === 0; // $1 first month (Starter only)
+    const url = await createCheckout(plan!, { id: user.id, email: user.email, customer }, SITE_URL, { discountPercent, back, intro });
+    return NextResponse.json({ url, discountPercent, intro });
   } catch (err) {
     console.error("[checkout]", (err as Error).message);
     return jsonError("Couldn't open the payment page. Please try again.", 502);
